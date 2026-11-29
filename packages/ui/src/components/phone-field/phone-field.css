@@ -1,0 +1,26 @@
+@layer components {
+  .ui-phone-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  /* 国家 / 地区窄一些，号码占剩下的；窄屏上换成上下两行 */
+  .ui-phone-field__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .ui-phone-field__country {
+    flex: 1 1 9rem;
+    max-width: 12rem;
+  }
+
+  .ui-phone-field__number {
+    flex: 3 1 12rem;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,147 @@
+@layer components {
+  .ui-profile-header {
+    container-type: inline-size;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  /* 封面：没有图时是一块浅色底 */
+  .ui-profile-header__cover {
+    aspect-ratio: 4 / 1;
+    min-height: 7rem;
+    max-height: 14rem;
+    background: var(--surface-muted);
+  }
+
+  .ui-profile-header__cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ui-profile-header__body {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0 var(--space-5) var(--space-5);
+  }
+
+  /* 头像压在封面下沿（往上提半个头像），操作在右边和头像底对齐 */
+  .ui-profile-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-block-start: calc(-1 * var(--space-10));
+  }
+
+  /* 头像外面一圈表面色，把它和封面分开 */
+  .ui-profile-header__avatar {
+    display: inline-flex;
+    padding: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+  }
+
+  .ui-profile-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ui-profile-header__identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-profile-header__name {
+    margin: 0;
+    font: var(--text-title-2);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-profile-header__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .ui-profile-header__bio {
+    max-width: var(--content-prose);
+    margin: 0;
+  }
+
+  .ui-profile-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  /* 统计：数值在上、名称在下，一行排开 */
+  .ui-profile-header__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-2) 0 0;
+  }
+
+  .ui-profile-header__stat {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .ui-profile-header__stat dt {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-profile-header__stat dd {
+    margin: 0;
+    font: var(--text-headline);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 可以点的数值：和不能点的一样醒目，悬停出下划线 */
+  .ui-profile-header__stat-link {
+    border-radius: var(--radius-item);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-profile-header__stat-link[data-hovered]:not([data-disabled]) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-profile-header__stat-link[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* 窄：操作换到下面，占满一行 */
+  @container (width < 560px) {
+    .ui-profile-header__body {
+      padding-inline: var(--space-4);
+    }
+
+    .ui-profile-header__actions {
+      order: 1;
+      flex-basis: 100%;
+    }
+  }
+}

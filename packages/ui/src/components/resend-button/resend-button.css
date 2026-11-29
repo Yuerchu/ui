@@ -1,0 +1,17 @@
+@layer components {
+  /* 几种文字叠在同一个格子里：格子按最宽的那个撑开，倒计时的数字变化、切换文字时按钮宽度不变 */
+  .ui-resend-button__labels {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  .ui-resend-button__labels > * {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-resend-button__labels > :not([data-show]) {
+    visibility: hidden;
+  }
+}

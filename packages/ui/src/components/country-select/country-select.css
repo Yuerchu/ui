@@ -1,0 +1,15 @@
+@layer components {
+  .ui-country-select {
+    min-width: 0;
+  }
+
+  .ui-country-select__suffix {
+    margin-inline-start: var(--space-2);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-country-select__native {
+    color: var(--text-secondary);
+  }
+}

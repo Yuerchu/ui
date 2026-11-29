@@ -1,0 +1,111 @@
+@layer components {
+  .ui-paywall {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-paywall__preview {
+    min-width: 0;
+  }
+
+  /* ---------- 锁定框：虚线框、居中一列 ---------- */
+  .ui-paywall__box {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-5);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--surface-sunken);
+    text-align: center;
+  }
+
+  .ui-paywall__icon {
+    display: inline-grid;
+    place-items: center;
+    width: var(--control-lg);
+    height: var(--control-lg);
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+
+  .ui-paywall__icon svg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  .ui-paywall__heading {
+    margin: 0;
+    font: var(--text-headline);
+  }
+
+  .ui-paywall__description,
+  .ui-paywall__sold {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-paywall__description {
+    max-width: var(--content-prose);
+  }
+
+  .ui-paywall__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+  }
+
+  .ui-paywall__amount {
+    font: var(--text-title-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-paywall__original {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-paywall__member {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--warning-bg);
+    color: var(--warning-fg);
+    font: var(--text-caption);
+  }
+
+  .ui-paywall__action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+  }
+
+  /* ---------- 解锁后：一行提示加内容 ---------- */
+  .ui-paywall__unlocked {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    color: var(--success-fg);
+    font: var(--text-small-medium);
+  }
+
+  .ui-paywall__unlocked svg {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  .ui-paywall__content {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,211 @@
+@layer components {
+  /* ---------- 版块卡片 ---------- */
+  .ui-forum-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100%;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+    transition:
+      box-shadow var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-forum-card:has(.ui-forum-card__link[data-hovered]:not([data-disabled])) {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .ui-forum-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-forum-card__icon,
+  .ui-forum-header__icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    width: var(--control-lg);
+    height: var(--control-lg);
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+  }
+
+  .ui-forum-card__icon > :is(img, svg),
+  .ui-forum-header__icon > :is(img, svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ui-forum-card__name {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font: var(--text-headline);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-forum-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ui-forum-card__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+  }
+
+  .ui-forum-stat {
+    display: flex;
+    gap: var(--space-1);
+    font: var(--text-small);
+  }
+
+  .ui-forum-stat dt {
+    color: var(--text-secondary);
+  }
+
+  .ui-forum-stat dd {
+    margin: 0;
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-forum-card__latest {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--border);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-forum-card__latest-label {
+    flex: none;
+  }
+
+  /* 最新一帖：一行，长了省略；链接浮在铺满卡片的名称链接上面 */
+  .ui-forum-card__latest > a {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-forum-card__latest > time {
+    flex: none;
+    margin-inline-start: auto;
+    font: var(--text-caption);
+  }
+
+  /* 整张可点：名称链接用伪元素铺满 */
+  .ui-forum-card__link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-forum-card__link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .ui-forum-card__link[data-focus-visible] {
+    outline-color: transparent;
+  }
+
+  .ui-forum-card:has(.ui-forum-card__link[data-focus-visible]) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* ---------- 版块页顶部 ---------- */
+  .ui-forum-header {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-forum-header__icon {
+    width: var(--space-16);
+    height: var(--space-16);
+    border-radius: var(--radius-panel);
+  }
+
+  .ui-forum-header__main {
+    display: grid;
+    flex: 1 1 16rem;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-forum-header__name {
+    margin: 0;
+    font: var(--text-title-2);
+  }
+
+  .ui-forum-header__description {
+    max-width: var(--content-prose);
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .ui-forum-header__facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .ui-forum-header__moderators {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-forum-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}

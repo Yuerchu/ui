@@ -1,0 +1,105 @@
+@layer components {
+  /* ---------- 铃铛：右上角的未读数 ---------- */
+  .ui-notification-center__bell {
+    --ui-notification-badge: 18px; /* 一位数时徽章是这么大的圆 */
+
+    position: relative;
+  }
+
+  /* 按一位数的位置固定徽章的起始边（右上角，略伸出按钮），位数多了往外长，不往里盖住铃铛 */
+  .ui-notification-center__bell .ui-button__label {
+    position: absolute;
+    inset-block-start: calc(-1 * var(--space-1));
+    inset-inline-start: calc(100% + var(--space-1) - var(--ui-notification-badge));
+    overflow: visible;
+  }
+
+  .ui-notification-center__count {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: var(--ui-notification-badge);
+    height: var(--ui-notification-badge);
+    padding-inline: var(--space-1);
+    border: 2px solid var(--background);
+    border-radius: var(--radius-pill);
+    background: var(--danger);
+    color: var(--accent-fg);
+    font: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 弹层 ---------- */
+  .ui-notification-center__popover {
+    --ui-popover-padding: var(--space-3);
+    --ui-popover-min-width: 0;
+
+    width: min(380px, calc(100vw - 2 * var(--space-4)));
+  }
+
+  .ui-notification-center {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-height: min(560px, 70dvh);
+    outline: 1px solid transparent;
+  }
+
+  .ui-notification-center__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .ui-notification-center__title {
+    margin: 0;
+    font: var(--text-headline);
+  }
+
+  .ui-notification-center__list {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* 不放进弹层的通知列表：同样一列排开 */
+  .ui-notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 未读：标题前面一个小圆点 + 加粗 */
+  .ui-notification-center__item-title[data-unread] {
+    font: var(--text-body-medium);
+  }
+
+  .ui-notification-center__item-title[data-unread]::before {
+    content: "";
+    display: inline-block;
+    width: var(--space-2);
+    height: var(--space-2);
+    margin-inline-end: var(--space-2);
+    border-radius: 50%;
+    background: var(--accent);
+    vertical-align: middle;
+  }
+
+  .ui-notification-center__desc {
+    display: block;
+  }
+
+  .ui-notification-center__time {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-notification-center__empty {
+    padding: var(--space-6) var(--space-3);
+    color: var(--text-secondary);
+    text-align: center;
+  }
+}

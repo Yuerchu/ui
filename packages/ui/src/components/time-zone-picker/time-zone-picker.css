@@ -1,0 +1,6 @@
+@layer components {
+  /* 外观全部来自 ComboBox；这里只保证在窄容器里能缩 */
+  .ui-time-zone-picker {
+    min-width: 0;
+  }
+}

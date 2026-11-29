@@ -1,0 +1,160 @@
+@layer components {
+  .ui-diff {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface-sunken);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* 顶上一行：文件名 + 增删的行数 */
+  .ui-diff__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control-sm);
+    padding: var(--space-1) var(--space-3);
+    border-block-end: 1px solid var(--border);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-diff__file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-diff__filename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-diff__stats {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-diff__added {
+    color: var(--success-fg);
+  }
+
+  .ui-diff__removed {
+    color: var(--danger-fg);
+  }
+
+  .ui-diff__empty {
+    margin: 0;
+    padding: var(--space-3);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  /* 代码行：等宽字体、保留空格，太长时横向滚动 */
+  .ui-diff__scroll {
+    overflow-x: auto;
+  }
+
+  .ui-diff__scroll[data-focus-visible] {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .ui-diff__table {
+    min-width: 100%;
+    border-collapse: collapse;
+    font: var(--text-code);
+    font-variant-ligatures: none;
+    tab-size: 2;
+  }
+
+  .ui-diff__table td {
+    padding: 0;
+    vertical-align: top;
+  }
+
+  /* 行号：不能选中（复制代码时不带上），等宽数字靠右 */
+  .ui-diff__table .ui-diff__num {
+    width: 1px;
+    padding-inline: var(--space-2);
+    color: var(--text-secondary); /* --text-muted 在红底、绿底上对比度不够 */
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .ui-diff__table .ui-diff__mark {
+    width: 1px;
+    padding-inline: var(--space-1);
+    user-select: none;
+  }
+
+  .ui-diff__table .ui-diff__code {
+    padding-inline-end: var(--space-4);
+    white-space: pre;
+  }
+
+  /* 新增绿底、删除红底；"+""−"用前景色，不只靠底色区分 */
+  .ui-diff__row[data-type="add"],
+  .ui-diff__table [data-type="add"] {
+    background: var(--success-bg);
+  }
+
+  .ui-diff__row[data-type="del"],
+  .ui-diff__table [data-type="del"] {
+    background: var(--danger-bg);
+  }
+
+  /* 改动行的"+""−"和行号用前景色（灰色行号在红底上对比度不够） */
+  .ui-diff__row[data-type="add"] :is(.ui-diff__mark, .ui-diff__num),
+  .ui-diff__table :is(.ui-diff__mark, .ui-diff__num)[data-type="add"] {
+    color: var(--success-fg);
+  }
+
+  .ui-diff__row[data-type="del"] :is(.ui-diff__mark, .ui-diff__num),
+  .ui-diff__table :is(.ui-diff__mark, .ui-diff__num)[data-type="del"] {
+    color: var(--danger-fg);
+  }
+
+  /* 左右两列：两边的代码各占一半；右边一列前面一条竖线隔开；没有对应行的一边是浅灰 */
+  .ui-diff[data-layout="split"] .ui-diff__table .ui-diff__code {
+    width: 50%;
+  }
+
+  .ui-diff__num[data-side="new"] {
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .ui-diff__code[data-empty] {
+    background: var(--surface-muted);
+  }
+
+  /* 折起来的没改的行 */
+  .ui-diff__fold td {
+    padding: var(--space-1) var(--space-2);
+    border-block: 1px solid var(--border);
+    background: var(--surface-muted);
+  }
+
+  .ui-diff__fold:first-child td {
+    border-block-start: 0;
+  }
+
+  @media (forced-colors: active) {
+    .ui-diff__row[data-type="add"] .ui-diff__code,
+    .ui-diff__code[data-type="add"] {
+      text-decoration: underline;
+    }
+
+    .ui-diff__row[data-type="del"] .ui-diff__code,
+    .ui-diff__code[data-type="del"] {
+      text-decoration: line-through;
+    }
+  }
+}

@@ -1,0 +1,38 @@
+@layer components {
+  /* 输入框、弹层、列表沿用 TextField、ComboBox、ListBox；这里只加没有右侧按钮时的内边距、名次和加粗 */
+  /* 放进顶栏这类 flex 行里时可以被压窄（输入框默认按 20 个字符撑开） */
+  .ui-site-search {
+    --ui-combo-end-width: var(--space-3);
+
+    min-width: 0;
+  }
+
+  .ui-site-search .ui-input {
+    min-width: 0;
+  }
+
+  .ui-site-search__popover {
+    min-width: max(var(--trigger-width), 16rem);
+  }
+
+  /* 热门名次：等宽数字，前三名用强调色 */
+  .ui-site-search__rank {
+    display: inline-block;
+    min-width: 1.5em;
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-site-search__rank[data-top] {
+    color: var(--accent-strong);
+  }
+
+  .ui-site-search__match {
+    color: var(--text);
+  }
+
+  .ui-site-search__clear-history {
+    color: var(--text-secondary);
+  }
+}

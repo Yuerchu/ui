@@ -1,0 +1,139 @@
+@layer components {
+  .ui-buy-panel {
+    display: grid;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-buy-panel__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    margin: 0;
+  }
+
+  .ui-buy-panel__amount {
+    color: var(--danger-fg);
+    font: var(--text-title-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-buy-panel__from {
+    color: var(--danger-fg);
+    font: var(--text-small);
+  }
+
+  .ui-buy-panel__original {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  /* ---------- 规格：名称在左，值是一排可换行的小块 ---------- */
+  .ui-buy-panel__group {
+    display: grid;
+    grid-template-columns: 4em minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    align-items: start;
+  }
+
+  .ui-buy-panel__label {
+    padding-block: var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-buy-panel__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ui-buy-panel__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-height: var(--control-md);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-small);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-standard),
+      background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  /* 小图描一圈边：深色图放在暗色底上也看得出轮廓 */
+  .ui-buy-panel__chip img {
+    box-sizing: border-box;
+    width: var(--space-6);
+    height: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    object-fit: cover;
+  }
+
+  .ui-buy-panel__chip[data-hovered]:not([data-disabled]) {
+    border-color: var(--border-hover);
+  }
+
+  /* 选中：粗一点的 Ink 边框和浅底，不只靠颜色 */
+  .ui-buy-panel__chip[data-selected] {
+    border-color: var(--ink);
+    background: var(--surface-muted);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .ui-buy-panel__chip[data-disabled] {
+    border-style: dashed;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  .ui-buy-panel__chip[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* ---------- 数量和库存、限购、运费 ---------- */
+  .ui-buy-panel__quantity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .ui-buy-panel__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding-block-end: var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-buy-panel__facts [data-low] {
+    color: var(--warning-fg);
+  }
+
+  .ui-buy-panel__reason {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-buy-panel__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}

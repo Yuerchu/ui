@@ -1,0 +1,108 @@
+@layer components {
+  /* 一排操作，放不下时换行 */
+  .ui-post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  /* ---------- 打赏、分享对话框的内容：竖排居中 ---------- */
+  .ui-post-actions__dialog {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .ui-post-actions__hint {
+    margin: calc(-1 * var(--space-2)) 0 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+    text-align: center;
+  }
+
+  .ui-post-actions__section {
+    display: grid;
+    gap: var(--space-2);
+    justify-self: stretch;
+  }
+
+  .ui-post-actions__label {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+  }
+
+  /* 平台：每行四个，图标在上 */
+  .ui-post-actions__platforms {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-post-actions__platform {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
+    border-radius: var(--radius-item);
+    color: var(--text);
+    font: var(--text-small);
+    text-align: center;
+    text-decoration-line: none;
+    cursor: pointer;
+  }
+
+  .ui-post-actions__platform[data-hovered]:not([data-disabled]) {
+    background: var(--surface-muted);
+  }
+
+  .ui-post-actions__platform[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .ui-post-actions__platform-icon {
+    display: inline-grid;
+    color: var(--text-secondary);
+  }
+
+  .ui-post-actions__platform-icon svg {
+    width: var(--icon-lg);
+    height: var(--icon-lg);
+  }
+
+  /* 链接一行：地址过长时省略，复制按钮不被挤掉 */
+  .ui-post-actions__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-self: stretch;
+    min-width: 0;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface-inset);
+  }
+
+  .ui-post-actions__url {
+    flex: 1;
+    overflow: hidden;
+    min-width: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-post-actions__poster {
+    display: flex;
+    justify-content: center;
+  }
+}

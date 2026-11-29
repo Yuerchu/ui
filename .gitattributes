@@ -1,0 +1,2 @@
+# 生成文件按 LF 比较和提交。Windows 上 core.autocrlf 会把它们检出成 CRLF，docgen --check 会误报“不是最新的”。
+packages/ui/src/lib/file-icons/** text eol=lf

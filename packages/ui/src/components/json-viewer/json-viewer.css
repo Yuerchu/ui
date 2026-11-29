@@ -1,0 +1,111 @@
+@layer components {
+  /* 外观沿用 Tree；值用等宽字体，类型靠写法区分（字符串带引号，对象、数组显示项数），不靠颜色 */
+  .ui-json .ui-tree-item__label {
+    min-width: 0;
+  }
+
+  .ui-json__row {
+    display: inline-flex;
+    gap: var(--space-1);
+    min-width: 0;
+    font: var(--text-code);
+    font-variant-ligatures: none;
+  }
+
+  .ui-json__key {
+    flex: none;
+    color: var(--text);
+  }
+
+  .ui-json__colon {
+    color: var(--text-secondary);
+  }
+
+  .ui-json__value {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-json__value:is([data-type="number"], [data-type="boolean"], [data-type="null"]) {
+    color: var(--text);
+  }
+
+  .ui-json__more {
+    color: var(--accent-strong);
+  }
+
+  /* 复制按钮：鼠标在这一行、或者键盘聚焦到这一行时才显示，平时不占眼 */
+  .ui-json .ui-tree-item__actions {
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-json .ui-tree-item[data-hovered]:not([data-disabled]) .ui-tree-item__actions,
+  .ui-json .ui-tree-item[data-focus-visible] .ui-tree-item__actions,
+  .ui-json .ui-tree-item__actions:has([data-focus-visible]) {
+    opacity: 1;
+  }
+
+  @media (pointer: coarse) {
+    .ui-json .ui-tree-item__actions {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- 搜索 ---------- */
+  .ui-json-search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-json__toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .ui-json__search {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ui-json__count {
+    flex: none;
+    padding-inline: var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-json__mark {
+    border-radius: calc(var(--radius-item) / 4);
+    background: color-mix(in srgb, var(--warning-fg) 22%, transparent);
+    color: inherit;
+  }
+
+  /* 当前这一个：标记加深，行前一条竖线 */
+  .ui-json__row[data-current] .ui-json__mark {
+    background: color-mix(in srgb, var(--warning-fg) 45%, transparent);
+  }
+
+  .ui-json__row[data-current] {
+    box-shadow: -2px 0 0 var(--warning-fg);
+  }
+
+  @media (forced-colors: active) {
+    .ui-json__mark {
+      background: Mark;
+      color: MarkText;
+    }
+
+    .ui-json__row[data-current] .ui-json__mark {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

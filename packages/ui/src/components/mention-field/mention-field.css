@@ -1,0 +1,79 @@
+@layer components {
+  .ui-mention-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-mention-field__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  /* 输入区：样子和 TextField 的输入框一样，内容多了自动变高 */
+  .ui-mention-field__input {
+    box-sizing: border-box;
+    min-height: var(--control-md);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+    transition:
+      border-color var(--dur-fast) var(--ease-standard),
+      box-shadow var(--dur-fast) var(--ease-standard);
+  }
+
+  /* iOS 在字号小于 16px 的输入框聚焦时会放大页面；提及跟着正文变大（DESIGN.md §8） */
+  @media (pointer: coarse) {
+    .ui-mention-field__input,
+    .ui-mention-field__input .ui-mention {
+      font: var(--text-body-lg);
+    }
+  }
+
+  .ui-mention-field__input[data-hovered]:not([data-disabled]) {
+    border-color: var(--border-control-hover);
+  }
+
+  /* 候选打开时焦点"虚拟"地在候选上（Autocomplete 会让输入区失去 data-focused），这时输入区带 aria-activedescendant */
+  .ui-mention-field__input:is([data-focused], [aria-activedescendant]) {
+    border-color: var(--accent);
+    box-shadow: var(--focus-glow);
+  }
+
+  .ui-mention-field__input[data-disabled] {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  /* 占位文字：内容为空时用伪元素显示（contenteditable 没有 placeholder） */
+  .ui-mention-field__input[data-empty]::before {
+    color: var(--text-secondary);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+
+  /* 一个提及：浅底的整体，和正文同字号 */
+  .ui-mention {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    color: var(--text);
+    font: var(--text-body-medium);
+  }
+
+  /* 选区盖住提及时（例如 Shift + 方向键）：整体高亮，代替浏览器的文字选中色 */
+  .ui-mention[data-selected] {
+    background: var(--accent-subtle);
+  }
+}

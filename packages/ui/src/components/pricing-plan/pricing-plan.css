@@ -1,0 +1,119 @@
+@layer components {
+  /* 一组卡片放在 grid 里时等高（height: 100%） */
+  .ui-pricing-plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    box-sizing: border-box;
+    height: 100%;
+    min-width: 0;
+    padding: var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+  }
+
+  /* 推荐：描边加强（不只靠颜色：还有角标） */
+  .ui-pricing-plan[data-recommended] {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  .ui-pricing-plan__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .ui-pricing-plan__name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text);
+    font: var(--text-title-3);
+  }
+
+  .ui-pricing-plan__badge {
+    padding: 0 var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background: var(--accent-subtle);
+    color: var(--accent-strong);
+    font: var(--text-caption);
+  }
+
+  .ui-pricing-plan__description,
+  .ui-pricing-plan__note {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-pricing-plan__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+
+  .ui-pricing-plan__amount {
+    color: var(--text);
+    font: var(--text-title-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-pricing-plan__period {
+    color: var(--text-secondary);
+    font: var(--text-body);
+  }
+
+  /* 按钮推到卡片底部（卡片等高时几张的按钮对齐） */
+  .ui-pricing-plan__action {
+    display: flex;
+    flex-direction: column;
+    margin-block-start: auto;
+  }
+
+  .ui-pricing-plan__features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-5) 0 var(--space-2);
+    border-top: 1px solid var(--border);
+    list-style: none;
+    --icon-size: var(--icon-md);
+  }
+
+  .ui-pricing-plan__feature {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-pricing-plan__feature svg {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    /* 和第一行文字的中线对齐（多行时也对齐第一行） */
+    margin-block-start: calc((1lh - var(--icon-size)) / 2);
+    color: var(--success-fg);
+  }
+
+  .ui-pricing-plan__feature:not([data-included]) {
+    color: var(--text-secondary);
+  }
+
+  .ui-pricing-plan__feature:not([data-included]) svg {
+    color: var(--text-secondary);
+  }
+
+  @media (forced-colors: active) {
+    .ui-pricing-plan[data-recommended] {
+      outline: 2px solid CanvasText;
+    }
+  }
+}

@@ -1,0 +1,132 @@
+@layer components {
+  .ui-day-grid {
+    --ui-day-grid-cell: 14px;
+    --ui-day-grid-gap: calc(var(--space-1) / 2);
+
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 100%;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* 放不下时横向滚动（周数多的时候） */
+  .ui-day-grid__months,
+  .ui-day-grid__body {
+    display: flex;
+    gap: var(--ui-day-grid-gap);
+  }
+
+  .ui-day-grid__scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .ui-day-grid__corner,
+  .ui-day-grid__weekdays {
+    flex: none;
+    width: var(--space-4);
+  }
+
+  .ui-day-grid__month {
+    flex: none;
+    width: var(--ui-day-grid-cell);
+    overflow: visible;
+    white-space: nowrap;
+  }
+
+  .ui-day-grid__weekdays {
+    display: grid;
+    grid-auto-rows: var(--ui-day-grid-cell);
+    align-items: center;
+    gap: var(--ui-day-grid-gap);
+  }
+
+  .ui-day-grid__grid {
+    display: grid;
+    gap: var(--ui-day-grid-gap);
+  }
+
+  .ui-day-grid__row {
+    display: flex;
+    gap: var(--ui-day-grid-gap);
+  }
+
+  /* ---------- 一天：格子固定大小，点的大小看分档（一个颜色，大小是数量的唯一编码以外再加深浅） ---------- */
+  .ui-day-grid__cell {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--ui-day-grid-cell);
+    height: var(--ui-day-grid-cell);
+    border-radius: calc(var(--radius-item) / 3);
+  }
+
+  .ui-day-grid__cell[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 0;
+  }
+
+  .ui-day-grid__dot {
+    display: block;
+    border-radius: var(--radius-pill);
+    background: var(--series-1);
+  }
+
+  .ui-day-grid__cell[data-level="0"] .ui-day-grid__dot {
+    width: 4px;
+    height: 4px;
+    background: var(--border-strong);
+  }
+
+  .ui-day-grid__cell[data-level="1"] .ui-day-grid__dot {
+    width: 6px;
+    height: 6px;
+    opacity: 0.55;
+  }
+
+  .ui-day-grid__cell[data-level="2"] .ui-day-grid__dot {
+    width: 8px;
+    height: 8px;
+    opacity: 0.7;
+  }
+
+  .ui-day-grid__cell[data-level="3"] .ui-day-grid__dot {
+    width: 10px;
+    height: 10px;
+    opacity: 0.85;
+  }
+
+  .ui-day-grid__cell[data-level="4"] .ui-day-grid__dot {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ui-day-grid__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .ui-day-grid__caption {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-day-grid__legend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-day-grid-gap);
+  }
+
+  @media (forced-colors: active) {
+    .ui-day-grid__dot {
+      background: CanvasText;
+    }
+  }
+}

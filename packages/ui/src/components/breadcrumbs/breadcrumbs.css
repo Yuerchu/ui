@@ -1,0 +1,45 @@
+@layer components {
+  .ui-breadcrumbs {
+    min-width: 0;
+    font: var(--text-small);
+  }
+
+  .ui-breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-breadcrumbs__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  /* 很长的名称（项目名、文件名）截断，悬停看不到全名也没关系：最后一项就是页面标题 */
+  .ui-breadcrumbs__item .ui-link {
+    max-width: 24ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 当前页：React Aria 同时把它设成禁用（不能点），Link 的禁用样式是灰色。
+     面包屑里当前页表示"你在这里"，用正文色（DESIGN.md §6.2.1：带根类名覆盖普通属性） */
+  .ui-breadcrumbs .ui-link[aria-current="page"] {
+    color: var(--text);
+    cursor: default;
+  }
+
+  .ui-breadcrumbs__separator {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--text-secondary);
+  }
+}

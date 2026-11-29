@@ -1,0 +1,168 @@
+@layer components {
+  .ui-product-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+    transition:
+      box-shadow var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-product-card:has(.ui-product-card__link[data-hovered]:not([data-disabled])) {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-raised);
+  }
+
+  /* 商品图 1:1；卖完了盖一层“已售罄” */
+  .ui-product-card__media {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    background: var(--surface-muted);
+  }
+
+  .ui-product-card__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ui-product-card__sold-out {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--overlay);
+  }
+
+  /* 文字放在表面色的小标签里：亮暗两种模式下都清楚 */
+  .ui-product-card__sold-out > span {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-small-medium);
+  }
+
+  .ui-product-card[data-sold-out] .ui-product-card__body {
+    color: var(--text-secondary);
+  }
+
+  /* 一列排开，价格行推到底部：同一行的卡片价格对齐 */
+  .ui-product-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-3);
+  }
+
+  .ui-product-card__title {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    font: var(--text-body);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* 优惠标签：描边小字，一行放不下就换行 */
+  .ui-product-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-product-card__tags > li {
+    padding: 0 var(--space-1);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-item);
+    color: var(--danger-fg);
+    font: var(--text-caption);
+  }
+
+  .ui-product-card__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-start: auto;
+  }
+
+  .ui-product-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ui-product-card__amount {
+    color: var(--danger-fg);
+    font: var(--text-title-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-product-card[data-sold-out] .ui-product-card__amount {
+    color: inherit;
+  }
+
+  .ui-product-card__original {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* 卡片里的按钮浮在铺满卡片的标题链接上面 */
+  .ui-product-card__action {
+    position: relative;
+    z-index: 1;
+    flex: none;
+  }
+
+  .ui-product-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* 整张可点：标题链接用伪元素铺满 */
+  .ui-product-card__link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-product-card__link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .ui-product-card__link[data-focus-visible] {
+    outline-color: transparent;
+  }
+
+  .ui-product-card:has(.ui-product-card__link[data-focus-visible]) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

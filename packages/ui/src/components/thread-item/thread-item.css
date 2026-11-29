@@ -1,0 +1,207 @@
+@layer components {
+  .ui-thread-list {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-thread-list > li {
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .ui-thread-list > li:last-child {
+    border-block-end: 0;
+  }
+
+  /* 头像 | 正文 | 数字 | 缩略图；窄时数字和缩略图收起（见下面的容器查询） */
+  /* article 是容器（按它的宽度切换排法）；网格在里面一层，容器不能查询自己 */
+  .ui-thread-item {
+    container-type: inline-size;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2);
+    border-radius: var(--radius-item);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-thread-item__layout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .ui-thread-item:has(.ui-thread-item__link[data-hovered]:not([data-disabled])) {
+    background: var(--surface-muted);
+  }
+
+  .ui-thread-item__main {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ui-thread-item__title {
+    margin: 0;
+    font: var(--text-headline);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-thread-item__statuses {
+    display: inline-flex;
+    gap: var(--space-1);
+    margin-inline-end: var(--space-2);
+    vertical-align: text-bottom;
+  }
+
+  .ui-thread-item__excerpt,
+  .ui-thread-item__hot {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ui-thread-item__hot {
+    -webkit-line-clamp: 1;
+    font: var(--text-small);
+  }
+
+  .ui-thread-item__hot > :first-child {
+    margin-inline-end: var(--space-2);
+  }
+
+  .ui-thread-item__hot-author {
+    color: var(--text);
+  }
+
+  .ui-thread-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* “某某 最后回复 5分钟前”作为一整块换行，不在中间断开 */
+  .ui-thread-item__last {
+    display: inline-flex;
+    gap: var(--space-1);
+    white-space: nowrap;
+  }
+
+  /* 元信息里的链接、时间浮在铺满整行的标题链接上面 */
+  .ui-thread-item__meta :is(a, time) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 数字固定在最右一列（有没有缩略图都对齐），缩略图在它左边 */
+  .ui-thread-item__stats {
+    display: flex;
+    grid-column: 4;
+    grid-row: 1;
+    gap: var(--space-4);
+    margin: 0;
+    text-align: center;
+  }
+
+  .ui-thread-item__stat {
+    display: flex;
+    flex-direction: column-reverse;
+    min-width: 3em;
+    white-space: nowrap;
+  }
+
+  .ui-thread-item__stat dt {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-thread-item__stat dd {
+    margin: 0;
+    font: var(--text-body-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-thread-item__cover {
+    display: block;
+    grid-column: 3;
+    grid-row: 1;
+    width: 6rem;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    object-fit: cover;
+  }
+
+  /* 整行可点：标题链接用伪元素铺满 */
+  .ui-thread-item__link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-thread-item__link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .ui-thread-item__link[data-focus-visible] {
+    outline-color: transparent;
+  }
+
+  .ui-thread-item:has(.ui-thread-item__link[data-focus-visible]) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* 待审核：整行淡一些 */
+  .ui-thread-item[data-pending] .ui-thread-item__main {
+    color: var(--text-secondary);
+  }
+
+  /* 窄：数字排到正文下面，缩略图缩小 */
+  @container (width < 560px) {
+    .ui-thread-item__layout {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .ui-thread-item__stats {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      justify-content: flex-start;
+      gap: var(--space-3);
+      text-align: start;
+    }
+
+    .ui-thread-item__stat {
+      flex-direction: row-reverse;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    .ui-thread-item__stat dd {
+      font: var(--text-caption);
+    }
+
+    .ui-thread-item__cover {
+      grid-column: 3;
+      grid-row: 1;
+      width: 4.5rem;
+    }
+  }
+}

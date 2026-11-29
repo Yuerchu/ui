@@ -1,0 +1,23 @@
+@layer components {
+  .ui-sparkline {
+    display: block;
+    width: 100%;
+    min-width: 48px;
+    overflow: visible;
+    /* 外层可以设 --ui-sparkline-color 换颜色 */
+    color: var(--ui-sparkline-color, var(--series-1));
+  }
+
+  .ui-sparkline__line {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ui-sparkline__area {
+    fill: currentcolor;
+    fill-opacity: 0.12;
+  }
+}

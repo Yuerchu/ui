@@ -1,0 +1,55 @@
+@layer components {
+  .ui-feature-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .ui-feature-item[data-layout="inline"] {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  /* 图标：浅底方块里的图标。只做装饰 */
+  .ui-feature-item__icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--control-lg);
+    height: var(--control-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    color: var(--text);
+    --icon-size: var(--icon-lg);
+  }
+
+  .ui-feature-item__icon svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .ui-feature-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-feature-item__heading {
+    margin: 0;
+    color: var(--text);
+    font: var(--text-headline);
+  }
+
+  .ui-feature-item__description {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-body);
+  }
+
+  .ui-feature-item__link {
+    margin-block-start: var(--space-1);
+  }
+}

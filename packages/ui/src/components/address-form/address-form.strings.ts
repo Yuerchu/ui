@@ -1,0 +1,36 @@
+import { defineStrings } from "../../lib/i18n";
+
+export const addressFormStrings = defineStrings(
+  {
+    name: "收货人",
+    phone: "手机号",
+    phoneInvalid: "请填写正确的手机号",
+    region: "所在地区",
+    regionPlaceholder: "选择省、市、区",
+    regionMissing: "请选择所在地区",
+    detail: "详细地址",
+    detailPlaceholder: "街道、楼栋、门牌号",
+    tag: "标签",
+    isDefault: "设为默认地址",
+    save: "保存地址",
+    cancel: "取消",
+    failed: "保存失败，请重试",
+    saved: "地址已保存",
+  },
+  {
+    name: "Recipient",
+    phone: "Phone",
+    phoneInvalid: "Enter a valid phone number",
+    region: "Region",
+    regionPlaceholder: "Choose province, city, district",
+    regionMissing: "Choose a region",
+    detail: "Street address",
+    detailPlaceholder: "Street, building, unit",
+    tag: "Label",
+    isDefault: "Set as default address",
+    save: "Save address",
+    cancel: "Cancel",
+    failed: "Could not save. Try again",
+    saved: "Address saved",
+  },
+);

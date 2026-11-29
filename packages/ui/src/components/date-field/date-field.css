@@ -1,0 +1,39 @@
+@layer components {
+  /* ---------- 分段输入框：外观就是 .ui-input，这里只排列分段 ---------- */
+  .ui-date-input {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: text;
+  }
+
+  .ui-date-input__segment {
+    padding: 0 1px;
+    border-radius: calc(var(--radius-item) / 2);
+    caret-color: transparent;
+  }
+
+  /* 分隔符（/ : 空格）和还没填的段（年 月 日）：次要文字 */
+  .ui-date-input__segment:is([data-type="literal"], [data-placeholder]) {
+    color: var(--text-secondary);
+  }
+
+  /* 正在编辑的段：和选中文字一样的底色 */
+  .ui-date-input__segment[data-focused] {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--text);
+  }
+
+  .ui-date-input__segment[data-disabled] {
+    color: var(--text-muted);
+  }
+
+  @media (forced-colors: active) {
+    .ui-date-input__segment[data-focused] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

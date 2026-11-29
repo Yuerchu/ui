@@ -1,0 +1,110 @@
+@layer components {
+  .ui-upload-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 移除最后一个文件后焦点落在列表上（键盘操作时画焦点环） */
+  .ui-upload-list[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-item);
+  }
+
+  .ui-upload-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    background: var(--surface);
+  }
+
+  .ui-upload-list__item[data-status="error"] {
+    border-color: var(--danger);
+  }
+
+  .ui-upload-list__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ui-upload-list__headline {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-upload-list__name {
+    min-width: 0;
+    overflow: hidden;
+    font: var(--text-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-upload-list__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-upload-list__status-icon {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ui-upload-list__item[data-status="done"] .ui-upload-list__status-icon {
+    color: var(--success-fg);
+  }
+
+  .ui-upload-list__item[data-status="error"] .ui-upload-list__meta {
+    color: var(--danger-fg);
+  }
+
+  .ui-upload-list__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .ui-upload-list__item[data-dragging] {
+    opacity: 0.6;
+  }
+
+  .ui-upload-list__item[data-drop="before"] {
+    border-block-start-color: var(--ink);
+    box-shadow: 0 -2px 0 var(--ink);
+  }
+
+  .ui-upload-list__item[data-drop="after"] {
+    border-block-end-color: var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .ui-upload-list__reorder {
+    touch-action: none;
+  }
+
+  @media (forced-colors: active) {
+    .ui-upload-list__item[data-status="error"] {
+      border-style: dashed;
+    }
+  }
+}

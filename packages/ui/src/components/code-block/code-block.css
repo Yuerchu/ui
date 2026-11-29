@@ -1,0 +1,92 @@
+@layer components {
+  .ui-code-block {
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface-sunken);
+    color: var(--text);
+  }
+
+  /* 文件名一行：图标 + 文件名，高度和复制按钮一样（上下各留 --space-1），按钮和它居中对齐 */
+  .ui-code-block__filename {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-sm);
+    padding: var(--space-1) var(--space-4);
+    /* 给右上角的复制按钮留位置 */
+    padding-inline-end: calc(var(--space-2) + var(--control-sm) + var(--space-2));
+    border-block-end: 1px solid var(--border);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-code-block__filename-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-code-block__code {
+    overflow-x: auto;
+    border-radius: inherit;
+  }
+
+  /* 有文件名时代码区域在下半部分，上面两个角是直的（焦点环跟着这个形状画） */
+  .ui-code-block[data-has-filename] .ui-code-block__code {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  /* 键盘聚焦代码区域时，焦点环画在内侧 */
+  .ui-code-block__code[data-focus-visible] {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .ui-code-block__code pre {
+    margin: 0;
+    padding: var(--space-4);
+    padding-inline-end: calc(var(--space-4) + var(--control-sm));
+    background: transparent;
+    font: var(--text-code);
+    font-variant-ligatures: none; /* font 简写会把 base.css 关掉的连字重新打开，这里再关一次 */
+    tab-size: 2;
+  }
+
+  .ui-code-block__code code {
+    font: inherit;
+  }
+
+  /* Shiki 输出两套颜色变量（--shiki-light / --shiki-dark），按当前配色（tokens.css 里的 color-scheme）选用。
+     不用 Shiki 自己的 .shiki 类名选择，按结构选 */
+  .ui-code-block__code pre,
+  .ui-code-block__code pre span {
+    color: light-dark(var(--shiki-light, var(--text)), var(--shiki-dark, var(--text)));
+  }
+
+  /* 复制按钮的位置：没有文件名时这一格和第一行代码一样高（font 用代码的，1lh 就是代码行高），按钮在里面垂直居中 */
+  .ui-code-block__actions {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-2);
+    display: flex;
+    align-items: center;
+    height: 1lh;
+    font: var(--text-code);
+  }
+
+  /* 有文件名时和文件名那一行对齐 */
+  .ui-code-block[data-has-filename] .ui-code-block__actions {
+    inset-block-start: var(--space-1);
+    height: var(--control-sm);
+  }
+
+  @media (forced-colors: active) {
+    .ui-code-block__code pre,
+    .ui-code-block__code pre span {
+      color: CanvasText;
+    }
+  }
+}

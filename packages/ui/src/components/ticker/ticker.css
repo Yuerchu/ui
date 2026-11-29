@@ -1,0 +1,79 @@
+@layer components {
+  /* 一行：图标 | 当前这条 | 上一条、下一条、暂停 */
+  .ui-ticker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--surface-muted);
+    color: var(--text);
+    font: var(--text-small);
+  }
+
+  .ui-ticker__icon {
+    display: inline-grid;
+    flex: none;
+    color: var(--text-secondary);
+  }
+
+  .ui-ticker__icon svg {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+
+  /* 只露出一行；新的一条从下面滑上来 */
+  .ui-ticker__viewport {
+    flex: 1;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .ui-ticker__item {
+    overflow: hidden;
+    margin: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-ticker__item[data-animate] {
+    animation: ui-ticker-in var(--dur-standard) var(--ease-enter);
+  }
+
+  .ui-ticker__link {
+    border-radius: var(--radius-item);
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-ticker__link[data-hovered]:not([data-disabled]) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-ticker__link[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .ui-ticker__controls {
+    display: flex;
+    flex: none;
+  }
+
+  @keyframes ui-ticker-in {
+    from {
+      opacity: 0;
+      translate: 0 100%;
+    }
+
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

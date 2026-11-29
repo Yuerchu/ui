@@ -1,0 +1,105 @@
+@layer components {
+  .ui-drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--space-8) var(--space-6);
+    border: 1px dashed var(--border-control);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+    text-align: center;
+    position: relative;
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  /* 文件拖到上面时：实线边框淡入（盖在虚线上；border-style 本身不能过渡）+ 浅蓝底，图标往上浮一点 */
+  .ui-drop-zone::after {
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--accent);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    content: "";
+    transition: opacity var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-drop-zone[data-drop-target] {
+    background: var(--accent-subtle);
+  }
+
+  .ui-drop-zone[data-drop-target]::after {
+    opacity: 1;
+  }
+
+  /* 焦点（可以粘贴文件）：区域本身是焦点，base.css 画焦点环；这里只调整位置 */
+  .ui-drop-zone[data-focus-visible] {
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .ui-drop-zone[data-disabled] {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+  }
+
+  .ui-drop-zone__icon {
+    display: inline-flex;
+    color: var(--text-secondary);
+    transition:
+      translate var(--dur-spring) var(--ease-spring),
+      scale var(--dur-spring) var(--ease-spring),
+      color var(--dur-fast) var(--ease-standard);
+  }
+
+  /* 上浮的距离和放大用弹层进场的 token：减弱动效时为 0 和 1，不动 */
+  .ui-drop-zone[data-drop-target] .ui-drop-zone__icon {
+    translate: 0 calc(-1 * var(--enter-distance));
+    scale: calc(2 - var(--enter-scale));
+  }
+
+  .ui-drop-zone__icon svg {
+    width: calc(var(--icon-lg) * 1.5);
+    height: calc(var(--icon-lg) * 1.5);
+  }
+
+  .ui-drop-zone[data-drop-target] .ui-drop-zone__icon {
+    color: var(--accent-strong);
+  }
+
+  .ui-drop-zone__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .ui-drop-zone__description {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  /* 被拒绝的文件：说明文字的位置换成原因（几秒后恢复） */
+  .ui-drop-zone__description[data-error] {
+    color: var(--danger-fg);
+  }
+
+  /* 点区域里任何地方都能选文件 */
+  .ui-drop-zone:not([data-disabled]) {
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    .ui-drop-zone[data-drop-target]::after {
+      border-color: Highlight;
+    }
+  }
+}

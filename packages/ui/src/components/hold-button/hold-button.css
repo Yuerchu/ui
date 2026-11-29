@@ -1,0 +1,36 @@
+@layer components {
+  /* 外观沿用 Button 的 destructive（.ui-button[data-variant="destructive"]），这里只加填充 */
+  .ui-hold-button {
+    /* 填充跟着按钮的圆角裁掉；焦点环是 outline，不受影响 */
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  /* 按住时的填充：危险色浅底从开头往结尾长。前沿一条透明边框，高对比度模式下（背景被去掉）它显示成进度线 */
+  .ui-hold-button__fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    border-inline-end: 2px solid transparent;
+    background: var(--danger-bg);
+    pointer-events: none;
+  }
+
+  .ui-hold-button__label {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+
+  /* 按住时不缩放：按钮在动的是填充，再缩放会让人以为松手了。选择器比 Button 的按下缩放高，不靠 CSS 加载顺序 */
+  .ui-button.ui-hold-button[data-pressed]:not([data-disabled]) {
+    transform: none;
+  }
+
+  @media (forced-colors: active) {
+    .ui-hold-button__fill {
+      border-inline-end-color: Highlight;
+    }
+  }
+}

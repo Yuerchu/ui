@@ -1,0 +1,102 @@
+@layer components {
+  /* 按自己的宽度排版（容器查询，DESIGN §6.6） */
+  .ui-site-footer {
+    container-type: inline-size;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-site-footer__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+    box-sizing: border-box;
+    max-width: var(--content-wide);
+    margin-inline: auto;
+    padding: var(--section-sm) var(--page-gutter) var(--space-8);
+  }
+
+  .ui-site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: 320px;
+  }
+
+  .ui-site-footer__tagline {
+    margin: 0;
+  }
+
+  .ui-site-footer__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .ui-site-footer__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .ui-site-footer__heading {
+    margin: 0;
+    color: var(--text);
+    font: var(--text-small-medium);
+  }
+
+  .ui-site-footer__links,
+  .ui-site-footer__legal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-6);
+    padding-block-start: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .ui-site-footer__copyright {
+    margin: 0;
+  }
+
+  .ui-site-footer__settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .ui-site-footer__legal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  /* 宽：标志在左，链接列在右排成一行 */
+  @container (width >= 768px) {
+    .ui-site-footer__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+
+    .ui-site-footer__columns {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+
+    .ui-site-footer__bottom {
+      grid-column: 1 / -1;
+    }
+  }
+}

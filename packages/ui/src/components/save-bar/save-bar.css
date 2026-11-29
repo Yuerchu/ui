@@ -1,0 +1,36 @@
+@layer components {
+  .ui-save-bar {
+    position: fixed;
+    z-index: var(--z-sticky);
+    inset-inline: var(--space-4);
+    inset-block-end: max(var(--space-4), env(safe-area-inset-bottom));
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: min(560px, calc(100% - 2 * var(--space-4)));
+    margin-inline: auto;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .ui-save-bar__message {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .ui-save-bar__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  .ui-save-bar[data-state="error"] .ui-save-bar__message {
+    color: var(--danger-fg);
+  }
+}

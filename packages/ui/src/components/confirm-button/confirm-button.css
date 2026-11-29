@@ -1,0 +1,60 @@
+@layer components {
+  .ui-confirm-button {
+    /* 换样子时离开的那份按原位置绝对定位叠在上面（Motion 的 popLayout） */
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  /* 只在宽度过渡进行中裁切：静止时按钮的焦点环不被切掉 */
+  .ui-confirm-button[data-resizing] {
+    overflow: clip;
+  }
+
+  .ui-confirm-button__face {
+    display: inline-flex;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .ui-confirm-button__ask {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .ui-confirm-button__question {
+    padding-inline-end: var(--space-1);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-confirm-button[data-size="sm"] .ui-confirm-button__question {
+    font: var(--text-small);
+  }
+
+  /* 结果：和按钮一样高，不跳 */
+  .ui-confirm-button__done {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--control-md);
+    color: var(--text-secondary);
+    font: var(--text-body);
+  }
+
+  .ui-confirm-button[data-size="sm"] .ui-confirm-button__done {
+    height: var(--control-sm);
+    font: var(--text-small);
+  }
+
+  .ui-confirm-button[data-size="lg"] .ui-confirm-button__done {
+    height: var(--control-lg);
+  }
+
+  .ui-confirm-button__done svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+    color: var(--success-fg);
+  }
+}

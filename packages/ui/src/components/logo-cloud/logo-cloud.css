@@ -1,0 +1,77 @@
+@layer components {
+  .ui-logo-cloud {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+    min-width: 0;
+    color: var(--text-secondary);
+  }
+
+  .ui-logo-cloud__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ui-logo-cloud__label {
+    margin: 0;
+    font: var(--text-small-medium);
+  }
+
+  .ui-logo-cloud__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8) var(--space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-logo-cloud__logo {
+    display: flex;
+    align-items: center;
+    height: var(--control-md);
+  }
+
+  .ui-logo-cloud__logo :is(svg, img) {
+    height: 100%;
+    width: auto;
+  }
+
+  /* ---------- 滚动：两份列表首尾相接，整条往左移一半就回到起点 ---------- */
+  .ui-logo-cloud__viewport {
+    container-type: inline-size;
+    width: 100%;
+    overflow: hidden;
+    /* 两端淡出 */
+    mask-image: linear-gradient(to right, transparent, black var(--space-16), black calc(100% - var(--space-16)), transparent);
+  }
+
+  .ui-logo-cloud__track {
+    display: flex;
+    width: max-content;
+    animation: ui-logo-cloud-scroll var(--dur-marquee) var(--ease-linear) infinite;
+  }
+
+  /* 每份至少和可视区一样宽：减弱动效时（--dur-marquee 为 0，不动）第二份停在可视区外面，看不到重复 */
+  .ui-logo-cloud[data-scrolling] .ui-logo-cloud__list {
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    min-width: 100cqi;
+    padding-inline-end: var(--space-12);
+  }
+
+  .ui-logo-cloud[data-paused] .ui-logo-cloud__track,
+  .ui-logo-cloud__viewport[data-hovered]:not([data-disabled]) .ui-logo-cloud__track {
+    animation-play-state: paused;
+  }
+
+  @keyframes ui-logo-cloud-scroll {
+    to {
+      translate: -50% 0;
+    }
+  }
+}

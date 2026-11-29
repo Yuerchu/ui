@@ -1,0 +1,29 @@
+@layer components {
+  .ui-name-list {
+    overflow-wrap: anywhere;
+  }
+
+  /* "另外 N 人"是按钮时：看起来是行内文字链接 */
+  .ui-name-list__rest {
+    display: inline;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius-item) / 3);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .ui-name-list__rest[data-hovered]:not([data-disabled]) {
+    text-decoration-color: currentcolor;
+  }
+
+  .ui-name-list__rest[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

@@ -1,0 +1,57 @@
+@layer components {
+  /* 盖住整个窗口：遮罩加一块虚线框，放在哪里都收 */
+  .ui-file-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: flex;
+    box-sizing: border-box;
+    padding: var(--space-4);
+    background: var(--overlay);
+    animation: ui-file-drop-overlay-in var(--dur-fast) var(--ease-enter);
+  }
+
+  .ui-file-drop-overlay__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    padding: var(--space-6);
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ui-file-drop-overlay__icon {
+    display: inline-flex;
+    color: var(--accent-strong);
+
+    --icon-size: var(--icon-lg);
+  }
+
+  .ui-file-drop-overlay__icon svg {
+    width: calc(var(--icon-size) * 1.5);
+    height: calc(var(--icon-size) * 1.5);
+  }
+
+  .ui-file-drop-overlay__label {
+    font: var(--text-title-3);
+  }
+
+  .ui-file-drop-overlay__description {
+    font: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  @keyframes ui-file-drop-overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

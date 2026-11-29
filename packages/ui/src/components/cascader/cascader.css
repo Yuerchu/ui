@@ -1,0 +1,93 @@
+@layer components {
+  /* 触发器、标签用 Select 的样式（ui-select） */
+  .ui-cascader {
+    min-width: 0;
+  }
+
+  .ui-cascader__dialog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: calc(100vw - 2 * var(--space-4));
+    padding: var(--space-2);
+  }
+
+  /* ---------- 一级一列，放不下时横向滚动 ---------- */
+  .ui-cascader__columns {
+    display: flex;
+    overflow-x: auto;
+    max-height: 18rem;
+  }
+
+  .ui-cascader__column {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 11rem;
+    overflow-y: auto;
+  }
+
+  .ui-cascader__column + .ui-cascader__column {
+    padding-inline-start: var(--space-1);
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .ui-cascader__item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-cascader__item-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-cascader__arrow {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--text-secondary);
+  }
+
+  .ui-cascader__arrow:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .ui-cascader__state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-cascader__results {
+    max-height: 18rem;
+    overflow-y: auto;
+  }
+
+  /* 分栏里选中用底色表示（同一列只有一项），不画勾；箭头靠右 */
+  .ui-cascader__option .ui-listbox-item__check {
+    display: none;
+  }
+
+  .ui-cascader__option[data-selected] {
+    background: var(--surface-muted);
+    font: var(--text-body-medium);
+  }
+
+  .ui-cascader__option .ui-listbox-item__text,
+  .ui-cascader__option .ui-listbox-item__label {
+    flex: 1;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,265 @@
+@layer components {
+  .ui-calendar {
+    --ui-calendar-cell: 36px;
+
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 100%;
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  /* 多个月的月历水合前的占位（见 calendar.tsx）：标题一行 + 每个月 6 行 */
+  .ui-calendar[data-placeholder] .ui-calendar__header {
+    height: var(--control-sm);
+  }
+
+  .ui-calendar[data-placeholder] .ui-calendar__month {
+    width: calc(7 * var(--ui-calendar-cell));
+    height: calc(1lh + var(--space-1) + var(--space-8) + 6 * var(--ui-calendar-cell));
+  }
+
+  /* ---------- 标题 + 翻页 ---------- */
+  .ui-calendar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-2);
+  }
+
+  .ui-calendar__heading {
+    margin: 0;
+    font: var(--text-body-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 多个月时标题是读屏专用的（绝对定位，不占位置）：按钮自己靠右 */
+  .ui-calendar__nav {
+    display: flex;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+  }
+
+  /* ---------- 底部："今天" ---------- */
+  .ui-calendar__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--border);
+  }
+
+  /* 区间天数：靠左，数字等宽（移动时宽度不跳） */
+  .ui-calendar__footer:has(> .ui-calendar__duration) {
+    justify-content: flex-start;
+  }
+
+  .ui-calendar__duration {
+    color: var(--text);
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-calendar__duration[data-empty] {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  /* ---------- 月份格子 ---------- */
+  .ui-calendar__months {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+  }
+
+  .ui-calendar__month {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .ui-calendar__caption {
+    padding-inline-start: var(--space-2);
+    font: var(--text-body-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-calendar__grid {
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  .ui-calendar__grid td {
+    padding: 0;
+  }
+
+  .ui-calendar__weekday {
+    width: var(--ui-calendar-cell);
+    height: var(--space-8);
+    padding: 0;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* ---------- 一个日期 ---------- */
+  .ui-calendar__cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--ui-calendar-cell);
+    height: var(--ui-calendar-cell);
+    border-radius: var(--radius-pill);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      color var(--dur-fast) var(--ease-standard),
+      scale var(--dur-fast) var(--ease-standard);
+  }
+
+  /* 不属于当前月的日期（第一行、最后一行补齐的）不显示 */
+  .ui-calendar__cell[data-outside-month] {
+    visibility: hidden;
+  }
+
+  .ui-calendar__cell[data-hovered]:not([data-disabled], [data-unavailable], [data-selected]) {
+    background: var(--surface-muted);
+  }
+
+  .ui-calendar__cell[data-pressed]:not([data-disabled], [data-unavailable]) {
+    scale: var(--press-scale);
+  }
+
+  .ui-calendar__cell[data-focus-visible] {
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* 今天：下方一个小圆点（不只靠颜色） */
+  .ui-calendar__cell[data-today] {
+    font: var(--text-body-medium);
+  }
+
+  .ui-calendar__cell[data-today]::after {
+    position: absolute;
+    bottom: var(--space-1);
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: var(--radius-pill);
+    background: currentColor;
+    content: "";
+  }
+
+  .ui-calendar__cell[data-disabled] {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  /* 不可选（已约满、节假日）：删除线 + 灰色 */
+  .ui-calendar__cell[data-unavailable] {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  /* ---------- 选中：单个日期 ---------- */
+  .ui-calendar:not([data-range]) .ui-calendar__cell[data-selected] {
+    background: var(--control-on);
+    color: var(--control-on-fg);
+  }
+
+  /* ---------- 选中：区间。中间是浅色底带，两端是实心圆 ---------- */
+  .ui-calendar[data-range] .ui-calendar__cell[data-selected] {
+    border-radius: 0;
+    background: var(--surface-muted);
+  }
+
+  /* 每行的首尾、月份的首尾（挨着本月以外的空格子）、区间首尾，底带收成圆角 */
+  .ui-calendar[data-range] td:first-child .ui-calendar__cell[data-selected],
+  .ui-calendar[data-range] td:has(> [data-outside-month]) + td .ui-calendar__cell[data-selected],
+  .ui-calendar[data-range] .ui-calendar__cell[data-selection-start] {
+    border-start-start-radius: var(--radius-pill);
+    border-end-start-radius: var(--radius-pill);
+  }
+
+  .ui-calendar[data-range] td:last-child .ui-calendar__cell[data-selected],
+  .ui-calendar[data-range] td:has(+ td > [data-outside-month]) .ui-calendar__cell[data-selected],
+  .ui-calendar[data-range] .ui-calendar__cell[data-selection-end] {
+    border-start-end-radius: var(--radius-pill);
+    border-end-end-radius: var(--radius-pill);
+  }
+
+  .ui-calendar[data-range] .ui-calendar__cell:is([data-selection-start], [data-selection-end]) {
+    background: var(--control-on);
+    color: var(--control-on-fg);
+  }
+
+  .ui-calendar[data-disabled] .ui-calendar__cell[data-selected] {
+    background: var(--surface-muted);
+    color: var(--text-muted);
+  }
+
+  /* ---------- 农历、节假日：格子高一些，日期下面一行小字，右上角"休 / 班" ---------- */
+  /* 宽度跟着屏幕缩（窄屏上 7 列要放得下），高度固定 44px 放两行字（22 + 18） */
+  .ui-calendar[data-lunar] {
+    --ui-calendar-cell: min(44px, calc((100vw - 7rem) / 7));
+  }
+
+  .ui-calendar[data-lunar] .ui-calendar__cell {
+    height: 44px;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 0;
+    border-radius: var(--radius-item);
+  }
+
+  .ui-calendar__note {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+    white-space: nowrap;
+  }
+
+  .ui-calendar__note:is([data-kind="term"], [data-kind="holiday"]) {
+    color: var(--accent-strong);
+  }
+
+  .ui-calendar__cell[data-selected] .ui-calendar__note {
+    color: inherit;
+  }
+
+  .ui-calendar__tag {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-end: 3px;
+    font: var(--text-caption);
+  }
+
+  .ui-calendar__tag[data-type="off"] {
+    color: var(--success-fg);
+  }
+
+  .ui-calendar__tag[data-type="work"] {
+    color: var(--danger-fg);
+  }
+
+  .ui-calendar__cell[data-selected] .ui-calendar__tag {
+    color: inherit;
+  }
+
+  /* 有小字时"今天"的圆点挪到最下面 */
+  .ui-calendar[data-lunar] .ui-calendar__cell[data-today]::after {
+    bottom: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .ui-calendar__cell[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

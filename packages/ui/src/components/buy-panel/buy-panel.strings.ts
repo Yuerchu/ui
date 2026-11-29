@@ -1,0 +1,36 @@
+import { defineStrings } from "../../lib/i18n";
+
+export const buyPanelStrings = defineStrings(
+  {
+    price: "价格",
+    from: "起",
+    original: "原价",
+    quantity: "数量",
+    stock: (v: { count: string }) => `库存 ${v.count} 件`,
+    lowStock: (v: { count: string }) => `仅剩 ${v.count} 件`,
+    outOfStock: "当前规格暂时缺货",
+    limit: (v: { count: string }) => `每人限购 ${v.count} 件`,
+    shipping: "运费",
+    freeShipping: "包邮",
+    choose: (v: { names: string }) => `请选择${v.names}`,
+    addToCart: "加入购物车",
+    buyNow: "立即购买",
+    unavailable: "无货",
+  },
+  {
+    price: "Price",
+    from: "and up",
+    original: "Original price",
+    quantity: "Quantity",
+    stock: (v: { count: string }) => `${v.count} in stock`,
+    lowStock: (v: { count: string }) => `Only ${v.count} left`,
+    outOfStock: "This option is out of stock",
+    limit: (v: { count: string }) => `Limit ${v.count} per customer`,
+    shipping: "Shipping",
+    freeShipping: "Free shipping",
+    choose: (v: { names: string }) => `Choose ${v.names}`,
+    addToCart: "Add to cart",
+    buyNow: "Buy now",
+    unavailable: "Unavailable",
+  },
+);

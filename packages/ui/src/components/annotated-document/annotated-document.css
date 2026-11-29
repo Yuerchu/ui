@@ -1,0 +1,176 @@
+@layer components {
+  /* 文档在左，批注栏在右；窄的时候批注栏排到下面（按容器宽度，不按屏幕） */
+  .ui-annotated {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+    grid-template-areas:
+      "doc rail"
+      "hint rail";
+    grid-template-rows: auto 1fr;
+    gap: var(--space-2) var(--space-6);
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+
+  @container (width < 560px) {
+    .ui-annotated__rail {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .ui-annotated__doc {
+    grid-area: doc;
+    position: relative;
+    min-width: 0;
+    border-radius: var(--radius-item);
+  }
+
+  .ui-annotated__doc[data-focus-visible] {
+    outline-offset: var(--space-1);
+  }
+
+  .ui-annotated__hint {
+    grid-area: hint;
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* 选中文字后出现的"添加批注" */
+  .ui-annotated__float {
+    position: absolute;
+    z-index: 1;
+    margin-block-start: var(--space-1);
+    animation: ui-annotated-in var(--dur-fast) var(--ease-enter);
+  }
+
+  @keyframes ui-annotated-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--enter-distance));
+    }
+  }
+
+  /* ---------- 批注栏 ---------- */
+  .ui-annotated__rail {
+    grid-area: rail;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-annotated__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-annotated__empty {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-annotated__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    background: var(--surface);
+    transition: border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-annotated__card[data-active] {
+    border-color: var(--control-on);
+  }
+
+  /* 引文：左边一条竖线，点它定位到文档里的那段文字 */
+  .ui-annotated__target {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-item);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ui-annotated__target[data-disabled] {
+    cursor: default;
+  }
+
+  .ui-annotated__quote {
+    margin: 0;
+    padding-inline-start: var(--space-2);
+    border-inline-start: 2px solid var(--border-strong);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-annotated__card[data-orphaned] .ui-annotated__quote {
+    border-inline-start-style: dashed;
+  }
+
+  .ui-annotated__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font: var(--text-caption);
+  }
+
+  .ui-annotated__meta:empty {
+    display: none;
+  }
+
+  .ui-annotated__body {
+    margin: 0;
+    font: var(--text-body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-annotated__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-1);
+  }
+
+  /* ---------- 文档里的高亮（CSS 自定义高亮，不改 DOM）：批注浅黄、选中的那条深一点、键盘当前段浅灰 ---------- */
+  ::highlight(ui-annotation) {
+    background-color: var(--warning-bg);
+  }
+
+  ::highlight(ui-annotation-active) {
+    background-color: color-mix(in srgb, var(--warning-fg) 22%, transparent);
+    text-decoration: underline;
+    text-decoration-color: var(--warning-fg);
+  }
+
+  ::highlight(ui-annotation-cursor) {
+    background-color: var(--surface-muted);
+  }
+
+  @media (forced-colors: active) {
+    ::highlight(ui-annotation) {
+      background-color: Mark;
+      color: MarkText;
+    }
+
+    ::highlight(ui-annotation-active) {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

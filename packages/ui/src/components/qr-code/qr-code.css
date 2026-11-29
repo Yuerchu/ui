@@ -1,0 +1,54 @@
+@layer components {
+  /* 码的颜色不跟主题走：暗色里若模块变浅、底变深，就扫不出来。这两个变量只在这里定义，不在暗色里覆盖 */
+  .ui-qr-code {
+    --ui-qr-bg: #fff;
+    --ui-qr-fg: #111;
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .ui-qr-code__figure {
+    position: relative;
+    display: flex;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    background: var(--ui-qr-bg);
+  }
+
+  .ui-qr-code__svg {
+    display: block;
+    background: var(--ui-qr-bg);
+    shape-rendering: crispEdges;
+  }
+
+  .ui-qr-code__bg {
+    fill: var(--ui-qr-bg);
+  }
+
+  .ui-qr-code__module {
+    fill: var(--ui-qr-fg);
+  }
+
+  .ui-qr-code__logo {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: var(--ui-qr-fg);
+  }
+
+  .ui-qr-code__logo > * {
+    background: var(--ui-qr-bg);
+    padding: var(--space-1);
+  }
+
+  .ui-qr-code__failed {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+}

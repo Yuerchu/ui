@@ -1,0 +1,5 @@
+@layer components {
+  .ui-language-switcher__local {
+    color: var(--text-secondary);
+  }
+}

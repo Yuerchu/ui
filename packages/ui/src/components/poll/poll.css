@@ -1,0 +1,145 @@
+@layer components {
+  .ui-poll {
+    display: grid;
+    gap: var(--space-3);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-poll__question {
+    margin: 0;
+    font: var(--text-headline);
+  }
+
+  .ui-poll__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-poll__form {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+  }
+
+  /* ---------- 结果：每项一行文字加一根比例条 ---------- */
+  .ui-poll__results {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-poll__result {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .ui-poll__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .ui-poll__numbers {
+    margin-inline-start: auto;
+    color: var(--text-secondary);
+    font: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-poll__result[data-yours] .ui-poll__label {
+    font: var(--text-body-medium);
+  }
+
+  .ui-poll__bar {
+    display: block;
+    overflow: hidden;
+    height: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--control-track);
+  }
+
+  .ui-poll__bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--border-hover);
+  }
+
+  .ui-poll__result[data-yours] .ui-poll__bar > span {
+    background: var(--accent);
+  }
+
+  /* ---------- 对决：两个按钮并排；结果是一根分成两段的条 ---------- */
+  .ui-poll__versus {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .ui-poll__versus-result {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .ui-poll__versus-sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-poll__versus-sides > li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .ui-poll__versus-sides > li[data-side="b"] {
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .ui-poll__versus-sides .ui-poll__numbers {
+    margin-inline-start: 0;
+  }
+
+  /* 两段之间留一道表面色的缝 */
+  .ui-poll__split {
+    display: flex;
+    gap: var(--space-1);
+    overflow: hidden;
+    height: var(--space-3);
+    border-radius: var(--radius-pill);
+  }
+
+  .ui-poll__split > span {
+    flex-basis: 0;
+    min-width: var(--space-1);
+  }
+
+  .ui-poll__split > [data-side="a"] {
+    background: var(--series-1);
+  }
+
+  .ui-poll__split > [data-side="b"] {
+    background: var(--series-2);
+  }
+}

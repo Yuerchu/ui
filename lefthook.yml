@@ -1,0 +1,28 @@
+# 提交检查，规则说明见 docs/design/CHECKS.md
+# 本地钩子可以被 --no-verify 绕过，CI 会再完整跑一遍，不通过不能合并。
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: eslint
+      glob: "*.{ts,tsx,js}"
+      run: pnpm exec eslint --max-warnings=0 --no-warn-ignored {staged_files}
+    - name: stylelint
+      glob: "*.css"
+      run: pnpm exec stylelint --max-warnings=0 --allow-empty-input {staged_files}
+    - name: structure
+      glob: "packages/ui/src/{components,blocks,templates}/**"
+      run: node packages/lint/src/structure/cli.ts {staged_files}
+
+pre-push:
+  # 只查这次推送改到的部分：本机内存小、同时跑着别的任务。全量检查交给 CI（CHECKS.md §1）。
+  jobs:
+    - name: typecheck
+      glob: "*.{ts,tsx,mts,json}"
+      run: pnpm -r --workspace-concurrency=1 typecheck
+    - name: tests
+      # vitest --changed：只跑和改动文件有依赖关系的测试；改了配置或 package.json 时它会自动跑全量
+      glob: "*.{ts,tsx,mts,js,css,json}"
+      run: pnpm -r --workspace-concurrency=1 run test --changed origin/main --maxWorkers=2
+    - name: docgen
+      run: node packages/docgen/src/cli.ts --check

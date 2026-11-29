@@ -1,0 +1,177 @@
+@layer components {
+  .ui-steps {
+    --ui-steps-marker: var(--control-sm);
+
+    display: flex;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-steps[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  /* ---------- 一步：标记 + 文字；步骤之间的连线画在 ::before ---------- */
+  .ui-steps__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ui-steps[data-orientation="horizontal"] .ui-steps__item + .ui-steps__item::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--ui-steps-marker) / 2);
+    inset-inline: calc(-50% + var(--ui-steps-marker) / 2 + var(--space-2)) calc(50% + var(--ui-steps-marker) / 2 + var(--space-2));
+    height: 1px;
+    background: var(--border-strong);
+  }
+
+  /* 前一步完成了，连线变实 */
+  .ui-steps[data-orientation="horizontal"] .ui-steps__item[data-status="complete"] + .ui-steps__item::before,
+  .ui-steps[data-orientation="horizontal"] .ui-steps__item[data-status="complete"] + .ui-steps__item[data-status]::before {
+    background: var(--ink);
+  }
+
+  .ui-steps__button,
+  .ui-steps__static {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 var(--space-1);
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-item);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+  }
+
+  .ui-steps__button {
+    cursor: pointer;
+  }
+
+  .ui-steps__button[data-hovered]:not([data-disabled]) .ui-steps__label {
+    text-decoration: underline;
+  }
+
+  .ui-steps__button[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .ui-steps__marker {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--ui-steps-marker);
+    height: var(--ui-steps-marker);
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-steps__marker svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ui-steps__item[data-status="complete"] .ui-steps__marker {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--ink-fg);
+  }
+
+  .ui-steps__item[data-status="current"] .ui-steps__marker {
+    border-color: var(--ink);
+    color: var(--text);
+    box-shadow: 0 0 0 3px var(--surface-muted);
+  }
+
+  .ui-steps__item[data-status="error"] .ui-steps__marker {
+    border-color: var(--danger);
+    color: var(--danger-fg);
+  }
+
+  .ui-steps__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ui-steps__label {
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+  }
+
+  .ui-steps__item:is([data-status="current"], [data-status="complete"]) .ui-steps__label {
+    color: var(--text);
+  }
+
+  .ui-steps__item[data-status="error"] .ui-steps__label {
+    color: var(--danger-fg);
+  }
+
+  .ui-steps__description {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* ---------- 纵向：标记在左，连线竖着画在标记下面 ---------- */
+  .ui-steps[data-orientation="vertical"] .ui-steps__button,
+  .ui-steps[data-orientation="vertical"] .ui-steps__static {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+    text-align: start;
+  }
+
+  .ui-steps[data-orientation="vertical"] .ui-steps__item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(var(--ui-steps-marker) + var(--space-1)) var(--space-1);
+    inset-inline-start: calc(var(--space-1) + var(--ui-steps-marker) / 2);
+    width: 1px;
+    background: var(--border-strong);
+  }
+
+  .ui-steps[data-orientation="vertical"] .ui-steps__item[data-status="complete"]:not(:last-child)::after {
+    background: var(--ink);
+  }
+
+  .ui-steps[data-orientation="vertical"] .ui-steps__text {
+    padding-block-start: calc((var(--ui-steps-marker) - 1lh) / 2);
+  }
+
+  /* 窄屏的横向步骤条：只显示当前步骤的文字，其他的只有圆点。
+     文字只是看不见（裁掉），读屏照样读得到，不用 display: none */
+  @media (width < 480px) {
+    .ui-steps[data-orientation="horizontal"] .ui-steps__item:not([aria-current]) .ui-steps__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-steps__item[data-status="complete"] .ui-steps__marker {
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

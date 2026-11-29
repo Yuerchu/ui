@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 于小丘 Yuerchu <admin@yuxiaoqiu.cn>"
+SPDX-License-Identifier = "Apache-2.0"

@@ -1,0 +1,166 @@
+@layer components {
+  /* 排版：块之间的间距按正文行高；第一个、最后一个块不留外边距，放进气泡、卡片里不用再调 */
+  .ui-markdown {
+    min-width: 0;
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-markdown > :first-child {
+    margin-block-start: 0;
+  }
+
+  .ui-markdown > :last-child {
+    margin-block-end: 0;
+  }
+
+  .ui-markdown :is(p, ul, ol, blockquote, hr, .ui-code-block, .ui-markdown__table) {
+    margin-block: 0 var(--space-3);
+  }
+
+  /* ---------- 标题：外观按 Markdown 的级别（data-depth），HTML 级别由 headingLevel 决定 ---------- */
+  .ui-markdown__heading {
+    margin-block: var(--space-5) var(--space-2);
+  }
+
+  .ui-markdown__heading[data-depth="1"] {
+    font: var(--text-title-2);
+  }
+
+  .ui-markdown__heading[data-depth="2"] {
+    font: var(--text-title-3);
+  }
+
+  .ui-markdown__heading[data-depth="3"] {
+    font: var(--text-headline);
+  }
+
+  .ui-markdown__heading:is([data-depth="4"], [data-depth="5"], [data-depth="6"]) {
+    font: var(--text-body-medium);
+  }
+
+  /* ---------- 列表 ---------- */
+  .ui-markdown :is(ul, ol) {
+    padding-inline-start: var(--space-6);
+  }
+
+  .ui-markdown li + li,
+  .ui-markdown li > :is(ul, ol) {
+    margin-block-start: var(--space-1);
+  }
+
+  .ui-markdown li > :is(ul, ol) {
+    margin-block-end: 0;
+  }
+
+  .ui-markdown li::marker {
+    color: var(--text-secondary);
+  }
+
+  /* 任务列表：不显示圆点，用勾选框 */
+  .ui-markdown li:has(> .ui-markdown__task) {
+    list-style: none;
+  }
+
+  .ui-markdown__task {
+    display: inline-flex;
+    margin-inline: calc(-1 * var(--space-5)) var(--space-1);
+    vertical-align: middle;
+  }
+
+  .ui-markdown__task-box {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    border: 1px solid var(--border-strong);
+    /* 和 Checkbox 的方框同一个圆角：圆形会被看成单选 */
+    border-radius: calc(var(--radius-item) - var(--space-1) - 1px);
+  }
+
+  .ui-markdown__task[data-checked] .ui-markdown__task-box {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--ink-fg);
+  }
+
+  .ui-markdown__task-box svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  /* ---------- 引用、分隔线 ---------- */
+  .ui-markdown blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--space-3);
+    border-inline-start: 3px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .ui-markdown hr {
+    height: 0;
+    border-width: 1px 0 0;
+    border-style: solid;
+    border-color: var(--border);
+  }
+
+  /* ---------- 行内代码（代码块是 CodeBlock） ---------- */
+  .ui-markdown :not(pre) > code {
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    /* 等宽字体由 base.css 给 code 设好 */
+    font-size: var(--text-code-scale);
+  }
+
+  /* ---------- 表格：宽了横向滚动 ---------- */
+  .ui-markdown__table {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-item);
+  }
+
+  .ui-markdown__table[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .ui-markdown__table table {
+    border-collapse: collapse;
+    font: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-markdown__table :is(th, td) {
+    padding: var(--space-2) var(--space-3);
+    border-block-end: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .ui-markdown__table th {
+    border-block-end-color: var(--border-strong);
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+    white-space: nowrap;
+  }
+
+  .ui-markdown__table [align="right"] {
+    text-align: end;
+  }
+
+  .ui-markdown__table [align="center"] {
+    text-align: center;
+  }
+
+  .ui-markdown__image {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-item);
+  }
+
+  .ui-markdown del {
+    color: var(--text-secondary);
+  }
+}

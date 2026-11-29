@@ -1,0 +1,38 @@
+import { defineStrings } from "../../lib/i18n";
+
+export const postActionsStrings = defineStrings(
+  {
+    group: "文章操作",
+    like: "点赞",
+    favorite: "收藏",
+    tip: "打赏",
+    tipHeading: "打赏作者",
+    tipMethod: "付款方式",
+    tipCode: (v: { method: string }) => `${v.method}收款码`,
+    tipHint: (v: { method: string }) => `打开${v.method}扫一扫`,
+    share: "分享",
+    shareHeading: "分享这篇文章",
+    sharePlatforms: "分享到",
+    copyLink: "复制链接",
+    linkCopied: "链接已复制",
+    shareCode: "文章二维码",
+    shareHint: "手机扫码打开",
+  },
+  {
+    group: "Post actions",
+    like: "Like",
+    favorite: "Save",
+    tip: "Tip",
+    tipHeading: "Tip the author",
+    tipMethod: "Payment method",
+    tipCode: (v: { method: string }) => `${v.method} payment code`,
+    tipHint: (v: { method: string }) => `Scan with ${v.method}`,
+    share: "Share",
+    shareHeading: "Share this post",
+    sharePlatforms: "Share to",
+    copyLink: "Copy link",
+    linkCopied: "Link copied",
+    shareCode: "QR code for this post",
+    shareHint: "Scan to open on your phone",
+  },
+);

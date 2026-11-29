@@ -1,0 +1,36 @@
+import { defineStrings } from "../../lib/i18n";
+
+export const dateRangePickerStrings = defineStrings(
+  {
+    clear: "清除",
+    cleared: "已清除",
+    today: "今天",
+    last7: "最近 7 天",
+    last30: "最近 30 天",
+    thisMonth: "本月",
+    lastMonth: "上月",
+    start: "开始日期",
+    end: "结束日期",
+    days: (v: { days: number }) => `共 ${v.days} 天`,
+    hint: "选择开始和结束日期",
+    cancel: "取消",
+    apply: "应用",
+    presets: "快捷选项",
+  },
+  {
+    clear: "Clear",
+    cleared: "Cleared",
+    today: "Today",
+    last7: "Last 7 days",
+    last30: "Last 30 days",
+    thisMonth: "This month",
+    lastMonth: "Last month",
+    start: "Start date",
+    end: "End date",
+    days: (v: { days: number }) => `${v.days} ${v.days === 1 ? "day" : "days"}`,
+    hint: "Choose a start and end date",
+    cancel: "Cancel",
+    apply: "Apply",
+    presets: "Presets",
+  },
+);

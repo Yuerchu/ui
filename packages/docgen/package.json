@@ -1,0 +1,31 @@
+{
+  "name": "@yuerchu/docgen",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    "./types": "./src/types.ts",
+    "./extract": "./src/extract-components.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "culori": "^4.0.2",
+    "marked": "^18.1.2",
+    "motion": "14.9.1",
+    "postcss": "^8.5.32",
+    "typescript": "~6.0.3"
+  },
+  "devDependencies": {
+    "@types/culori": "^4.0.1",
+    "@types/node": "^26.6.5",
+    "emojibase-data": "18.0.0",
+    "material-icon-theme": "5.40.0",
+    "pinyin-pro": "3.29.5",
+    "svgo": "^4.1.0",
+    "vitest": "^5.0.5"
+  }
+}

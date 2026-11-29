@@ -1,0 +1,72 @@
+@layer components {
+  .ui-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    width: 100%;
+    max-width: var(--ui-form-max-width, 480px);
+    min-width: 0;
+  }
+
+  /* ---------- 字段分组 ---------- */
+  .ui-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0; /* 原生 fieldset 的最小宽度是内容宽度，会撑出横向滚动 */
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent; /* 高对比度模式下显示分组的边界 */
+  }
+
+  /* 两个分组之间多留一点，并用分隔线隔开 */
+  .ui-fieldset + .ui-fieldset {
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .ui-fieldset__legend {
+    float: inline-start; /* 让 legend 参与 flex 排列，不再压在边框上 */
+    width: 100%;
+    padding: 0;
+    color: var(--text);
+    font: var(--text-title-3);
+  }
+
+  /* float 的 legend 后面紧跟的元素清除浮动 */
+  .ui-fieldset__legend + * {
+    clear: both;
+  }
+
+  .ui-fieldset__description {
+    margin: calc(-1 * var(--space-3)) 0 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-fieldset__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  /* ---------- 并排的短字段 ---------- */
+  .ui-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: var(--space-5) var(--space-4);
+    align-items: start;
+  }
+
+  /* ---------- 按钮行 ---------- */
+  .ui-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+  }
+
+  .ui-form-actions[data-align="end"] {
+    justify-content: flex-end;
+  }
+}

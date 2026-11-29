@@ -1,0 +1,23 @@
+node_modules
+.next
+.generated
+# docgen 生成的组件页路由（每个组件一个）
+apps/docs/app/components/(generated)
+apps/docs/app/blocks/(generated)
+apps/docs/app/templates/(generated)
+*.tsbuildinfo
+.DS_Store
+next-env.d.ts
+.env*.local
+test-results
+playwright-report
+
+# Cloudflare 部署（wrangler）的临时文件
+.wrangler
+.dev.vars
+
+# 临时目录
+temp/
+
+# 文档站静态导出
+apps/docs/out

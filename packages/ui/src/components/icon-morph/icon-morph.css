@@ -1,0 +1,8 @@
+@layer components {
+  .ui-icon-morph {
+    flex: none;
+    width: var(--icon-size, var(--icon-md));
+    height: var(--icon-size, var(--icon-md));
+    overflow: visible;
+  }
+}

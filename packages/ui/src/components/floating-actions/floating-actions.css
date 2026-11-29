@@ -1,0 +1,31 @@
+@layer components {
+  /* 竖着一列圆按钮，回到顶部在最下面 */
+  .ui-floating-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    transition:
+      translate var(--dur-standard) var(--ease-standard),
+      opacity var(--dur-standard) var(--ease-standard);
+  }
+
+  /* 固定在视口右下角，留出全面屏底部的安全区 */
+  .ui-floating-actions[data-fixed] {
+    position: fixed;
+    inset-inline-end: var(--space-4);
+    inset-block-end: max(var(--space-6), env(safe-area-inset-bottom));
+    z-index: var(--z-sticky);
+  }
+
+  /* 往下滚时滑出右边并淡出 */
+  .ui-floating-actions[data-hidden] {
+    opacity: 0;
+    translate: calc(100% + var(--space-4)) 0;
+    pointer-events: none;
+  }
+
+  .ui-floating-actions > * {
+    box-shadow: var(--shadow-raised);
+  }
+}

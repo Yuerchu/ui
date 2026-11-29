@@ -1,0 +1,69 @@
+@layer components {
+  /* 尺寸、外框沿用 .ui-text-field / .ui-input；分段沿用 date-field.css；弹层沿用 Popover */
+  .ui-date-picker {
+    --ui-date-picker-button-inset: var(--space-1);
+    --ui-date-picker-button-size: calc(var(--ui-input-height) - 2 * var(--ui-date-picker-button-inset));
+  }
+
+  /* 外框是 Group：里面放输入分段和月历按钮 */
+  .ui-date-picker__group {
+    display: flex;
+    box-sizing: border-box; /* .ui-input 的 width: 100% 是给 input 写的；div 要算上内边距和边框，否则会超出 */
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-end: var(--ui-date-picker-button-inset);
+  }
+
+  .ui-date-picker__input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ui-date-picker__button {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--ui-date-picker-button-size);
+    height: var(--ui-date-picker-button-size);
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: calc(var(--ui-input-radius) - var(--ui-date-picker-button-inset));
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--dur-fast) var(--ease-standard),
+      background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-date-picker__button svg {
+    width: var(--icon-size);
+    height: var(--icon-size);
+  }
+
+  .ui-date-picker__button[data-hovered]:not([data-disabled]),
+  .ui-date-picker[data-open] .ui-date-picker__button {
+    background: var(--surface-muted);
+    color: var(--text);
+  }
+
+  .ui-date-picker__button[data-disabled] {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  /* 清除按钮：和月历按钮一样大，排在它左边 */
+  .ui-date-picker__group .ui-date-picker__clear {
+    flex: none;
+    width: var(--ui-date-picker-button-size);
+    height: var(--ui-date-picker-button-size);
+  }
+
+  /* 弹层宽度由月历决定，不跟着输入框（DESIGN.md §6.2.1：只设变量） */
+  .ui-date-picker__popover {
+    --ui-popover-min-width: 0;
+  }
+}

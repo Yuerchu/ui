@@ -1,0 +1,74 @@
+@layer components {
+  .ui-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ui-stat__label {
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+  }
+
+  .ui-stat__value {
+    color: var(--text);
+    font: var(--text-title-2);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-stat__delta {
+    --icon-size: 14px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+    transition: color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-stat__delta[data-tone="good"] {
+    color: var(--success-fg);
+  }
+
+  .ui-stat__delta[data-tone="bad"] {
+    color: var(--danger-fg);
+  }
+
+  /* 由涨变跌时箭头转过去，而不是一下翻过来 */
+  .ui-stat__arrow {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    transition: rotate var(--dur-spring) var(--ease-spring);
+  }
+
+  .ui-stat__delta[data-direction="down"] .ui-stat__arrow {
+    rotate: 180deg;
+  }
+
+  /* "较上周"不跟着好坏变色 */
+  .ui-stat__delta-label {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-stat__trend {
+    --ui-sparkline-color: var(--text-secondary);
+
+    margin-block-start: var(--space-1);
+  }
+
+  .ui-stat__description {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  /* 加载中的数值占位：等待阶段占住位置但看不见（很快就加载完时不闪一下） */
+  .ui-stat__skeleton[data-waiting] {
+    visibility: hidden;
+  }
+}

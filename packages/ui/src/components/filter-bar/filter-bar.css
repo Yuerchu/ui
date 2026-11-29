@@ -1,0 +1,133 @@
+@layer components {
+  .ui-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* 按内容宽度排：条件放不下时结果数换到下一行，不把条件挤窄 */
+  .ui-filter-bar__filters {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-filter-bar__filters .ui-search-field {
+    width: 240px;
+    max-width: 100%;
+  }
+
+  .ui-filter-bar__result {
+    flex: none;
+    color: var(--text-secondary);
+    font: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 没有选值的条件：虚线边框、次要文字，看起来是"可以加的条件" */
+  .ui-filter-menu {
+    --ui-button-fg: var(--text-secondary);
+    --ui-button-shadow: none;
+
+    max-width: 320px;
+    border-style: dashed;
+    font: var(--text-small-medium);
+  }
+
+  .ui-filter-menu .ui-button__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 有选中值：实线边框、浅底、主文字 */
+  .ui-filter-menu[data-active] {
+    --ui-button-fg: var(--text);
+    --ui-button-bg: var(--surface-muted);
+
+    border-style: solid;
+  }
+
+  /* ---------- 可以搜的菜单：顶部一个搜索框，下面是选项 ---------- */
+  .ui-filter-menu__popover {
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+  }
+
+  .ui-filter-menu__search {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .ui-filter-menu__search-icon {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--text-secondary);
+  }
+
+  .ui-filter-menu__search-input {
+    flex: 1;
+    min-width: 0;
+    height: var(--control-sm);
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font: var(--text-small);
+  }
+
+  /* 浏览器自带的清除按钮（蓝色 ×）：不要，Esc 关闭菜单 */
+  .ui-filter-menu__search-input::-webkit-search-cancel-button,
+  .ui-filter-menu__search-input::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  .ui-filter-menu__search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .ui-filter-menu__list {
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .ui-filter-menu__empty {
+    padding: var(--space-3);
+    color: var(--text-secondary);
+    font: var(--text-small);
+    text-align: center;
+  }
+
+  /* ---------- 日期区间条件：条件名 + 小号日期区间选择器 ---------- */
+  .ui-filter-date-range {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 100%;
+  }
+
+  .ui-filter-date-range__label {
+    flex: none;
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+  }
+
+  .ui-filter-date-range[data-active] .ui-filter-date-range__label {
+    color: var(--text);
+  }
+}

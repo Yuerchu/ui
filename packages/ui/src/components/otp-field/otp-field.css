@@ -1,0 +1,164 @@
+@layer components {
+  .ui-otp-field {
+    --ui-otp-cell-size: var(--control-lg);
+    --ui-otp-gap: var(--space-2);
+    --ui-otp-group-gap: var(--space-3); /* groupSize：组和组之间多出来的空隙 */
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    position: relative;
+    min-width: 0; /* 放在横向 flex 里时也能缩小，格子跟着缩 */
+  }
+
+  .ui-otp-field[data-size="sm"] {
+    --ui-otp-cell-size: var(--control-md);
+    --ui-otp-gap: var(--space-1);
+    --ui-otp-group-gap: var(--space-2);
+  }
+
+  .ui-otp-field[data-size="lg"] {
+    --ui-otp-cell-size: calc(var(--control-lg) + var(--space-2));
+  }
+
+  /* 宽度按位数算出来；空间不够时（例如手机上的 8 位恢复码）整体缩小，格子保持正方形 */
+  .ui-otp-field__control {
+    position: relative;
+    align-self: flex-start;
+    width: calc(var(--ui-otp-length) * var(--ui-otp-cell-size) + (var(--ui-otp-length) - 1) * var(--ui-otp-gap) + var(--ui-otp-breaks, 0) * var(--ui-otp-group-gap));
+    max-width: 100%;
+  }
+
+  .ui-otp-field__cells {
+    display: flex;
+    gap: var(--ui-otp-gap);
+  }
+
+  /* groupSize：每组的第一格前面多空一段 */
+  .ui-otp-field__cell[data-group-start] {
+    margin-inline-start: var(--ui-otp-group-gap);
+  }
+
+  .ui-otp-field__cell {
+    display: grid;
+    place-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    aspect-ratio: 1;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-item);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-title-3);
+    font-variant-numeric: tabular-nums;
+    transition:
+      border-color var(--dur-fast) var(--ease-standard),
+      box-shadow var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-otp-field[data-size="sm"] .ui-otp-field__cell {
+    font: var(--text-headline);
+  }
+
+  .ui-otp-field[data-size="lg"] .ui-otp-field__cell {
+    border-radius: var(--radius-control);
+    font: var(--text-title-2);
+  }
+
+  /* 填进去的字符：从 0.9 弹到 1 */
+  .ui-otp-field__cell[data-filled] {
+    animation: ui-otp-field-char-in var(--dur-spring) var(--ease-spring);
+  }
+
+  @keyframes ui-otp-field-char-in {
+    from {
+      transform: scale(0.9);
+    }
+  }
+
+  .ui-otp-field:has(.ui-otp-field__input[data-hovered]:not([data-disabled])) .ui-otp-field__cell:not([data-active]) {
+    border-color: var(--border-control-hover);
+  }
+
+  .ui-otp-field__cell[data-active] {
+    border-color: var(--accent);
+    box-shadow: var(--focus-glow);
+  }
+
+  /* 空的当前格画一个光标 */
+  .ui-otp-field__cell[data-active]:not([data-filled])::after {
+    content: "";
+    width: 1px;
+    height: 40%;
+    background: var(--text);
+  }
+
+  .ui-otp-field[data-invalid] .ui-otp-field__cell {
+    border-color: var(--danger);
+  }
+
+  .ui-otp-field[data-invalid] .ui-otp-field__cell[data-active] {
+    box-shadow: 0 0 0 3px var(--danger-bg);
+  }
+
+  .ui-otp-field[data-disabled] .ui-otp-field__cell {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+  }
+
+  .ui-otp-field[data-readonly] .ui-otp-field__cell {
+    background: var(--surface-sunken);
+  }
+
+  /* ---------- 真正的 input：透明，盖在所有格子上方，点击任何位置都落在它上面 ---------- */
+  .ui-otp-field__input {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    color: transparent;
+    caret-color: transparent;
+    /* 字号不小于 16px，否则 iOS 聚焦时放大页面；文字本身是透明的 */
+    font: var(--text-body-lg);
+  }
+
+  .ui-otp-field__input::selection {
+    background: transparent;
+  }
+
+  .ui-otp-field__input:autofill {
+    -webkit-text-fill-color: transparent;
+  }
+
+  .ui-otp-field[data-disabled] .ui-otp-field__input {
+    cursor: not-allowed;
+  }
+
+  /* 给读屏的位数说明 */
+  .ui-otp-field__hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 高对比度模式：格子边框和当前格要可见 */
+  @media (forced-colors: active) {
+    .ui-otp-field__cell {
+      border-color: CanvasText;
+    }
+
+    .ui-otp-field__cell[data-active] {
+      outline: 2px solid Highlight;
+    }
+  }
+}

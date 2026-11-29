@@ -1,0 +1,39 @@
+@layer components {
+  .ui-address-form {
+    container-type: inline-size;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  /* 收货人和手机号：宽时并排，窄时上下 */
+  .ui-address-form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .ui-address-form__phone,
+  .ui-address-form__region {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ui-address-form__error {
+    margin: 0;
+    color: var(--danger-fg);
+    font: var(--text-small);
+  }
+
+  .ui-address-form__tags {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  .ui-address-form__label {
+    color: var(--text);
+    font: var(--text-body-medium);
+  }
+}

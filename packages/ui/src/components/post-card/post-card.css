@@ -1,0 +1,254 @@
+@layer components {
+  /* ---------- 一列文章 ---------- */
+  .ui-post-list {
+    display: grid;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 文字、左文右图：条目之间一条分隔线 */
+  .ui-post-list:is([data-variant="text"], [data-variant="media"]) {
+    gap: 0;
+  }
+
+  .ui-post-list:is([data-variant="text"], [data-variant="media"]) > .ui-post-list__item {
+    padding-block: var(--space-4);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .ui-post-list:is([data-variant="text"], [data-variant="media"]) > .ui-post-list__item:first-child {
+    padding-block-start: 0;
+  }
+
+  .ui-post-list:is([data-variant="text"], [data-variant="media"]) > .ui-post-list__item:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  /* 卡片：按宽度自动换行的网格 */
+  .ui-post-list[data-variant="card"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-5);
+  }
+
+  .ui-post-list:is([data-variant="mini"], [data-variant="ranked"]) {
+    gap: var(--space-3);
+  }
+
+  .ui-post-list__item {
+    min-width: 0;
+  }
+
+  /* ---------- 卡片本身 ---------- */
+  .ui-post-card {
+    position: relative;
+    display: grid;
+    grid-template-areas: "content";
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    min-width: 0;
+    border-radius: var(--radius-item);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-post-card__content {
+    display: grid;
+    grid-area: content;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-post-card__cover {
+    grid-area: cover;
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    object-fit: cover;
+  }
+
+  .ui-post-card__title {
+    margin: 0;
+    font: var(--text-headline);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-post-card__badges {
+    display: inline-flex;
+    gap: var(--space-1);
+    margin-inline-end: var(--space-2);
+    vertical-align: text-bottom;
+  }
+
+  .ui-post-card__excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--text-secondary);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ui-post-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    min-width: 0;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-post-card__author,
+  .ui-post-card__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ui-post-card__stat {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-post-card__stat svg {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  /* 元信息里的链接、时间浮在铺满卡片的标题链接上面，仍然能单独点、单独悬停 */
+  .ui-post-card__meta :is(a, time) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- 整张可点：标题链接用伪元素铺满卡片 ---------- */
+  .ui-post-card__link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .ui-post-card__link::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+  }
+
+  .ui-post-card__link[data-hovered]:not([data-disabled]) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* 焦点环画在卡片上，而不是标题文字上（高对比度模式下链接自己的仍会显示） */
+  .ui-post-card__link[data-focus-visible] {
+    outline-color: transparent;
+  }
+
+  .ui-post-card:has(.ui-post-card__link[data-focus-visible]) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* ---------- 左文右图 ---------- */
+  .ui-post-card[data-variant="media"]:has(.ui-post-card__cover) {
+    grid-template-areas: "content cover";
+    grid-template-columns: minmax(0, 1fr) clamp(6rem, 30%, 11rem);
+    gap: var(--space-4);
+  }
+
+  .ui-post-card[data-variant="media"] .ui-post-card__cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  .ui-post-card:is([data-variant="media"], [data-variant="card"], [data-variant="mini"], [data-variant="ranked"]) .ui-post-card__title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* ---------- 封面在上的卡片 ---------- */
+  .ui-post-card[data-variant="card"] {
+    grid-template-areas: "cover" "content";
+    gap: 0;
+    overflow: hidden;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    transition:
+      box-shadow var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-post-card[data-variant="card"] .ui-post-card__cover {
+    aspect-ratio: 16 / 9;
+    border-radius: 0;
+  }
+
+  .ui-post-card[data-variant="card"] .ui-post-card__content {
+    padding: var(--space-4);
+  }
+
+  .ui-post-card[data-variant="card"] .ui-post-card__excerpt {
+    -webkit-line-clamp: 3;
+  }
+
+  /* 卡片整体浮起，标题不再加下划线 */
+  .ui-post-card[data-variant="card"]:has(.ui-post-card__link[data-hovered]:not([data-disabled])) {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .ui-post-card[data-variant="card"] .ui-post-card__link[data-hovered]:not([data-disabled]) {
+    text-decoration: none;
+  }
+
+  /* ---------- 迷你（侧栏）：小方图加标题 ---------- */
+  .ui-post-card[data-variant="mini"]:has(.ui-post-card__cover) {
+    grid-template-areas: "cover content";
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+
+  .ui-post-card[data-variant="mini"] .ui-post-card__cover {
+    aspect-ratio: 1;
+  }
+
+  .ui-post-card:is([data-variant="mini"], [data-variant="ranked"]) .ui-post-card__content {
+    gap: var(--space-1);
+  }
+
+  .ui-post-card:is([data-variant="mini"], [data-variant="ranked"]) .ui-post-card__title {
+    font: var(--text-body-medium);
+  }
+
+  /* ---------- 热榜：名次加标题 ---------- */
+  .ui-post-card[data-variant="ranked"]:has(.ui-post-card__rank) {
+    grid-template-areas: "rank content";
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ui-post-card__rank {
+    grid-area: rank;
+    min-width: 1.5em;
+    color: var(--text-secondary);
+    font: var(--text-body-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .ui-post-card__rank[data-top] {
+    color: var(--accent-strong);
+  }
+}

@@ -1,0 +1,140 @@
+@layer components {
+  .ui-inline-diff {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  /* ---------- 工具栏：还剩几处在左，按钮在右 ---------- */
+  .ui-inline-diff__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .ui-inline-diff__status {
+    margin-inline-end: auto;
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- 正文：删除有删除线、新增有浅底；不只靠红绿 ---------- */
+  .ui-inline-diff__text {
+    color: var(--text);
+    font: var(--text-body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-inline-diff__anchor {
+    position: relative;
+  }
+
+  .ui-inline-diff__change {
+    border-radius: calc(var(--radius-item) / 3);
+    outline: 1px solid transparent;
+    box-decoration-break: clone;
+    cursor: default;
+    transition: outline-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-inline-diff__change[data-current] {
+    outline-color: var(--border-strong);
+  }
+
+  .ui-inline-diff__change[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  .ui-inline-diff__del {
+    background: var(--danger-bg);
+    color: var(--danger-fg);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .ui-inline-diff__ins {
+    background: var(--success-bg);
+    color: var(--success-fg);
+    text-decoration: none;
+  }
+
+  /* ---------- 聚焦或悬停时的接受 / 拒绝：浮在改动上方 ---------- */
+  .ui-inline-diff__actions {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 0;
+    z-index: 1;
+    display: inline-flex;
+    gap: calc(var(--space-1) / 2);
+    padding: calc(var(--space-1) / 2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-item);
+    background: var(--surface);
+    box-shadow: var(--shadow-raised);
+    white-space: nowrap;
+  }
+
+  .ui-inline-diff__actions[data-align="end"] {
+    inset-inline: auto 0;
+  }
+
+  .ui-inline-diff__action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+    height: 24px;
+    border: 1px solid transparent;
+    border-radius: calc(var(--radius-item) - 2px);
+    background: none;
+    color: var(--text);
+    font: var(--text-caption);
+    cursor: pointer;
+  }
+
+  .ui-inline-diff__action svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ui-inline-diff__action[data-hovered]:not([data-disabled]) {
+    background: var(--surface-muted);
+  }
+
+  .ui-inline-diff__action[data-kind="accept"] svg {
+    color: var(--success-fg);
+  }
+
+  .ui-inline-diff__action[data-kind="reject"] svg {
+    color: var(--danger-fg);
+  }
+
+  /* ---------- 生成中：前沿一条细线，后面还没写到的原文用次要文字色 ---------- */
+  .ui-inline-diff__caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-inline: 1px;
+    vertical-align: text-bottom;
+    background: var(--accent);
+  }
+
+  .ui-inline-diff__rest {
+    color: var(--text-secondary);
+  }
+
+  @media (forced-colors: active) {
+    .ui-inline-diff__ins {
+      text-decoration: underline;
+    }
+
+    .ui-inline-diff__caret {
+      background: CanvasText;
+    }
+  }
+}

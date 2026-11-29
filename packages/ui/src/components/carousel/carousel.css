@@ -1,0 +1,55 @@
+@layer components {
+  .ui-carousel {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-carousel__viewport {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    touch-action: pan-y;
+  }
+
+  .ui-carousel__slide {
+    min-width: 0;
+    animation: ui-carousel-reveal var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-carousel__slide[hidden] {
+    display: none;
+  }
+
+  .ui-carousel__rotation,
+  .ui-carousel__controls,
+  .ui-carousel__pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .ui-carousel__controls {
+    justify-content: space-between;
+  }
+
+  .ui-carousel__pages {
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .ui-carousel__rotation {
+    justify-content: flex-end;
+  }
+
+  .ui-carousel__controls:dir(rtl) svg {
+    scale: -1 1;
+  }
+
+  @keyframes ui-carousel-reveal {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

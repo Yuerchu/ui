@@ -1,0 +1,21 @@
+@layer components {
+  .ui-cta-band {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--section-sm) var(--page-gutter);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-surface);
+    background: var(--surface-sunken);
+  }
+
+  .ui-cta-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+}

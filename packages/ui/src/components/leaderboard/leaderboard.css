@@ -1,0 +1,91 @@
+@layer components {
+  .ui-leaderboard {
+    display: grid;
+    gap: var(--space-1);
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: var(--text);
+    font: var(--text-small);
+  }
+
+  .ui-leaderboard__list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* 一行：名次 | 头像 | 名字 | 分数 */
+  .ui-leaderboard__row {
+    display: grid;
+    grid-template-columns: 1.75em auto minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-item);
+  }
+
+  /* 自己：浅底 */
+  .ui-leaderboard__row[data-current] {
+    background: var(--surface-muted);
+  }
+
+  /* 不在榜内的自己：上面一条虚线隔开 */
+  .ui-leaderboard__row[data-outside] {
+    margin-block-start: var(--space-1);
+    border-block-start: 1px dashed var(--border-strong);
+    border-radius: 0 0 var(--radius-item) var(--radius-item);
+  }
+
+  .ui-leaderboard__rank {
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .ui-leaderboard__rank[data-top] {
+    color: var(--accent-strong);
+  }
+
+  .ui-leaderboard__name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    overflow: hidden;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ui-leaderboard__link {
+    overflow: hidden;
+    border-radius: var(--radius-item);
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  .ui-leaderboard__link[data-hovered]:not([data-disabled]) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-leaderboard__link[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .ui-leaderboard__score {
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-leaderboard__unit {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+}

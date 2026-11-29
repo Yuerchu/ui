@@ -1,0 +1,26 @@
+@layer components {
+  .ui-relative-time {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 指针停留时浮出的完整时间：外观同 Tooltip（ink 底） */
+  .ui-relative-time__full {
+    position: absolute;
+    inset-block-end: calc(100% + var(--space-1));
+    inset-inline-start: 0;
+    z-index: var(--z-overlay);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid transparent; /* 高对比度模式下显示边界 */
+    border-radius: var(--radius-item);
+    background: var(--ink);
+    color: var(--ink-fg);
+    font: var(--text-caption);
+    /* 窄屏上放不下时换行，不跑出视口 */
+    width: max-content;
+    max-width: min(18em, calc(100vw - 2 * var(--space-4)));
+    white-space: normal;
+    pointer-events: none;
+  }
+}

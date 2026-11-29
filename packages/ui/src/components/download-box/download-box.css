@@ -1,0 +1,99 @@
+@layer components {
+  .ui-download-box {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-download-box__heading {
+    margin: 0;
+    font: var(--text-headline);
+  }
+
+  /* 资源信息：一行几项，窄时换行 */
+  .ui-download-box__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+  }
+
+  .ui-download-box__meta-item {
+    display: grid;
+    gap: 0;
+  }
+
+  .ui-download-box__meta-item dt {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-download-box__meta-item dd {
+    margin: 0;
+    font: var(--text-body-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-download-box__quota {
+    margin: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-download-box__quota[data-exhausted] {
+    color: var(--warning-fg);
+  }
+
+  /* 下载源：每行一个按钮，提取码和说明跟在后面，窄时换行 */
+  .ui-download-box__sources {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-download-box__source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+  }
+
+  .ui-download-box__code {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-download-box__code code {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    color: var(--text);
+    font: var(--text-code);
+  }
+
+  .ui-download-box__note {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-download-box__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--border);
+  }
+}

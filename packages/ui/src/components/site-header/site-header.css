@@ -1,0 +1,221 @@
+@layer components {
+  /* 吸在页面顶部；页面滚动后（data-scrolled）加上背景和下边线 */
+  /* 按自己的宽度（不是视口）决定导航是否收进抽屉：放进 block 预览、窄的容器里也对（DESIGN §6.6） */
+  .ui-site-header {
+    container-type: inline-size;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard),
+      translate var(--dur-standard) var(--ease-standard);
+  }
+
+  .ui-site-header[data-scrolled] {
+    border-bottom-color: var(--border);
+    background: var(--background);
+  }
+
+  /* hideOnScroll：往下滚时整条移到视口上方（减弱动效时直接消失，不滑动） */
+  .ui-site-header[data-hidden] {
+    translate: 0 -100%;
+  }
+
+  .ui-site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    box-sizing: border-box;
+    max-width: var(--content-wide);
+    height: 64px;
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  .ui-site-header__brand {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  .ui-site-header__nav {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 操作区可以收缩：放了搜索框时窄屏先压窄搜索框，不把页面撑宽 */
+  .ui-site-header__actions {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  /* ---------- 导航列表 ---------- */
+  .ui-site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-site-nav__item {
+    position: relative;
+  }
+
+  .ui-site-nav__link,
+  .ui-site-nav__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: var(--control-md);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-control);
+    font: var(--text-body-medium);
+  }
+
+  .ui-site-nav__trigger {
+    margin: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    --icon-size: var(--icon-sm);
+  }
+
+  .ui-site-nav__trigger[data-hovered]:not([data-disabled]),
+  .ui-site-nav__trigger[aria-expanded="true"] {
+    color: var(--text);
+  }
+
+  .ui-site-nav__trigger[data-focus-visible],
+  .ui-site-nav__link[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* 下拉：在按钮下面，宽度按内容 */
+  .ui-site-nav__panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-2));
+    inset-inline-start: 0;
+    z-index: var(--z-overlay);
+    box-sizing: border-box;
+    min-width: 280px;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    box-shadow: var(--shadow-floating);
+    animation: ui-site-nav-in var(--dur-standard) var(--ease-enter);
+  }
+
+  /* 大菜单：从顶栏下沿铺开，和顶栏内容区一样宽；分组的 li 不再定位，面板相对整条顶栏 */
+  .ui-site-nav__item[data-layout="mega"] {
+    position: static;
+  }
+
+  .ui-site-nav__item[data-layout="mega"] > .ui-site-nav__panel {
+    inset-block-start: calc(100% - var(--space-2));
+    inset-inline: 0;
+    width: calc(min(100%, var(--content-wide)) - 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding: var(--space-4);
+  }
+
+  .ui-site-nav__item[data-layout="mega"] > .ui-site-nav__panel > .ui-site-nav__group-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  /* 一栏：小标题加一列链接 */
+  .ui-site-nav__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .ui-site-nav__section-heading {
+    padding: var(--space-1) var(--space-3);
+    color: var(--text-secondary);
+    font: var(--text-small-medium);
+  }
+
+  .ui-site-nav[data-place="drawer"] .ui-site-nav__section + .ui-site-nav__section {
+    margin-block-start: var(--space-3);
+  }
+
+  .ui-site-nav__group-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-site-nav__group-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-item);
+  }
+
+  .ui-site-nav__group-link[data-hovered]:not([data-disabled]) {
+    background: var(--surface-muted);
+    text-decoration-line: none;
+  }
+
+  .ui-site-nav__group-link-label {
+    color: var(--text);
+    font: var(--text-body-medium);
+  }
+
+  .ui-site-nav__group-link-description {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  /* 抽屉里：竖着排，链接占满一行 */
+  .ui-site-nav[data-place="drawer"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui-site-nav[data-place="drawer"] .ui-site-nav__link {
+    display: flex;
+  }
+
+  /* ---------- 窄屏：导航收进抽屉 ---------- */
+  .ui-site-header__menu {
+    display: none;
+  }
+
+  @container (width < 768px) {
+    .ui-site-header__nav {
+      display: none;
+    }
+
+    .ui-site-header__menu {
+      display: inline-flex;
+    }
+  }
+
+  @keyframes ui-site-nav-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--enter-distance));
+    }
+  }
+}

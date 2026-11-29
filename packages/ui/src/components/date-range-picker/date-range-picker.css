@@ -1,0 +1,122 @@
+@layer components {
+  /* 外框、按钮、弹层沿用 date-picker.css；这里只排两组输入和中间的连接号 */
+  .ui-date-range-picker__input {
+    flex: none;
+  }
+
+  .ui-date-range-picker__separator {
+    flex: none;
+    color: var(--text-secondary);
+  }
+
+  /* 月历按钮推到最右 */
+  .ui-date-range-picker .ui-date-picker__button {
+    margin-inline-start: auto;
+  }
+
+  /* 清除按钮和月历按钮一起推到最右 */
+  .ui-date-range-picker .ui-date-picker__clear {
+    margin-inline-start: auto;
+  }
+
+  .ui-date-range-picker .ui-date-picker__clear + .ui-date-picker__button {
+    margin-inline-start: 0;
+  }
+
+  /* ---------- 弹层：左边快捷选项，右边月历 + 下面一行（日期、天数、取消 / 应用）；
+     窄屏时快捷选项排在上面、横向换行（覆盖 popover.css 里弹层 Dialog 的纵向 flex） ---------- */
+  .ui-popover > .ui-date-range-picker__dialog[role="dialog"] {
+    display: grid;
+    grid-auto-flow: column;
+    gap: var(--space-3);
+  }
+
+  .ui-date-range-picker__presets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline-end: var(--space-3);
+    border-inline-end: 1px solid var(--border);
+  }
+
+  .ui-date-range-picker__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  /* 一个月时下面那一行比月历宽：月历居中 */
+  .ui-date-range-picker__main > .ui-calendar {
+    align-self: center;
+  }
+
+  /* 下面一行：放不下时操作按钮换到下一行，靠右 */
+  .ui-date-range-picker__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px solid var(--border);
+  }
+
+  .ui-date-range-picker__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ui-date-range-picker__summary .ui-date-field {
+    width: auto;
+  }
+
+  /* 选了多少天：一个浅底的小标签，数字等宽 */
+  .ui-date-range-picker__days {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ui-date-range-picker__hint {
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-date-range-picker__actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 480px) {
+    .ui-popover > .ui-date-range-picker__dialog[role="dialog"] {
+      grid-auto-flow: row;
+    }
+
+    .ui-date-range-picker__presets {
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding-inline-end: 0;
+      padding-block-end: var(--space-3);
+      border-inline-end: none;
+      border-block-end: 1px solid var(--border);
+    }
+  }
+
+  /* 弹层渲染在 body 下（portal），选择器不能从 .ui-date-range-picker 开始 */
+  .ui-date-range-picker__presets .ui-date-range-picker__preset {
+    justify-content: flex-start;
+  }
+
+  .ui-date-range-picker__preset[aria-pressed="true"] {
+    background: var(--surface-muted);
+    color: var(--text);
+  }
+}

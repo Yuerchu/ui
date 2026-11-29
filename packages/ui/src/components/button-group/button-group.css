@@ -1,0 +1,73 @@
+@layer components {
+  /* 一整条：外框和阴影在组上，按钮之间一条细线，只有两端是圆角 */
+  .ui-button-group {
+    display: inline-flex;
+    isolation: isolate;
+    max-width: 100%;
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-resting);
+  }
+
+  /* 带上组的类名：比 .ui-button 的优先级高，不依赖 CSS 加载顺序 */
+  .ui-button-group > .ui-button {
+    --ui-button-shadow: none;
+
+    position: relative;
+    border-radius: 0;
+  }
+
+  /* 相邻按钮的边框重叠成一条线 */
+  .ui-button-group > .ui-button + .ui-button {
+    margin-inline-start: -1px;
+  }
+
+  .ui-button-group > .ui-button:first-child {
+    border-start-start-radius: var(--radius-control);
+    border-end-start-radius: var(--radius-control);
+  }
+
+  .ui-button-group > .ui-button:last-child {
+    border-start-end-radius: var(--radius-control);
+    border-end-end-radius: var(--radius-control);
+  }
+
+  .ui-button-group[data-size="sm"] > .ui-button:first-child {
+    border-start-start-radius: calc(var(--radius-control) - 2px);
+    border-end-start-radius: calc(var(--radius-control) - 2px);
+  }
+
+  .ui-button-group[data-size="sm"] > .ui-button:last-child {
+    border-start-end-radius: calc(var(--radius-control) - 2px);
+    border-end-end-radius: calc(var(--radius-control) - 2px);
+  }
+
+  .ui-button-group[data-size="lg"] > .ui-button:first-child {
+    border-start-start-radius: calc(var(--radius-control) + 2px);
+    border-end-start-radius: calc(var(--radius-control) + 2px);
+  }
+
+  .ui-button-group[data-size="lg"] > .ui-button:last-child {
+    border-start-end-radius: calc(var(--radius-control) + 2px);
+    border-end-end-radius: calc(var(--radius-control) + 2px);
+  }
+
+  /* 悬停、聚焦的按钮提到上层：边框和焦点环不被旁边的按钮盖住 */
+  .ui-button-group > .ui-button[data-hovered]:not([data-disabled]),
+  .ui-button-group > .ui-button[data-focus-visible] {
+    z-index: 1;
+  }
+
+  /* 拼在一起时按下不缩放（缩放会露缝），只留颜色变化 */
+  .ui-button-group > .ui-button[data-pressed]:not([data-disabled]) {
+    transform: none;
+  }
+
+  /* 禁用的按钮去掉了边框：组里保留边框，整条的形状不断 */
+  .ui-button-group > .ui-button[data-disabled]:not([data-pending]) {
+    --ui-button-border: var(--border);
+  }
+
+  .ui-button-group[data-disabled] {
+    box-shadow: none;
+  }
+}
