@@ -86,3 +86,27 @@ export interface TokensDoc {
   groups: TokenGroup[];
   contrast: ContrastDoc[];
 }
+
+export interface GuideTocItem {
+  id: string;
+  label: string;
+  level: 2 | 3;
+}
+
+export interface GuideDoc {
+  slug: "design" | "a11y" | "checks";
+  /** 文档主标题（来自一级标题 #） */
+  title: string;
+  /** 侧边栏与命令面板显示的短名称 */
+  navLabel: string;
+  /** 紧跟在一级标题后的说明文字（来自开头的引用块） */
+  lead: string;
+  /** 剥离一级标题与顶部元信息引用块后的 Markdown 正文 */
+  markdown: string;
+  /** 右侧目录条目（二级、三级标题） */
+  toc: GuideTocItem[];
+  /** `${depth}:${plainText}` → 标题 id，供 Markdown 的 getHeadingId 查询 */
+  headingIds: Record<string, string>;
+  /** `${lang}\0${code}` → Shiki 高亮后的 HTML（亮暗双主题） */
+  highlighted: Record<string, string>;
+}

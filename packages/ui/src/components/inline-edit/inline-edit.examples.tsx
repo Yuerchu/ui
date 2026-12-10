@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Stack } from "../stack/stack";
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "../table/table";
 import { InlineEdit } from "./inline-edit";
 
@@ -114,15 +115,19 @@ export function Editors() {
   const [budget, setBudget] = useState("12800");
   const [status, setStatus] = useState("doing");
   return (
-    <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", alignItems: "center", gap: "var(--space-2) var(--space-4)", margin: 0, maxWidth: 360 }}>
-      <dt>培训预算</dt>
-      <dd style={{ margin: 0 }}>
-        <InlineEdit aria-label="培训预算" type="number" value={budget} onCommit={setBudget} formatOptions={{ style: "currency", currency: "CNY" }} minValue={0} />
-      </dd>
-      <dt>入职状态</dt>
-      <dd style={{ margin: 0 }}>
-        <InlineEdit aria-label="入职状态" type="select" options={STATUS} value={status} onCommit={setStatus} />
-      </dd>
-    </dl>
+    <Stack as="dl" gap={2} style={{ margin: 0, maxWidth: 360 }}>
+      <Stack direction="horizontal" align="center" gap={4}>
+        <dt style={{ minWidth: "5em" }}>培训预算</dt>
+        <dd style={{ margin: 0, flex: 1 }}>
+          <InlineEdit aria-label="培训预算" type="number" value={budget} onCommit={setBudget} formatOptions={{ style: "currency", currency: "CNY" }} minValue={0} />
+        </dd>
+      </Stack>
+      <Stack direction="horizontal" align="center" gap={4}>
+        <dt style={{ minWidth: "5em" }}>入职状态</dt>
+        <dd style={{ margin: 0, flex: 1 }}>
+          <InlineEdit aria-label="入职状态" type="select" options={STATUS} value={status} onCommit={setStatus} />
+        </dd>
+      </Stack>
+    </Stack>
   );
 }

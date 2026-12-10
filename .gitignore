@@ -18,6 +18,7 @@ playwright-report
 
 # 临时目录
 temp/
+packages/lint/dist/
 
 # 文档站静态导出
 apps/docs/out

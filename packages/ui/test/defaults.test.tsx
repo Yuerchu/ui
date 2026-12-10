@@ -45,7 +45,9 @@ const requiredProps: Record<string, Record<string, unknown>> = {
   QRCode: { value: "https://example.com" },
   PostCard: { post: { title: "标题", href: "/p" } },
   Poll: { question: "问题", options: [] },
+  TableOfContents: { items: [{ id: "a", label: "总览", level: 2 }] },
   UnitField: { label: "容量", units: [{ id: "b", label: "B", factor: 1 }] },
+  PageHeader: { heading: "标题" },
 };
 
 const cases = components.flatMap((c) =>

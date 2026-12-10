@@ -18,6 +18,7 @@ import noReducedMotionQuery from "./rules/no-reduced-motion-query.ts";
 import noVh from "./rules/no-vh.ts";
 import radiusToken from "./rules/radius-token.ts";
 import scrollbar from "./rules/scrollbar.ts";
+import scrollbarGutter from "./rules/scrollbar-gutter.ts";
 import spacingToken from "./rules/spacing-token.ts";
 import stateDataAttr from "./rules/state-data-attr.ts";
 import zIndexToken from "./rules/z-index-token.ts";
@@ -44,15 +45,21 @@ export const plugins = [
   noVh,
   radiusToken,
   scrollbar,
+  scrollbarGutter,
   spacingToken,
   stateDataAttr,
   zIndexToken,
 ];
 
-/** 组件 CSS 的规则集：全部开启 */
+/** 组件 CSS 的规则集：全部开启（除仅用于 block 的 block-layout） */
 export const componentRules = Object.fromEntries(plugins.filter((p) => p !== blockLayout).map((p) => [p.yuerchu.id, true]));
 
 /** block 的样式（packages/ui/src/blocks）：组件的全部规则，再加上"只写布局"（BLOCKS.md §1） */
 export const blockRules = { ...componentRules, [blockLayout.yuerchu.id]: true };
+
+/** 使用组件库的业务项目 CSS 规则集：不要求 @layer components 与 block-layout，业务方可按需覆盖 class-naming 的 prefix 与 known-token 的 tokenFiles / external */
+export const appCssRules = Object.fromEntries(
+  plugins.filter((p) => p !== blockLayout && p !== inLayer).map((p) => [p.yuerchu.id, true]),
+);
 
 export default plugins;

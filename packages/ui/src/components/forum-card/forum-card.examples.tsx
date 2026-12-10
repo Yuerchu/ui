@@ -3,6 +3,7 @@
 import { Button } from "../button/button";
 import { ToggleButton } from "../toggle-button/toggle-button";
 import { ForumCard, ForumHeader } from "./forum-card";
+import { Grid } from "../grid/grid";
 
 // 相对时间按固定的“现在”算，文档每次打开都一样
 const NOW = "2026-11-12T10:00:00+08:00";
@@ -20,14 +21,14 @@ const icon = (color: string, text: string) => (
  */
 export function Cards() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 15rem), 1fr))", gap: "var(--space-4)", width: "100%" }}>
+    <Grid minColumnWidth="15rem" gap={4} style={{ width: "100%" }}>
       <ForumCard name="重装长线" href="#backpacking" icon={icon("#1d4ed8", "线")} description="高原穿越、多日重装路线攻略与水源营地实测。" threads={1820} posts={46210} today={23} now={NOW}
         latest={{ title: "鳌太禁行后，川西有哪些替代的五日重装线？", href: "#chuanxi", date: "2026-11-12T09:20:00+08:00" }} />
       <ForumCard name="周末轻徒步" href="#dayhike" icon={icon("#047857", "郊")} description="一日往返古道、近郊步道打卡与公共交通接驳。" threads={960} posts={18830} today={5} now={NOW}
         latest={{ title: "秋末银杏古道周末包车拼团攻略", href: "#ginkgo", date: "2026-11-12T07:40:00+08:00" }} />
       <ForumCard name="装备评测" href="#gear" icon={icon("#b45309", "装")} description="帐篷睡袋、冲锋衣与轻量化背负实测体验。" threads={4310} posts={120400} now={NOW}
         latest={{ title: "实测三款防风炉头在海拔四千米的烧水效率", href: "#stove", date: "2026-11-12T09:55:00+08:00" }} />
-    </div>
+    </Grid>
   );
 }
 

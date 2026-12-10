@@ -5,6 +5,8 @@ import { SearchIcon } from "../../lib/icons";
 import { Button } from "../button/button";
 import { Switch } from "../switch/switch";
 import { Tab, TabList, TabPanel, Tabs } from "./tabs";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 /**
  * 下划线样式用于页面级主要分区切换。
@@ -118,7 +120,7 @@ export function Overflow() {
 export function WithCount() {
   const [unread, setUnread] = useState(8);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <Grid>
       <Tabs variant="pill">
         <TabList aria-label="消息通知">
           <Tab id="unread" count={unread}>
@@ -133,15 +135,15 @@ export function WithCount() {
         <TabPanel id="mentions">128 条待确认危急值记录。</TabPanel>
         <TabPanel id="all">全部检验消息与系统通知。</TabPanel>
       </Tabs>
-      <div style={{ display: "flex", gap: "var(--space-2)" }}>
+      <Stack direction="horizontal" gap={2}>
         <Button size="sm" variant="secondary" onPress={() => setUnread((n) => n + 1)}>
           收到一条
         </Button>
         <Button size="sm" variant="secondary" isDisabled={unread === 0} onPress={() => setUnread((n) => Math.max(0, n - 1))}>
           读掉一条
         </Button>
-      </div>
-    </div>
+      </Stack>
+    </Grid>
   );
 }
 

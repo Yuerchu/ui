@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "../button/button";
 import { AnimatedNumber } from "./animated-number";
+import { Grid } from "../grid/grid";
 
 const row = { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)" } as const;
 const big = { font: "var(--text-title-2)" } as const;
@@ -13,7 +14,7 @@ const big = { font: "var(--text-title-2)" } as const;
 export function Basic() {
   const [value, setValue] = useState(1_284);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <Grid>
       <span style={big}>
         <AnimatedNumber value={value} />
       </span>
@@ -28,7 +29,7 @@ export function Basic() {
           −125
         </Button>
       </div>
-    </div>
+    </Grid>
   );
 }
 
@@ -44,7 +45,7 @@ export function Formats() {
   ] as const;
   const [revenue, rate, users] = values[n % values.length]!;
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <Grid>
       <div style={{ ...row, gap: "var(--space-6)", font: "var(--text-title-3)" }}>
         <AnimatedNumber value={revenue} format={{ style: "currency", currency: "CNY", maximumFractionDigits: 0 }} suffix="/月" />
         <AnimatedNumber value={rate} format={{ style: "percent", maximumFractionDigits: 1 }} />
@@ -55,7 +56,7 @@ export function Formats() {
           换一组数据
         </Button>
       </div>
-    </div>
+    </Grid>
   );
 }
 
@@ -66,21 +67,21 @@ export function ShowChange() {
   const [online, setOnline] = useState(2_388);
   const [queue, setQueue] = useState(14);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)" }}>
+    <Grid gap={4}>
       {/* 差值提示画在数字右边、不占位置：两列之间留够它的宽度 */}
       <div style={{ ...row, columnGap: "var(--space-16)" }}>
-        <div style={{ display: "grid", gap: "var(--space-1)" }}>
+        <Grid gap={1}>
           <span style={{ color: "var(--text-secondary)", font: "var(--text-small-medium)" }}>在线人数</span>
           <span style={big}>
             <AnimatedNumber value={online} showChange positiveIs="up" />
           </span>
-        </div>
-        <div style={{ display: "grid", gap: "var(--space-1)" }}>
+        </Grid>
+        <Grid gap={1}>
           <span style={{ color: "var(--text-secondary)", font: "var(--text-small-medium)" }}>排队中</span>
           <span style={big}>
             <AnimatedNumber value={queue} showChange positiveIs="down" />
           </span>
-        </div>
+        </Grid>
       </div>
       <div style={row}>
         <Button size="sm" variant="secondary" onPress={() => setOnline((v) => v + 18)}>
@@ -96,6 +97,6 @@ export function ShowChange() {
           排队 −5
         </Button>
       </div>
-    </div>
+    </Grid>
   );
 }

@@ -103,6 +103,8 @@
   .ui-filter-menu__list {
     max-height: 280px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
 
   .ui-filter-menu__empty {

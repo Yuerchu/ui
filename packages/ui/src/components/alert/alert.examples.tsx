@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "../button/button";
 import { Link } from "../link/link";
 import { Alert } from "./alert";
+import { Grid } from "../grid/grid";
 
 /**
  * 展示四种不同语气的提示框，标题概括状况，正文给出处理建议。
@@ -11,7 +12,7 @@ import { Alert } from "./alert";
 export function Tones() {
   return (
     // 等宽容器，防止外层 flex-start 布局使 Alert 按内容收缩
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <Alert tone="neutral" heading="开放接口 v2 将在下季度下线">
         请尽快迁移至 <Link href="/components/link">v3 调度接口</Link>，接入说明见迁移文档。
       </Alert>
@@ -24,7 +25,7 @@ export function Tones() {
       <Alert tone="danger" heading="对公账户自动扣款失败">
         尾号 4242 的银行账户余额不足。请在 3 个工作日内完成补缴，以免影响算力调度服务。
       </Alert>
-    </div>
+    </Grid>
   );
 }
 

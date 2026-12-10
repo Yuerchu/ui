@@ -47,7 +47,7 @@ describe("前后缀", () => {
     render(<NumberField label="服务器" suffix="台" defaultValue={3} />);
     const input = screen.getByRole("textbox", { name: "服务器" }) as HTMLInputElement;
     expect(describedBy(input)).toContain("台");
-    fireEvent.click(screen.getByRole("button", { name: /提高|Increase/ }));
+    fireEvent.click(screen.getByRole("button", { name: /增加|提高|Increase/ }));
     expect(input.value).toBe("4");
   });
 

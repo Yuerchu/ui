@@ -8,6 +8,7 @@ import { Button } from "../button/button";
 import { Dialog, DialogTrigger } from "../dialog/dialog";
 import { TextField } from "../text-field/text-field";
 import { Kanban, KanbanCard, KanbanColumn, type KanbanColumnData, type KanbanItem } from "./kanban";
+import { Grid } from "../grid/grid";
 
 interface ReleaseTask extends KanbanItem {
   team: string;
@@ -47,7 +48,7 @@ export function ReleaseBoard() {
   const [moves, setMoves] = useState(0);
   const format = useNumberFormatter();
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--space-2)", width: "100%" }}>
+    <Grid gap={2} style={{ width: "100%" }}>
       <Kanban
         aria-label="版本发布看板"
         columns={columns}
@@ -68,18 +69,18 @@ export function ReleaseBoard() {
                   </DialogTrigger>
                 }
               >
-                <div style={{ display: "grid", gap: "var(--space-1)", justifyItems: "start" }}>
+                <Grid gap={1} justifyItems="start">
                   <strong>{card.textValue}</strong>
                   <span>{card.summary}</span>
                   <Badge size="sm">{card.team}</Badge>
-                </div>
+                </Grid>
               </KanbanCard>
             )}
           </KanbanColumn>
         )}
       </Kanban>
       <p>本次调整：{format.format(moves)} 次</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -120,7 +121,7 @@ export function EditableBoard() {
         <KanbanColumn key={column.id} column={column}>
           {(card) => (
             <KanbanCard card={card}>
-              <div style={{ display: "grid", gap: "var(--space-2)", minWidth: 0 }}>
+              <Grid gap={2} style={{ minWidth: 0 }}>
                 <strong>{card.textValue}</strong>
                 <TextField
                   label="校样备注"
@@ -128,7 +129,7 @@ export function EditableBoard() {
                   value={card.note}
                   onChange={(note) => updateNote(column.id, card.id, note)}
                 />
-              </div>
+              </Grid>
             </KanbanCard>
           )}
         </KanbanColumn>

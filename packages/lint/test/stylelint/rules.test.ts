@@ -1,10 +1,14 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import stylelint from "stylelint";
-import { describe, expect, it } from "vitest";
-import plugins from "../../src/stylelint/index.ts";
+import { afterAll, describe, expect, it } from "vitest";
+import plugins, { appCssRules } from "../../src/stylelint/index.ts";
 
 /** 只开一条规则检查一段 CSS，返回报错数 */
-async function count(rule: string, code: string, codeFilename?: string) {
-  const result = await stylelint.lint({ code, codeFilename, config: { plugins, rules: { [rule]: true } } });
+async function count(rule: string, code: string, codeFilename?: string, options?: Record<string, unknown>) {
+  const ruleConfig = options ? [true, options] : true;
+  const result = await stylelint.lint({ code, codeFilename, config: { plugins, rules: { [rule]: ruleConfig } } });
   return result.results[0]?.warnings.filter((w) => w.rule === rule).length ?? 0;
 }
 
@@ -221,6 +225,28 @@ suite("ui/css-scrollbar", {
   ],
 });
 
+suite("ui/css-scrollbar-gutter", {
+  valid: [
+    layer(".ui-a { overflow-y: auto; scrollbar-gutter: stable; }"),
+    layer(".ui-a { overflow-y: scroll; scrollbar-gutter: stable both-edges; }"),
+    layer(".ui-a { overflow: auto; scrollbar-gutter: stable; }"),
+    layer(".ui-a { overflow: hidden auto; scrollbar-gutter: stable; }"),
+    layer(".ui-a { overflow-y: auto; scrollbar-gutter: var(--ui-sidebar-scrollbar-gutter, stable); }"),
+    // 纯横向滚动不需要预留纵向槽位
+    layer(".ui-a { overflow-x: auto; }"),
+    layer(".ui-a { overflow: auto hidden; }"),
+    layer(".ui-a { overflow: auto; overflow-y: hidden; }"),
+    layer(".ui-a { overflow: hidden; }"),
+  ],
+  invalid: [
+    layer(".ui-a { overflow-y: auto; }"),
+    layer(".ui-a { overflow-y: scroll; }"),
+    layer(".ui-a { overflow: auto; }"),
+    layer(".ui-a { overflow: hidden auto; }"),
+    layer(".ui-a { overflow-y: auto; scrollbar-gutter: auto; }"),
+  ],
+});
+
 suite("ui/css-block-layout", {
   valid: [
     layer(".ui-block-hero { display: grid; gap: var(--space-6); padding-block: var(--section-lg); }"),
@@ -230,6 +256,7 @@ suite("ui/css-block-layout", {
     layer(".ui-block-auth-card__identity-value { min-width: 0; overflow-wrap: anywhere; }"),
     layer(".ui-block-links__url { word-break: break-all; }"),
     layer(".ui-block-cta__lead { overflow-wrap: break-word; text-wrap: pretty; }"),
+    layer(".ui-block-messages__list { overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }"),
   ],
   invalid: [
     layer(".ui-block-hero .ui-button { width: 100%; }"),
@@ -289,4 +316,102 @@ suite("ui/css-no-vh", {
     layer(".ui-a { padding: calc(15vh + var(--space-4)) var(--space-4); }"),
     layer(".ui-a { --ui-a-h: 80VH; }"),
   ],
+});
+
+describe("ui/css-class-naming（自定义 prefix 选项）", () => {
+  const opts = { prefix: "m" };
+  const valid = [
+    ".m-chat { display: flex; }",
+    ".m-chat__item { gap: var(--space-2); }",
+    ".m-sidebar-row__label { color: var(--text); }",
+  ];
+  const invalid = [
+    ".ui-button { color: var(--text); }",
+    ".m-chat--active { color: var(--text); }",
+    ".chat-item { color: var(--text); }",
+  ];
+  it.each(valid)("合法：%s", async (code) => expect(await count("ui/css-class-naming", code, undefined, opts)).toBe(0));
+  it.each(invalid)("违规：%s", async (code) => expect(await count("ui/css-class-naming", code, undefined, opts)).toBeGreaterThan(0));
+});
+
+describe("ui/css-known-token（tokenFiles 与 external 选项）", () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "yuerchu-lint-tokens-"));
+  const customTokens = path.join(tmpDir, "app-tokens.css");
+  writeFileSync(
+    customTokens,
+    ":root { --app-surface: #fff; --app-gap: 8px; --app-border: #ddd; }\n",
+    "utf8",
+  );
+  afterAll(() => rmSync(tmpDir, { recursive: true, force: true }));
+
+  const tokenFileOpts = { tokenFiles: [path.relative(process.cwd(), customTokens)] };
+  it.each([
+    ".m-a { background: var(--app-surface); }",
+    ".m-a { gap: var(--app-gap); }",
+    ".m-a { border-color: var(--app-border); }",
+  ])("tokenFiles 合法：%s", async (code) => expect(await count("ui/css-known-token", code, undefined, tokenFileOpts)).toBe(0));
+
+  it.each([
+    ".m-a { color: var(--app-missing); }",
+    ".m-a { color: var(--text); }",
+    ".m-a { gap: var(--space-4); }",
+  ])("tokenFiles 违规：%s", async (code) => expect(await count("ui/css-known-token", code, undefined, tokenFileOpts)).toBeGreaterThan(0));
+
+  const externalOpts = { external: ["--safe-top", "--bubble-*"] };
+  it.each([
+    ".m-a { padding-top: var(--safe-top); }",
+    ".m-a { background: var(--bubble-user-bg); }",
+    ".m-a { color: var(--text); }",
+  ])("external 合法：%s", async (code) => expect(await count("ui/css-known-token", code, undefined, externalOpts)).toBe(0));
+
+  it.each([
+    ".m-a { padding-bottom: var(--safe-bottom); }",
+    ".m-a { background: var(--bubbl-bg); }",
+    ".m-a { color: var(--unknown-var); }",
+  ])("external 违规：%s", async (code) => expect(await count("ui/css-known-token", code, undefined, externalOpts)).toBeGreaterThan(0));
+
+  it("模拟使用方配置：appCssRules + 自定义 prefix + 额外 token 文件", async () => {
+    const baseTokens = path.relative(process.cwd(), path.resolve(import.meta.dirname, "../../../ui/src/styles/tokens.css"));
+    const rules = {
+      ...appCssRules,
+      "ui/css-class-naming": [true, { prefix: "m" }],
+      "ui/css-known-token": [true, { tokenFiles: [baseTokens, path.relative(process.cwd(), customTokens)], external: ["--bubble-*"] }],
+    };
+
+    // 业务 CSS 不必包在 @layer components 中，使用组件库 token、自定义 token 与放行前缀变量均合法
+    const validRes = await stylelint.lint({
+      code: `
+        .m-composer {
+          display: flex;
+          gap: var(--space-3);
+          padding: var(--space-4);
+          border-radius: var(--radius-panel);
+          background: var(--app-surface);
+          color: var(--text);
+        }
+        .m-composer__bubble[data-hovered]:not([data-disabled]) {
+          background: var(--bubble-hover);
+        }
+      `,
+      config: { plugins, rules },
+    });
+    expect(validRes.results[0]?.warnings).toEqual([]);
+
+    // 违规：前缀不匹配、字面色值、未知变量、伪类 :hover
+    const invalidRes = await stylelint.lint({
+      code: `
+        .bad-box:hover {
+          color: #111;
+          background: var(--not-defined);
+        }
+      `,
+      config: { plugins, rules },
+    });
+    const hitRules = new Set(invalidRes.results[0]?.warnings.map((w) => w.rule));
+    expect(hitRules.has("ui/css-class-naming")).toBe(true);
+    expect(hitRules.has("ui/css-no-literal-color")).toBe(true);
+    expect(hitRules.has("ui/css-known-token")).toBe(true);
+    expect(hitRules.has("ui/css-state-data-attr")).toBe(true);
+    expect(hitRules.has("ui/css-in-layer")).toBe(false);
+  });
 });

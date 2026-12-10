@@ -34,3 +34,17 @@ export function Vertical() {
     </div>
   );
 }
+
+/**
+ * 以像素和 rem 约束面板边界：左侧变更列表始终不低于 `240px`，右侧审阅区至少保留 `12rem`，容器缩放时自动重算有效范围。
+ */
+export function PixelBounds() {
+  return (
+    <div style={{ display: "block", width: "100%", height: 260, border: "1px solid var(--border)", borderRadius: "var(--radius-panel)", overflow: "hidden" }}>
+      <ResizablePanels aria-label="调整变更列表宽度" defaultSize={30} minSize="240px" maxSize="-12rem">
+        <div style={box}>变更文件（最小 240px）：auth.ts · billing.ts · webhook.ts</div>
+        <div style={box}>差异审阅区（右侧至少保留 12rem，窄屏时仍保持左侧最小宽度）</div>
+      </ResizablePanels>
+    </div>
+  );
+}

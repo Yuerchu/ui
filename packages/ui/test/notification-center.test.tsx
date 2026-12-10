@@ -56,4 +56,80 @@ describe("NotificationCenter", () => {
     fireEvent.keyUp(row, { key: "Enter" });
     expect(onOpen).toHaveBeenCalledWith("2");
   });
+
+  it("自定义分类、无已读模式、按组分组、行内操作、可选时间与受控打开", () => {
+    const onAction = vi.fn();
+    const onOpenChange = vi.fn();
+    const inboxItems = [
+      {
+        id: "a1",
+        title: "执行只读快照",
+        actions: [
+          { id: "deny", label: "拒绝", variant: "ghost" as const },
+          { id: "allow", label: "允许", variant: "primary" as const },
+        ],
+      },
+      {
+        id: "q1",
+        title: "是否更新备用证书？",
+        time: new Date(NOW.getTime() - 10 * 60_000),
+      },
+    ];
+    const view = (
+      <NotificationCenter
+        heading="待处理事项"
+        items={inboxItems}
+        readable={false}
+        isOpen={false}
+        onOpenChange={onOpenChange}
+        tabs={[
+          { id: "all", label: "全部", filter: () => true },
+          { id: "approval", label: "审批", filter: (i) => i.id.startsWith("a") },
+        ]}
+        groupBy={(i) => ({ id: i.id.startsWith("a") ? "g1" : "g2", label: i.id.startsWith("a") ? "会话 A" : "会话 B" })}
+        onAction={onAction}
+        now={NOW}
+      />
+    );
+    const { rerender } = render(view);
+
+    // 无已读模式：铃铛显示总数，受控关闭时不显示弹层
+    expect(screen.getByRole("button", { name: "通知，2 条" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    // 受控打开
+    rerender(
+      <NotificationCenter
+        heading="待处理事项"
+        items={inboxItems}
+        readable={false}
+        isOpen
+        onOpenChange={onOpenChange}
+        tabs={[
+          { id: "all", label: "全部", filter: () => true },
+          { id: "approval", label: "审批", filter: (i) => i.id.startsWith("a") },
+        ]}
+        groupBy={(i) => ({ id: i.id.startsWith("a") ? "g1" : "g2", label: i.id.startsWith("a") ? "会话 A" : "会话 B" })}
+        onAction={onAction}
+        now={NOW}
+      />,
+    );
+    const dialog = screen.getByRole("dialog", { name: "待处理事项" });
+    expect(within(dialog).queryByRole("button", { name: "全部标为已读" })).toBeNull();
+    expect(dialog.querySelector("[data-unread]")).toBeNull();
+    // 没传 time 的条目不渲染 <time>
+    expect(dialog.querySelectorAll("time")).toHaveLength(1);
+    // 分组标题存在
+    expect(within(dialog).getByText("会话 A")).toBeTruthy();
+    expect(within(dialog).getByText("会话 B")).toBeTruthy();
+    // 切换到“审批”分类后只剩 1 条数据行
+    fireEvent.click(within(dialog).getByRole("radio", { name: "审批 1" }));
+    expect(dialog.querySelectorAll("[role=row][data-key]")).toHaveLength(1);
+    // 行内操作按钮键盘聚焦并触发 onAction
+    const allowBtn = within(dialog).getByRole("button", { name: "允许" });
+    act(() => allowBtn.focus());
+    fireEvent.keyDown(allowBtn, { key: "Enter" });
+    fireEvent.keyUp(allowBtn, { key: "Enter" });
+    expect(onAction).toHaveBeenCalledWith("a1", "allow");
+  });
 });

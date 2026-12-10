@@ -3,9 +3,10 @@
 import { useLocale } from "react-aria";
 import type { Key } from "react-aria-components";
 import { useStrings } from "../../lib/i18n";
+import type { RegionPolicy } from "../../lib/region-policy";
 import { ListBoxItem } from "../listbox/listbox";
 import { Select } from "../select/select";
-import { languageSwitcherStrings } from "./language-switcher.strings";
+import { languageSwitcherStrings, ZH_VARIANT_NATIVE } from "./language-switcher.strings";
 import "./language-switcher.css";
 
 /**
@@ -31,6 +32,11 @@ export interface LanguageSwitcherProps {
   /** 隐藏可见标签时的无障碍名称。 */
   "aria-label"?: string;
   /**
+   * 中文多地区变体的合规展示策略：`cn-mainland` 展示为“简体中文”“繁體中文（中國台灣）”“繁體中文（中國香港）”等规范写法；`standard` 按浏览器原生 CLDR 展示。
+   * @default "cn-mainland"
+   */
+  regionPolicy?: RegionPolicy;
+  /**
    * 控件尺寸。
    * @default "md"
    */
@@ -53,18 +59,48 @@ function displayName(key: string, inLocale: string) {
   }
 }
 
+function cnVariantKey(code: string): keyof typeof ZH_VARIANT_NATIVE | undefined {
+  try {
+    const parsed = new Intl.Locale(code);
+    if (parsed.language !== "zh") return undefined;
+    if (parsed.region && parsed.region in ZH_VARIANT_NATIVE) return parsed.region;
+    if (parsed.script && parsed.script in ZH_VARIANT_NATIVE) return parsed.script;
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * 界面语言选择器，基于 `Select` 封装。每项均带有 `lang` 属性以保证读屏发音准确，与当前界面语言写法不同时会附加译名（如“English · 英语”）。
  *
  * @promote locales, value, onChange
  */
-export function LanguageSwitcher({ locales, value, onChange, label: labelProp, "aria-label": ariaLabel, size = "md", className }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ locales, value, onChange, label: labelProp, "aria-label": ariaLabel, regionPolicy = "cn-mainland", size = "md", className }: LanguageSwitcherProps) {
   const t = useStrings(languageSwitcherStrings);
   const { locale: uiLocale } = useLocale();
   const current = value ?? uiLocale;
   const label = labelProp === undefined && !ariaLabel ? t.label : labelProp;
+  const isZhUi = uiLocale.toLowerCase().startsWith("zh");
+  const zhLocalNames: Record<string, string> = {
+    CN: t.zhCN,
+    TW: t.zhTW,
+    HK: t.zhHK,
+    MO: t.zhMO,
+    SG: t.zhSG,
+    Hans: t.zhHans,
+    Hant: t.zhHant,
+  };
   const items = locales.map((code) => {
     const key = nameKey(code, locales);
+    if (regionPolicy === "cn-mainland" && key === code) {
+      const variant = cnVariantKey(code);
+      if (variant) {
+        const native = ZH_VARIANT_NATIVE[variant]!;
+        const local = isZhUi ? undefined : zhLocalNames[variant];
+        return { code, native, local: local && local !== native ? local : undefined };
+      }
+    }
     const native = displayName(key, code);
     const local = displayName(key, uiLocale);
     return { code, native, local: local !== native ? local : undefined };

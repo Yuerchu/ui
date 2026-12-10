@@ -57,9 +57,37 @@
     font: var(--text-headline);
   }
 
+  .ui-notification-center__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+  }
+
   .ui-notification-center__list {
     min-height: 0;
     overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .ui-notification-center__group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ui-notification-center__group-header {
+    padding: var(--space-2) var(--space-2) var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-notification-center__item-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
   }
 
   /* 不放进弹层的通知列表：同样一列排开 */

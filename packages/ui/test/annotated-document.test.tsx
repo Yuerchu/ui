@@ -82,4 +82,44 @@ describe("AnnotatedDocument", () => {
     expect(screen.getByRole("region", { name: "文档" }).getAttribute("aria-describedby")).toBeNull();
     expect(screen.getByText("暂无批注")).toBeTruthy();
   });
+
+  it("扩展插槽：渲染 railHeader、railFooter、annotationActions，并支持 Ctrl+Enter 提交与 onDraftChange 回调", () => {
+    const draftEvents: boolean[] = [];
+    const added: [TextQuote, string][] = [];
+    const customClicks: string[] = [];
+    render(
+      <AnnotatedDocument
+        aria-label="文档"
+        annotations={[{ id: "s1", quote: { exact: "第一段" }, body: "已提交意见", state: "submitted" }]}
+        onAdd={(q, b) => added.push([q, b])}
+        onDraftChange={(d) => draftEvents.push(d)}
+        railHeader={<span>共 1 条</span>}
+        railFooter={<button type="button">全部发送</button>}
+        annotationActions={(a) => (
+          <button type="button" onClick={() => customClicks.push(a.id)}>
+            转发
+          </button>
+        )}
+      >
+        {DOC}
+      </AnnotatedDocument>,
+    );
+    expect(screen.getByText("共 1 条")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "全部发送" })).toBeTruthy();
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "转发" })));
+    expect(customClicks).toEqual(["s1"]);
+
+    const doc = screen.getByRole("region", { name: "文档" });
+    act(() => doc.focus());
+    act(() => void fireEvent.keyDown(doc, { key: "ArrowDown" }));
+    act(() => void fireEvent.keyDown(doc, { key: "Enter" }));
+    expect(draftEvents).toEqual([true]);
+
+    const input = screen.getByRole("textbox", { name: "批注内容" });
+    act(() => void fireEvent.change(input, { target: { value: "快捷键提交" } }));
+    act(() => void fireEvent.keyDown(input, { key: "Enter", ctrlKey: true }));
+    expect(added).toHaveLength(1);
+    expect(added[0]![1]).toBe("快捷键提交");
+    expect(draftEvents).toEqual([true, false]);
+  });
 });

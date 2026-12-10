@@ -7,6 +7,7 @@ import { Button } from "../button/button";
 import { Link } from "../link/link";
 import { Skeleton } from "../skeleton/skeleton";
 import { Reveal } from "./reveal";
+import { Grid } from "../grid/grid";
 
 /** 模拟一次请求：latency 毫秒后拿到数据 */
 function useFakeLoad(initialLatency: number) {
@@ -109,10 +110,10 @@ function MemberRows({ members }: { members: Member[] }) {
     <div key={i} style={{ ...row, justifyContent: "space-between" }}>
       <div style={row}>
         <Avatar name={m.name} />
-        <div style={{ display: "grid" }}>
+        <Grid>
           <span>{m.name}</span>
           <Link href={`mailto:${m.email}`}>{m.email}</Link>
-        </div>
+        </Grid>
         <Badge size="sm">{m.role}</Badge>
       </div>
       <Button variant="ghost" size="sm">

@@ -1,19 +1,21 @@
 @layer components {
-  /* 一整条：外框和阴影在组上，按钮之间一条细线，只有两端是圆角 */
+  /* 一整条：按钮之间一条细线，只有两端是圆角；阴影跟在每个按钮上，被边框水波推开时一起走 */
   .ui-button-group {
     display: inline-flex;
     isolation: isolate;
     max-width: 100%;
     border-radius: var(--radius-control);
-    box-shadow: var(--shadow-resting);
   }
 
   /* 带上组的类名：比 .ui-button 的优先级高，不依赖 CSS 加载顺序 */
   .ui-button-group > .ui-button {
-    --ui-button-shadow: none;
-
     position: relative;
     border-radius: 0;
+    transition:
+      background-color var(--dur-fast) var(--ease-standard),
+      border-color var(--dur-fast) var(--ease-standard),
+      color var(--dur-fast) var(--ease-standard),
+      border-radius var(--dur-fast) var(--ease-standard);
   }
 
   /* 相邻按钮的边框重叠成一条线 */
@@ -57,17 +59,42 @@
     z-index: 1;
   }
 
-  /* 拼在一起时按下不缩放（缩放会露缝），只留颜色变化 */
+  /* 拼在一起时按下不缩放（改为向两侧推动相邻按钮），并点亮自身边框与内侧微圆角 */
   .ui-button-group > .ui-button[data-pressed]:not([data-disabled]) {
     transform: none;
+  }
+
+  .ui-button-group > .ui-button[data-ripple-origin] {
+    --ui-button-border: var(--border-control);
+
+    z-index: 2;
+  }
+
+  /* 推开瞬间露出的内侧角微微柔化，松手回弹时恢复直角拼合 */
+  .ui-button-group > .ui-button[data-ripple-origin]:not(:first-child) {
+    border-start-start-radius: calc(var(--radius-item) * 0.4);
+    border-end-start-radius: calc(var(--radius-item) * 0.4);
+  }
+
+  .ui-button-group > .ui-button[data-ripple-origin]:not(:last-child) {
+    border-start-end-radius: calc(var(--radius-item) * 0.4);
+    border-end-end-radius: calc(var(--radius-item) * 0.4);
+  }
+
+  /* 波纹传到的相邻按钮：按波纹传播延迟顺次点亮边框 */
+  .ui-button-group > .ui-button[data-ripple-wave]:not([data-disabled]) {
+    --ui-button-border: var(--border-hover);
+
+    transition-delay: 0ms, var(--ui-group-wave-delay, 0ms), 0ms, 0ms;
   }
 
   /* 禁用的按钮去掉了边框：组里保留边框，整条的形状不断 */
   .ui-button-group > .ui-button[data-disabled]:not([data-pending]) {
     --ui-button-border: var(--border);
+    --ui-button-shadow: none;
   }
 
-  .ui-button-group[data-disabled] {
-    box-shadow: none;
+  .ui-button-group[data-disabled] > .ui-button {
+    --ui-button-shadow: none;
   }
 }

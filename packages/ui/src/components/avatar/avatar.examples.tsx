@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CircleCheckIcon } from "../../lib/icons";
 import { Button } from "../button/button";
 import { Avatar, AvatarGroup } from "./avatar";
+import { Stack } from "../stack/stack";
 
 // 示例用的内联图片，不依赖外部网站
 const PHOTO =
@@ -76,13 +77,13 @@ export function WithName() {
 export function Loading() {
   const [isLoading, setLoading] = useState(true);
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "var(--space-3)" }} aria-busy={isLoading}>
+    <Stack direction="horizontal" align="center" aria-busy={isLoading}>
       <Avatar name={isLoading ? "" : "周牧"} src={PHOTO} isLoading={isLoading} />
       <Avatar name={isLoading ? "" : "编辑部"} shape="square" isLoading={isLoading} />
       <Button variant="secondary" size="sm" onPress={() => setLoading((v) => !v)}>
         {isLoading ? "加载完成" : "重新加载"}
       </Button>
-    </div>
+    </Stack>
   );
 }
 
@@ -95,20 +96,20 @@ export function Decorated() {
     </svg>
   );
   return (
-    <div style={{ display: "flex", flexDirection: "row", gap: "var(--space-6)", padding: "var(--space-2)", alignItems: "center" }}>
+    <Stack direction="horizontal" gap={6} align="center" style={{ padding: "var(--space-2)" }}>
       <Avatar name="沈青" src={PHOTO} size="sm" frame={frame} badge={<CircleCheckIcon />} badgeLabel="已认证" />
       <Avatar name="顾远" size="md" frame={frame} badge={<CircleCheckIcon />} badgeLabel="已认证" />
       <Avatar name="唐宁" size="lg" frame={frame} badge={<CircleCheckIcon />} badgeLabel="已认证" />
-    </div>
+    </Stack>
   );
 }
 
 /** 不传装饰框时也可单独展示角标，方形头像的图片仍按圆角裁切。 */
 export function BadgeOnly() {
   return (
-    <div style={{ display: "flex", gap: "var(--space-5)", padding: "var(--space-2)" }}>
+    <Stack direction="horizontal" gap={5} style={{ padding: "var(--space-2)" }}>
       <Avatar name="设计组" src={PHOTO} shape="square" size="lg" badge={<CircleCheckIcon />} badgeLabel="已认证" />
       <Avatar name="沈青" size="md" badge={<CircleCheckIcon />} badgeLabel="在线" />
-    </div>
+    </Stack>
   );
 }

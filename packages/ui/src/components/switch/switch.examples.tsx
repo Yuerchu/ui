@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Switch } from "./switch";
+import { Grid } from "../grid/grid";
 
 /**
  * 基础用法，切换后立即生效的桌面端设置项。
@@ -83,13 +84,13 @@ export function DisabledAndReadOnly() {
  */
 export function Cards() {
   return (
-    <div style={{ display: "grid", gap: 8, width: "min(100%, 420px)" }}>
+    <Grid gap={2} style={{ width: "min(100%, 420px)" }}>
       <Switch variant="card" defaultSelected description="税控连接断开或余票不足时发送邮件提醒">
         发票异常提醒
       </Switch>
       <Switch variant="card" description="每周一早上汇总上周的部署和访问量">
         周报
       </Switch>
-    </div>
+    </Grid>
   );
 }

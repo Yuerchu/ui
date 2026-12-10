@@ -4,7 +4,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Button } from "../src/components/button/button";
-import { ButtonGroup } from "../src/components/button-group/button-group";
+import { ButtonGroup, computeBorderRipple, RIPPLE_PUSH_PX } from "../src/components/button-group/button-group";
 
 afterEach(cleanup);
 
@@ -42,5 +42,20 @@ describe("ButtonGroup", () => {
     const b = screen.getByRole("button", { name: "保存" });
     expect(b.dataset.variant).toBe("primary");
     expect(b.dataset.size).toBe("md");
+  });
+
+  it("computeBorderRipple：点击点不动，两侧近邻向外推开并随距离衰减与延迟，减弱动效为 0", () => {
+    expect(computeBorderRipple(1, 1)).toEqual({ offset: 0, delay: 0 });
+    expect(computeBorderRipple(0, 1).offset).toBe(-RIPPLE_PUSH_PX);
+    expect(computeBorderRipple(2, 1).offset).toBe(RIPPLE_PUSH_PX);
+    expect(computeBorderRipple(2, 1).delay).toBe(0);
+    // 隔一个按钮衰减并延迟传递
+    const far = computeBorderRipple(3, 1);
+    expect(far.offset).toBeCloseTo(RIPPLE_PUSH_PX * 0.54, 4);
+    expect(far.delay).toBeGreaterThan(0);
+    // RTL 方向取反
+    expect(computeBorderRipple(2, 1, -1).offset).toBe(-RIPPLE_PUSH_PX);
+    // 减弱动效倍率 0：无位移
+    expect(computeBorderRipple(2, 1, 1, 0)).toEqual({ offset: 0, delay: 0 });
   });
 });

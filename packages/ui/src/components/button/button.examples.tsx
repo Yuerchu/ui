@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckIcon, CopyIcon, SearchIcon, XIcon } from "../../lib/icons";
 import { Button } from "./button";
+import { Stack } from "../stack/stack";
 
 /**
  * 四种按钮外观，同一操作区域内 primary 建议最多只使用一个。
@@ -31,14 +32,23 @@ export function Sizes() {
   );
 }
 
+const docIconSrc =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  );
+
 /**
- * 搭配图标使用；仅保留图标而不展示文字时必须提供 aria-label。
+ * 搭配图标使用；支持内置 SVG 或 img 元素（均跟随按钮尺寸约束），仅保留图标而不展示文字时必须提供 aria-label。
  */
 export function WithIcon() {
   return (
     <>
       <Button variant="secondary" icon={<SearchIcon />}>
         搜索
+      </Button>
+      <Button variant="ghost" size="sm" icon={<img src={docIconSrc} alt="" />}>
+        方案说明.md
       </Button>
       <Button variant="secondary" icon={<CopyIcon />} aria-label="复制链接" />
       <Button variant="ghost" size="sm" icon={<XIcon />} aria-label="关闭" />
@@ -119,12 +129,12 @@ export function Disabled() {
  */
 export function AsLink() {
   return (
-    <div style={{ display: "flex", flexDirection: "row", gap: "var(--space-2)" }}>
+    <Stack direction="horizontal" gap={2}>
       <Button href="#install">开始使用</Button>
       <Button href="#components" variant="secondary">
         浏览组件
       </Button>
-    </div>
+    </Stack>
   );
 }
 

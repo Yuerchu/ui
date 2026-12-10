@@ -46,6 +46,28 @@ describe("Markdown", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
+  it("传入 getHeadingId 时会给标题加上对应 id", () => {
+    render(
+      <Markdown headingLevel={1} getHeadingId={(text, depth) => `h${depth}-${text}`}>
+        {"## 第一节\n\n### 带 `code` 的小节"}
+      </Markdown>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "第一节" }).id).toBe("h2-第一节");
+    expect(screen.getByRole("heading", { level: 3, name: "带 code 的小节" }).id).toBe("h3-带 code 的小节");
+  });
+
+  it("多个表格或同语言代码块会自动编号，保证 region 地标名称唯一", () => {
+    render(
+      <Markdown>
+        {"| A |\n| --- |\n| 1 |\n\n| B |\n| --- |\n| 2 |\n\n```css\n.a {}\n```\n\n```css\n.b {}\n```"}
+      </Markdown>,
+    );
+    expect(screen.getByRole("region", { name: "表格 1" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "表格 2" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "css 代码 1" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "css 代码 2" })).toBeTruthy();
+  });
+
   it("不渲染原始 HTML", () => {
     render(<Markdown>{"<img src=x onerror=alert(1)> **粗**"}</Markdown>);
     expect(document.querySelector(".ui-markdown img")).toBeNull();

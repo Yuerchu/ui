@@ -19,8 +19,29 @@ describe("LanguageSwitcher", () => {
     expect(within(options[1]!).getByText("English").getAttribute("lang")).toBe("en-US");
   });
 
-  it("同一种语言有几个时带地区", () => {
-    render(<LanguageSwitcher locales={["zh-CN", "zh-TW", "en-US"]} value="zh-CN" />);
+  it("同一种语言有几个时带地区（默认 cn-mainland 规范写法，支持切回 standard）", () => {
+    const view = render(<LanguageSwitcher locales={["zh-CN", "zh-HK", "zh-TW", "en-US"]} value="zh-CN" />);
+    open();
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "简体中文",
+      "繁體中文（中國香港）",
+      "繁體中文（中國台灣）",
+      "English · 英语",
+    ]);
+
+    view.rerender(
+      <UIProvider locale="en-US">
+        <LanguageSwitcher locales={["zh-CN", "zh-TW", "en-US"]} value="zh-CN" />
+      </UIProvider>,
+    );
+    open();
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "简体中文 · Simplified Chinese",
+      "繁體中文（中國台灣） · Traditional Chinese (Taiwan, China)",
+      "English",
+    ]);
+
+    view.rerender(<LanguageSwitcher locales={["zh-CN", "zh-TW", "en-US"]} value="zh-CN" regionPolicy="standard" />);
     open();
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["中文（中国）", "中文（台灣） · 中文（台湾）", "English · 英语"]);
   });

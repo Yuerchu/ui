@@ -7,15 +7,16 @@ import { Popover } from "../popover/popover";
 import { TextArea } from "../text-area/text-area";
 import type { EmojiPack, EmojiPackItem, EmojiPickerSelection } from "./emoji-picker";
 import { EmojiPicker } from "./emoji-picker";
+import { Grid } from "../grid/grid";
 
 /** 为消息添加表情反应。可尝试搜索“笑”或输入 xiaolian，选中后面板保持打开。 */
 export function Inline() {
   const [reaction, setReaction] = useState("");
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", minWidth: 0 }}>
+    <Grid style={{ minWidth: 0 }}>
       <EmojiPicker aria-label="选择消息反应" onSelect={setReaction} />
       <output aria-label="已选反应">{reaction === "" ? "未选择" : reaction}</output>
-    </div>
+    </Grid>
   );
 }
 
@@ -31,7 +32,7 @@ export function InPopover() {
     caret.current = null;
   }, [text, open]);
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%", maxWidth: 360, justifyItems: "start" }}>
+    <Grid gap={2} justifyItems="start" style={{ width: "100%", maxWidth: 360 }}>
       <TextArea ref={input} label="消息" rows={2} value={text} onChange={setText} />
       <DialogTrigger isOpen={open} onOpenChange={setOpen}>
         <Button variant="secondary" size="sm">插入表情</Button>
@@ -48,7 +49,7 @@ export function InPopover() {
           </Dialog>
         </Popover>
       </DialogTrigger>
-    </div>
+    </Grid>
   );
 }
 
@@ -91,9 +92,9 @@ export function CustomPacks() {
     setLast(selection.kind === "unicode" ? `内置表情 ${selection.emoji}` : `自定义 ${selection.packId}/${selection.id}：${selection.item.label}`);
   };
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", minWidth: 0 }}>
+    <Grid style={{ minWidth: 0 }}>
       <EmojiPicker aria-label="选择表情或贴图" packs={[TEAM_PACK, STICKER_PACK]} onSelect={(emoji) => setLast(`内置表情 ${emoji}`)} onSelectItem={select} />
       <output aria-label="已选内容">{last}</output>
-    </div>
+    </Grid>
   );
 }

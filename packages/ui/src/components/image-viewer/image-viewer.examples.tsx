@@ -5,6 +5,7 @@ import { Button as AriaButton } from "react-aria-components";
 import { Button } from "../button/button";
 import type { ImageViewerImage } from "./image-viewer";
 import { ImageViewer } from "./image-viewer";
+import { Stack } from "../stack/stack";
 
 // 示例实拍图占位使用内联 SVG 生成，不依赖外部图片资源
 const inspection = (bg: string, ring: string, core: string) =>
@@ -22,7 +23,7 @@ function Gallery({ withActions = false }: { withActions?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const [cover, setCover] = useState("body");
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)", width: "100%" }}>
+    <Stack direction="horizontal" wrap style={{ width: "100%" }}>
       {images.map((image) => (
         <AriaButton key={image.id} onPress={() => setOpen(image.id)} aria-label={`查看${image.title}`}
           style={{ padding: 0, border: "1px solid var(--border)", borderRadius: "var(--radius-item)", overflow: "hidden", background: "none", cursor: "zoom-in" }}>
@@ -37,7 +38,7 @@ function Gallery({ withActions = false }: { withActions?: boolean }) {
             {cover === image.id ? "已是封面" : "设为封面"}
           </Button>
         ) : undefined} />
-    </div>
+    </Stack>
   );
 }
 

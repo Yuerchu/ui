@@ -3,6 +3,34 @@
     min-width: 0;
   }
 
+  .ui-country-select__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .ui-country-select__option-flag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 12px;
+  }
+
+  .ui-country-select__flag {
+    display: block;
+    width: 18px;
+    height: 12px;
+    border-radius: calc(var(--radius-item) * 0.25);
+    box-shadow: 0 0 0 0.5px var(--border-strong);
+  }
+
+  .ui-country-select__option-text {
+    min-width: 0;
+  }
+
   .ui-country-select__suffix {
     margin-inline-start: var(--space-2);
     color: var(--text-secondary);

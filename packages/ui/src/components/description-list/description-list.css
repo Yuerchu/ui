@@ -1,0 +1,159 @@
+@layer components {
+  .ui-description-list-host {
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-description-list {
+    --ui-description-label-width: 120px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font: var(--text-body);
+  }
+
+  .ui-description-list[data-size="sm"] {
+    font: var(--text-small);
+  }
+
+  .ui-description-list[data-variant="bordered"] {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .ui-description-list__item {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ui-description-label-width)) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    min-width: 0;
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .ui-description-list[data-size="sm"] .ui-description-list__item {
+    padding-block: var(--space-2);
+  }
+
+  .ui-description-list[data-variant="bordered"] .ui-description-list__item {
+    padding-inline: var(--space-4);
+  }
+
+  .ui-description-list[data-variant="bordered"][data-size="sm"] .ui-description-list__item {
+    padding-inline: var(--space-3);
+  }
+
+  .ui-description-list:not([data-layout="grid"]) .ui-description-list__item:last-child {
+    border-block-end: 1px solid transparent;
+  }
+
+  .ui-description-list[data-layout="vertical"] .ui-description-list__item,
+  .ui-description-list[data-layout="grid"] .ui-description-list__item {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* 窄容器下横排自动落为竖排，避免右侧值被挤成极窄竖条 */
+  @container (width < 420px) {
+    .ui-description-list[data-layout="horizontal"] .ui-description-list__item {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  /* 多列网格 */
+  .ui-description-list[data-layout="grid"] {
+    column-gap: var(--space-6);
+    row-gap: var(--space-4);
+  }
+
+  .ui-description-list[data-layout="grid"][data-size="sm"] {
+    column-gap: var(--space-4);
+    row-gap: var(--space-3);
+  }
+
+  .ui-description-list[data-layout="grid"][data-variant="plain"] .ui-description-list__item {
+    padding-block: 0 var(--space-3);
+  }
+
+  .ui-description-list[data-layout="grid"][data-variant="bordered"] {
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .ui-description-list[data-layout="grid"][data-variant="bordered"] .ui-description-list__item {
+    padding-block: var(--space-3);
+    border-block-end: 1px solid transparent;
+    background: var(--surface);
+  }
+
+  .ui-description-list[data-layout="grid"][data-variant="bordered"][data-size="sm"] .ui-description-list__item {
+    padding-block: var(--space-2);
+  }
+
+  @container (width >= 460px) {
+    .ui-description-list[data-layout="grid"][data-columns="2"],
+    .ui-description-list[data-layout="grid"][data-columns="3"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ui-description-list[data-layout="grid"] .ui-description-list__item[data-span="2"],
+    .ui-description-list[data-layout="grid"] .ui-description-list__item[data-span="3"] {
+      grid-column: span 2;
+    }
+  }
+
+  @container (width >= 720px) {
+    .ui-description-list[data-layout="grid"][data-columns="3"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ui-description-list[data-layout="grid"][data-columns="3"] .ui-description-list__item[data-span="3"] {
+      grid-column: span 3;
+    }
+  }
+
+  .ui-description-list__term {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    color: var(--text-secondary);
+    font: var(--text-small);
+  }
+
+  .ui-description-list[data-size="sm"] .ui-description-list__term {
+    font: var(--text-caption);
+  }
+
+  .ui-description-list__label {
+    color: var(--text-secondary);
+  }
+
+  .ui-description-list__description {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-description-list__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .ui-description-list__value[data-empty] {
+    color: var(--text-secondary);
+  }
+}

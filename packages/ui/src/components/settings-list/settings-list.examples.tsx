@@ -7,6 +7,7 @@ import { Select } from "../select/select";
 import { Switch } from "../switch/switch";
 import { TextField } from "../text-field/text-field";
 import { SettingsGroup, SettingsNavRow, SettingsRow } from "./settings-list";
+import { Grid } from "../grid/grid";
 
 /**
  * 桌面端通用设置，包含分段选择、开关与下拉选择控件。
@@ -40,7 +41,7 @@ export function Basic() {
  */
 export function Groups() {
   return (
-    <div style={{ display: "grid", gap: 24, width: "100%" }}>
+    <Grid gap={6} style={{ width: "100%" }}>
       <SettingsGroup heading="开票提醒">
         <SettingsRow label="开票成功邮件通知" description="电子发票开具完成后向购方预留邮箱发送回执。">
           <Switch />
@@ -50,11 +51,14 @@ export function Groups() {
         </SettingsRow>
       </SettingsGroup>
       <SettingsGroup heading="开票人信息">
-        <SettingsRow label="默认开票人" description="新开具发票时自动填入的开票人姓名。">
+        <SettingsRow label="默认开票人" description="新开具发票时自动填入的开票人姓名。" layout="inline">
           <TextField defaultValue="沈知行" size="sm" />
         </SettingsRow>
+        <SettingsRow label="开票备注" description="会附在每张电子发票底部的说明区域，适合较宽的输入控件。" layout="stacked">
+          <TextField defaultValue="如有疑问请联系财务邮箱" size="sm" />
+        </SettingsRow>
       </SettingsGroup>
-    </div>
+    </Grid>
   );
 }
 

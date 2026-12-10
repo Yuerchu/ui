@@ -9,15 +9,37 @@ import { NumberField } from "../src/components/number-field/number-field";
 afterEach(cleanup);
 
 describe("NumberField", () => {
-  it("↑ 按 step 增加；到最大值时 + 按钮禁用", () => {
+  it("↑ 按 step 增加；到最大值时 + 按钮标记 aria-disabled，继续顶撞显示边界提示", () => {
     render(<NumberField label="成员数量" defaultValue={49} minValue={1} maxValue={50} />);
     const input = screen.getByRole("textbox", { name: "成员数量" }) as HTMLInputElement;
     act(() => input.focus());
     fireEvent.keyDown(input, { key: "ArrowUp" });
     expect(input.value).toBe("50");
+    const increment = screen.getByRole("button", { name: /增加|Increase/ });
+    expect(increment.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(increment);
+    expect(screen.getByText("最大 50")).toBeTruthy();
+  });
+
+  it("左右分列 − / + 按钮，点击增减并渲染滚轮列", () => {
+    render(<NumberField label="数量" defaultValue={9} minValue={0} maxValue={20} />);
+    const input = screen.getByRole("textbox", { name: "数量" }) as HTMLInputElement;
     const buttons = screen.getAllByRole("button");
-    const increment = buttons.find((b) => b.getAttribute("slot") === "increment" || /增加|Increase/.test(b.getAttribute("aria-label") ?? ""))!;
-    expect(increment.hasAttribute("disabled")).toBe(true);
+    expect(buttons[0]?.getAttribute("data-side")).toBe("start");
+    expect(buttons[1]?.getAttribute("data-side")).toBe("end");
+    expect(document.querySelectorAll(".ui-number-field__column")).toHaveLength(1);
+    fireEvent.click(buttons[1]!);
+    expect(input.value).toBe("10");
+    expect(document.querySelectorAll(".ui-number-field__column")).toHaveLength(2);
+    fireEvent.click(buttons[0]!);
+    expect(input.value).toBe("9");
+  });
+
+  it("支持动态函数后缀随数值变化", () => {
+    render(<NumberField label="席位" defaultValue={1} minValue={1} suffix={(n) => (n === 1 ? "seat" : "seats")} />);
+    expect(document.querySelector(".ui-number-field__affix")?.textContent).toBe("seat");
+    fireEvent.click(screen.getByRole("button", { name: /增加|Increase/ }));
+    expect(document.querySelector(".ui-number-field__affix")?.textContent).toBe("seats");
   });
 
   it("加减按钮不在 Tab 顺序里", () => {

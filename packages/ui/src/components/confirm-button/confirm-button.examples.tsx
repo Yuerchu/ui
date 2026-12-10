@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { ConfirmButton } from "./confirm-button";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,9 +24,9 @@ export function Basic() {
 export function InList() {
   const [rows, setRows] = useState(["默认快捷键方案", "华东发票抬头", "浏览器剪藏规则"]);
   return (
-    <ul style={{ display: "grid", gap: "var(--space-1)", margin: 0, padding: 0, listStyle: "none", maxWidth: 420 }}>
+    <Grid as="ul" gap={1} style={{ maxWidth: 420 }}>
       {rows.map((name) => (
-        <li key={name} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+        <Stack key={name} as="li" direction="horizontal" align="center" justify="between">
           <span>{name}</span>
           <ConfirmButton
             size="sm"
@@ -35,9 +37,9 @@ export function InList() {
           >
             删除
           </ConfirmButton>
-        </li>
+        </Stack>
       ))}
-    </ul>
+    </Grid>
   );
 }
 
@@ -47,7 +49,7 @@ export function InList() {
 export function Failure() {
   const [error, setError] = useState<string>();
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "var(--space-3)" }}>
+    <Stack direction="horizontal" align="center">
       <ConfirmButton
         variant="destructive"
         size="lg"
@@ -63,6 +65,6 @@ export function Failure() {
         撤销权限
       </ConfirmButton>
       {error ? <span style={{ color: "var(--danger-fg)", font: "var(--text-small)" }}>{error}</span> : null}
-    </div>
+    </Stack>
   );
 }

@@ -42,6 +42,7 @@
     .ui-sidebar-layout[data-variant="inset"]:not([data-drawer-below="lg"]) > .ui-sidebar-layout__main {
       min-height: 0;
       overflow: auto;
+      scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, stable);
       border-radius: var(--radius-panel);
       background: var(--surface);
       box-shadow: var(--shadow-resting);
@@ -75,6 +76,7 @@
     .ui-sidebar-layout[data-drawer-below="lg"][data-variant="inset"] > .ui-sidebar-layout__main {
       min-height: 0;
       overflow: auto;
+      scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, stable);
       border-radius: var(--radius-panel);
       background: var(--surface);
       box-shadow: var(--shadow-resting);
@@ -93,6 +95,7 @@
 
   .ui-sidebar-layout[data-embedded] > .ui-sidebar-layout__main {
     overflow: auto;
+    scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, stable);
   }
 
   /* 非内嵌宽屏贴边布局：面板内容让出上下与左侧安全区，背景仍铺满边缘 */
@@ -102,7 +105,7 @@
     }
 
     .ui-sidebar-layout:not([data-drawer-below="lg"]):not([data-embedded]):not([data-variant="inset"]) > .ui-sidebar > .ui-sidebar__panel {
-      width: calc(var(--ui-sidebar-width, 248px) + var(--ui-safe-left));
+      width: calc(var(--ui-sidebar-width, 248px) + var(--ui-sidebar-over, 0) * var(--ui-sidebar-stretch, 0px) + var(--ui-safe-left));
       padding-block: var(--ui-safe-top) var(--ui-safe-bottom);
       padding-inline-start: var(--ui-safe-left);
     }
@@ -118,7 +121,7 @@
     }
 
     .ui-sidebar-layout[data-drawer-below="lg"]:not([data-embedded]):not([data-variant="inset"]) > .ui-sidebar > .ui-sidebar__panel {
-      width: calc(var(--ui-sidebar-width, 248px) + var(--ui-safe-left));
+      width: calc(var(--ui-sidebar-width, 248px) + var(--ui-sidebar-over, 0) * var(--ui-sidebar-stretch, 0px) + var(--ui-safe-left));
       padding-block: var(--ui-safe-top) var(--ui-safe-bottom);
       padding-inline-start: var(--ui-safe-left);
     }
@@ -141,21 +144,34 @@
     }
   }
 
-  /* 拖动时不要过渡，跟手 */
+  /* 拖动时不要过渡，跟手；拖过边界松手时（data-settling）以弹簧回弹 */
+  .ui-sidebar[data-resizable] {
+    --ui-sidebar-stretch: calc(var(--enter-distance) * 4.5);
+  }
+
+  .ui-sidebar[data-settling] > .ui-sidebar__panel {
+    transition: width var(--dur-spring) var(--ease-spring);
+  }
+
   .ui-sidebar-layout:has(.ui-sidebar__resizer[data-resizing]),
   .ui-sidebar:has(.ui-sidebar__resizer[data-resizing]) .ui-sidebar__panel {
     transition: none;
   }
 
-  /* 宽度把手：贴在面板的结束边上，比边框宽一些好抓。整个放在面板里面：面板是 overflow: hidden，伸出去的一半会被裁掉、抓不到 */
+  /* 展开态的可调侧栏面板允许弹性手柄与 32px 热区骑在右边缘线上 */
+  .ui-sidebar[data-resizable] > .ui-sidebar__panel:not([data-collapsed]) {
+    overflow: visible;
+  }
+
+  /* 宽度把手：骑在面板结束边线上，热区宽 32px */
   .ui-sidebar__resizer {
     position: absolute;
     inset-block: 0;
-    inset-inline-end: 0;
+    inset-inline-end: calc(-1 * var(--space-4));
     z-index: var(--z-sticky);
     display: flex;
     justify-content: center;
-    width: 8px;
+    width: var(--space-8);
     cursor: col-resize;
     touch-action: none;
   }
@@ -167,7 +183,7 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    width: var(--ui-sidebar-width, 248px);
+    width: calc(var(--ui-sidebar-width, 248px) + var(--ui-sidebar-over, 0) * var(--ui-sidebar-stretch, 0px));
     height: 100%;
     border-inline-end: 1px solid var(--border);
     background: var(--surface-sunken);
@@ -195,6 +211,7 @@
     padding: var(--space-2);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: var(--ui-sidebar-scrollbar-gutter, stable);
   }
 
   .ui-sidebar__footer {
@@ -223,6 +240,10 @@
     .ui-sidebar-layout:has(> .ui-sidebar > .ui-sidebar__panel[data-collapsed]) {
       --ui-sidebar-width: calc(var(--icon-md) + 2 * var(--space-3) + 2 * var(--space-2));
     }
+  }
+
+  .ui-sidebar__panel[data-collapsed] .ui-sidebar__body {
+    scrollbar-gutter: auto;
   }
 
   .ui-sidebar__panel[data-collapsed] .ui-sidebar__header {

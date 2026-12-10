@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "react-aria";
 import type { Key } from "react-aria-components";
 import { useStrings } from "../../lib/i18n";
+import type { RegionPolicy } from "../../lib/region-policy";
 import { ComboBox } from "../combo-box/combo-box";
 import { ListBoxItem } from "../listbox/listbox";
 import { timeZonePickerStrings } from "./time-zone-picker.strings";
@@ -35,6 +36,11 @@ export interface TimeZonePickerProps {
   at?: Date;
   /** 限定展示的 IANA 时区列表；未传入时列出浏览器支持的全部时区。 */
   timeZones?: string[];
+  /**
+   * 地区时区名称合规策略：`cn-mainland` 在非中文界面下将 `Asia/Taipei` 展示为 `Taipei Standard Time`；`standard` 按浏览器原生 CLDR 展示。
+   * @default "cn-mainland"
+   */
+  regionPolicy?: RegionPolicy;
   /**
    * 控件尺寸。
    * @default "md"
@@ -79,7 +85,7 @@ function allZones() {
  *
  * @promote value, onChange, at
  */
-export function TimeZonePicker({ value: valueProp, defaultValue, onChange, label: labelProp, "aria-label": ariaLabel, at, timeZones, size = "md", className }: TimeZonePickerProps) {
+export function TimeZonePicker({ value: valueProp, defaultValue, onChange, label: labelProp, "aria-label": ariaLabel, at, timeZones, regionPolicy = "cn-mainland", size = "md", className }: TimeZonePickerProps) {
   const t = useStrings(timeZonePickerStrings);
   const { locale } = useLocale();
   const label = labelProp === undefined && !ariaLabel ? t.label : labelProp;
@@ -91,6 +97,7 @@ export function TimeZonePicker({ value: valueProp, defaultValue, onChange, label
 
   const zones = useMemo(() => {
     const when = time === undefined ? new Date() : new Date(time);
+    const isZh = locale.toLowerCase().startsWith("zh");
     return (timeZones ?? allZones()).map((id): Zone => {
       const offset = zoneName(id, when, "en-US", "longOffset");
       const minutes = offsetMinutes(offset);
@@ -98,13 +105,20 @@ export function TimeZonePicker({ value: valueProp, defaultValue, onChange, label
       const hh = String(Math.floor(Math.abs(minutes) / 60)).padStart(2, "0");
       const mm = String(Math.abs(minutes) % 60).padStart(2, "0");
       const city = id === "UTC" ? "UTC" : (id.split("/").at(-1) ?? id).replaceAll("_", " ");
-      const name = zoneName(id, when, locale, "longGeneric");
+      const rawName = zoneName(id, when, locale, "longGeneric");
+      const name = regionPolicy === "cn-mainland" && id === "Asia/Taipei" && !isZh ? t.taipeiStandardTime : rawName;
       const short = zoneName(id, when, "en-US", "short");
       const label = `(UTC${sign}${hh}:${mm}) ${city}`;
       const hours = `${sign}${Number(hh)}${mm === "00" ? "" : `:${mm}`}`;
-      return { id, label, name, minutes, search: [label, id, city, name, short, `utc${hours}`, `gmt${hours}`, hours].join(" ").toLowerCase() };
+      return {
+        id,
+        label,
+        name,
+        minutes,
+        search: [label, id, city, name, rawName !== name ? rawName : "", short, `utc${hours}`, `gmt${hours}`, hours].filter(Boolean).join(" ").toLowerCase(),
+      };
     });
-  }, [timeZones, locale, time]);
+  }, [timeZones, locale, time, regionPolicy, t.taipeiStandardTime]);
 
   const sorted = useMemo(
     () =>

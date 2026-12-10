@@ -156,8 +156,18 @@ tester.run("no-raw-interactive", rules["no-raw-interactive"], {
 });
 
 tester.run("no-autocomplete-off", rules["no-autocomplete-off"], {
-  valid: [`<Input autoComplete="username" />`, `<Input autoComplete={value} />`, `<Input autoComplete="one-time-code" />`],
-  invalid: bad([`<Input autoComplete="off" />`, `<input autocomplete="off" />`, `<Input autoComplete={"off"} />`]),
+  valid: [
+    `<Input autoComplete="username" />`,
+    `<Input autoComplete={value} />`,
+    `<Input autoComplete="one-time-code" />`,
+    `<PasswordField label="API 密钥" autoComplete="secret" />`,
+  ],
+  invalid: bad([
+    `<Input autoComplete="off" />`,
+    `<input autocomplete="off" />`,
+    `<Input autoComplete={"off"} />`,
+    `<PasswordField label="API 密钥" autoComplete="off" />`,
+  ]),
 });
 
 tester.run("no-block-paste", rules["no-block-paste"], {
@@ -200,6 +210,7 @@ tester.run("icon-button-label", rules["icon-button-label"], {
   ],
   invalid: bad([
     `<Button icon={<XIcon />} />`,
+    `<ToggleButton icon={<BoldIcon />} />`,
     `<IconButton iconRight={<ChevronIcon />}></IconButton>`,
     `<Button icon={<XIcon />}>   </Button>`,
     // close 不是 React Aria 会提供名称的 slot
@@ -292,5 +303,31 @@ tester.run("no-zoom-lock", rules["no-zoom-lock"], {
     `export const viewport = { width: "device-width", maximumScale: 1 };`,
     `export const viewport = { userScalable: false };`,
     "meta.setAttribute(\"content\", `width=device-width, user-scalable=0`);",
+  ]),
+});
+
+tester.run("no-raw-typography", rules["no-raw-typography"], {
+  valid: [
+    `<Heading level={2} size="title-3">分节标题</Heading>`,
+    `<Text tone="secondary" size="small">辅助说明</Text>`,
+    `<div className="ui-block-hero__wrap"><SectionHeading heading="概览" /></div>`,
+  ],
+  invalid: bad([
+    `<h2 className="ui-block-foo__title">标题</h2>`,
+    `<h1>主标题</h1>`,
+    `<p role="alert">出错了</p>`,
+  ]),
+});
+
+tester.run("no-inline-layout", rules["no-inline-layout"], {
+  valid: [
+    `<Stack direction="horizontal" gap={2}><Button>保存</Button></Stack>`,
+    `<Grid columns={2} gap={4}><Card /></Grid>`,
+    `<img src={url} alt="" style={{ display: "block", width: "100%" }} />`,
+  ],
+  invalid: bad([
+    `<div style={{ display: "flex", gap: "var(--space-2)" }} />`,
+    `<div style={{ display: "grid", gap: 12 }} />`,
+    `<ul style={{ display: "inline-flex", alignItems: "center" }} />`,
   ]),
 });

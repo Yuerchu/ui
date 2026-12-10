@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Key } from "react-aria-components";
 import { Segment, SegmentedControl } from "../segmented-control/segmented-control";
 import { DiffView } from "./diff-view";
+import { Grid } from "../grid/grid";
 
 const PLAN_V1 = `# 给公开 API 加限流
 
@@ -42,13 +43,13 @@ const NEW_CODE = OLD_CODE.replace("const step5 = run(5);", "const step5 = await 
 export function FoldAndSplit() {
   const [layout, setLayout] = useState<Key>("split");
   return (
-    <div style={{ display: "grid", gap: 12, width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <SegmentedControl aria-label="排列方式" selectedKey={layout} onSelectionChange={setLayout}>
         <Segment id="unified">一列</Segment>
         <Segment id="split">左右两列</Segment>
       </SegmentedControl>
       <DiffView oldText={OLD_CODE} newText={NEW_CODE} filename="pipeline.ts" layout={layout as "unified" | "split"} />
-    </div>
+    </Grid>
   );
 }
 

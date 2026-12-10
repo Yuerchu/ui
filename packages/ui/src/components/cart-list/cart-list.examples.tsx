@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CartLine } from "./cart-list";
 import { CartList } from "./cart-list";
+import { Grid } from "../grid/grid";
 
 // 示例缩略图使用内联 SVG 生成，不依赖外部图片资源
 const photo = (bg: string, fg: string) =>
@@ -25,7 +26,7 @@ export function Basic() {
   const [selected, setSelected] = useState<string[]>(["rail", "bolt"]);
   const [done, setDone] = useState("");
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "min(100%, 44rem)" }}>
+    <Grid style={{ width: "min(100%, 44rem)" }}>
       <CartList
         items={items}
         selectedIds={selected}
@@ -38,6 +39,6 @@ export function Basic() {
         onCheckout={(ids) => setDone(`去结算 ${ids.length} 种商品`)}
       />
       <p>{done || "还没有结算"}</p>
-    </div>
+    </Grid>
   );
 }

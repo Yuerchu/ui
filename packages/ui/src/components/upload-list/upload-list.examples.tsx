@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DropZone } from "../drop-zone/drop-zone";
 import type { UploadItem } from "./upload-list";
 import { UploadList } from "./upload-list";
+import { Grid } from "../grid/grid";
 
 /**
  * 医院门诊预约附件上传的四种常见状态：有确定进度的上传中、不确定进度的上传中、已完成以及超出大小限制的失败状态。
@@ -59,7 +60,7 @@ export function WithDropZone() {
   };
 
   return (
-    <div style={{ display: "grid", gap: 12, width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <DropZone
         allowsMultiple
         description="试试选一个名字里带“失败”的文件。"
@@ -83,7 +84,7 @@ export function WithDropZone() {
           onRemove={(id) => setItems((all) => all.filter((i) => i.id !== id))}
         />
       ) : null}
-    </div>
+    </Grid>
   );
 }
 

@@ -10,6 +10,7 @@ import { Segment, SegmentedControl } from "../segmented-control/segmented-contro
 import { toast } from "../toast/toast";
 import type { DataTableColumn } from "./data-table";
 import { DataTable } from "./data-table";
+import { Grid } from "../grid/grid";
 
 interface Deployment {
   id: string;
@@ -122,7 +123,7 @@ export function Empty() {
 export function LoadingAndError() {
   const [state, setState] = useState<"loading" | "error" | "done">("loading");
   return (
-    <div style={{ display: "grid", gap: 12, width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <SegmentedControl aria-label="状态" size="sm" selectedKey={state} onSelectionChange={(k) => setState(k as typeof state)}>
         <Segment id="loading">加载中</Segment>
         <Segment id="error">出错</Segment>
@@ -137,7 +138,7 @@ export function LoadingAndError() {
         onRetry={() => setState("loading")}
         pageSize={5}
       />
-    </div>
+    </Grid>
   );
 }
 
@@ -232,7 +233,7 @@ export function ResizableColumns() {
 }
 
 const WIDE_COLUMNS: DataTableColumn<Deployment>[] = [
-  { id: "project", header: "项目", isRowHeader: true, width: 140 },
+  { id: "project", header: "项目", isRowHeader: true, width: 140, pinned: "start" },
   { id: "status", header: "状态", width: 110, cell: (d) => <Badge tone={TONE[d.status]}>{d.status}</Badge> },
   { id: "branch", header: "分支", width: 160 },
   { id: "id", header: "部署 ID", width: 120 },
@@ -240,19 +241,90 @@ const WIDE_COLUMNS: DataTableColumn<Deployment>[] = [
   { id: "author", header: "触发人", width: 120, cell: (d) => ["沈砚", "许涛", "顾明"][d.seconds % 3] },
   { id: "seconds", header: "耗时（秒）", width: 120, align: "end" },
   { id: "at", header: "时间", width: 140, align: "end", cell: (d) => <DeployTime date={d.at} /> },
+  {
+    id: "actions",
+    header: "操作",
+    width: 96,
+    align: "end",
+    pinned: "end",
+    cell: (d) => (
+      <Button size="sm" variant="ghost" onPress={() => toast({ title: `已确认 ${d.project}` })}>
+        确认
+      </Button>
+    ),
+  },
 ];
 
 /**
- * 多列横向滚动时将首列固定在左侧，容器宽度不足“固定列宽度 + 96px”时自动取消固定。
+ * 首尾固定列：通过列定义 `pinned: "start" | "end"` 将首列（多选模式下含勾选列）与末尾操作列分别固定在起始侧和末尾侧，容器宽度不足“固定列总宽 + 96px”时自动取消固定。
  */
-export function StickyFirstColumn() {
+export function PinnedColumns() {
   return (
     <DataTable
-      aria-label="部署记录（固定第一列）"
+      aria-label="部署记录（首尾固定列）"
       columns={WIDE_COLUMNS}
       rows={DEPLOYMENTS.slice(0, 6)}
       selectionMode="multiple"
-      stickyFirstColumn
+    />
+  );
+}
+
+interface SessionUsage {
+  id: string;
+  name: string;
+  model: string;
+  tokens: number;
+  cost: number;
+  children?: SessionUsage[];
+}
+
+const SESSION_USAGE: SessionUsage[] = [
+  {
+    id: "sess-1",
+    name: "冷链巡检主会话",
+    model: "claude-sonnet",
+    tokens: 18420,
+    cost: 0.42,
+    children: [
+      { id: "sess-1-a", name: "子任务 · 传感器日志检索", model: "claude-haiku", tokens: 6120, cost: 0.08 },
+      { id: "sess-1-b", name: "子任务 · 温湿度异常归因", model: "claude-sonnet", tokens: 12300, cost: 0.34 },
+    ],
+  },
+  {
+    id: "sess-2",
+    name: "网关路由变更审阅",
+    model: "gpt-5",
+    tokens: 9650,
+    cost: 0.25,
+    children: [{ id: "sess-2-a", name: "子任务 · 灰度规则校验", model: "gpt-5-mini", tokens: 3400, cost: 0.05 }],
+  },
+  {
+    id: "sess-3",
+    name: "周报摘要生成",
+    model: "claude-haiku",
+    tokens: 4210,
+    cost: 0.04,
+  },
+];
+
+/**
+ * 树形子行（`treegrid`）：通过 `getChildren` 与 `treeColumn` 展示父会话及其子代理运行明细，支持点击箭头或键盘 `→` / `←` 展开收起，排序仅在同级内进行。
+ */
+export function TreeRows() {
+  const columns: DataTableColumn<SessionUsage>[] = [
+    { id: "name", header: "会话 / 子代理", isRowHeader: true, sortValue: (r) => r.name },
+    { id: "model", header: "模型" },
+    { id: "tokens", header: "Token 数", align: "end", sortValue: (r) => r.tokens },
+    { id: "cost", header: "费用（美元）", align: "end", sortValue: (r) => r.cost, cell: (r) => `$${r.cost.toFixed(2)}` },
+  ];
+  return (
+    <DataTable
+      aria-label="会话用量明细"
+      columns={columns}
+      rows={SESSION_USAGE}
+      getChildren={(row) => row.children}
+      treeColumn="name"
+      defaultExpandedKeys={["sess-1"]}
     />
   );
 }

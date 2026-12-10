@@ -1,13 +1,19 @@
 "use client";
 
+import { Stack } from "../stack/stack";
 import { TextField } from "../text-field/text-field";
 import { CopyButton } from "./copy-button";
 
 /**
- * 带文字按钮：点击后切换为“已复制”，期间按钮宽度保持不变。
+ * 带文字按钮：默认随文案切换弹性收紧或展开宽度，避免“已复制”右侧留出大片空白；需要锁死宽度时传入 `keepWidth`。
  */
 export function Basic() {
-  return <CopyButton value="dpl_4Kq9v2" label="复制部署 ID" copiedMessage="已复制部署 ID" variant="secondary" size="sm" />;
+  return (
+    <Stack direction="horizontal" gap={3} align="center" wrap>
+      <CopyButton value="dpl_4Kq9v2" label="复制部署 ID" copiedMessage="已复制部署 ID" variant="secondary" size="sm" />
+      <CopyButton value="dpl_4Kq9v2" label="复制部署 ID（固定宽度）" copiedMessage="已复制部署 ID" variant="secondary" size="sm" keepWidth />
+    </Stack>
+  );
 }
 
 /**
@@ -15,10 +21,10 @@ export function Basic() {
  */
 export function WithField() {
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+    <Stack direction="horizontal" gap={2} align="end">
       <TextField label="API Key" value="sk-live-7f3a…c91e" isReadOnly />
       <CopyButton value="sk-live-7f3a92d0c91e" label="复制 API Key" iconOnly size="md" />
-    </div>
+    </Stack>
   );
 }
 

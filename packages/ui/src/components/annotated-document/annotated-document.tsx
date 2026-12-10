@@ -56,6 +56,16 @@ export interface AnnotatedDocumentProps {
   onEdit?: (id: string, body: string) => void;
   /** 删除草稿批注的回调。 */
   onRemove?: (id: string) => void;
+  /** 选中正文文字后，在浮动操作区“添加批注”旁渲染的额外快捷操作（如直接引用到对话）。 */
+  selectionActions?: (quote: TextQuote, helpers: { clearSelection: () => void }) => ReactNode;
+  /** 渲染在每条批注卡片操作区的额外按钮（草稿与已提交批注均适用，编辑态下隐藏）。 */
+  annotationActions?: (annotation: Annotation) => ReactNode;
+  /** 批注栏顶部插槽，可用于放置标题、筛选器或关闭按钮。 */
+  railHeader?: ReactNode;
+  /** 批注栏底部插槽，可用于放置汇总发送或导出按钮。 */
+  railFooter?: ReactNode;
+  /** 进入或退出新建批注起草态时的通知回调。 */
+  onDraftChange?: (isDrafting: boolean) => void;
   /** 文档区域的可访问名称。 */
   "aria-label": string;
   /** 自定义类名。 */
@@ -174,7 +184,21 @@ interface Draft {
  *
  * @promote annotations, onAdd, onEdit, onRemove, aria-label
  */
-export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemove, "aria-label": ariaLabel, className, ref }: AnnotatedDocumentProps) {
+export function AnnotatedDocument({
+  children,
+  annotations,
+  onAdd,
+  onEdit,
+  onRemove,
+  selectionActions,
+  annotationActions,
+  railHeader,
+  railFooter,
+  onDraftChange,
+  "aria-label": ariaLabel,
+  className,
+  ref,
+}: AnnotatedDocumentProps) {
   const t = useStrings(annotatedDocumentStrings);
   const owner = useId();
   const { focusProps, isFocusVisible } = useFocusRing();
@@ -236,9 +260,10 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
     [owner],
   );
 
-  // 鼠标、触屏选中文字：在选区旁边放“添加批注”
+  // 鼠标、触屏选中文字：在选区旁边放“添加批注”（或自定义选区操作）
+  const hasSelectionUi = Boolean(onAdd || selectionActions);
   useEffect(() => {
-    if (!onAdd) return;
+    if (!hasSelectionUi) return;
     const onSelectionChange = () => {
       const doc = docRef.current;
       const sel = document.getSelection();
@@ -247,21 +272,28 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
       if (!doc.contains(range.commonAncestorContainer) || !range.toString().trim()) return setSelection(null);
       const rect = range.getBoundingClientRect();
       const box = doc.getBoundingClientRect();
-      setSelection({ quote: describe(doc, range), top: rect.bottom - box.top + doc.scrollTop, left: rect.left - box.left });
+      const clampedLeft = Math.max(0, Math.min(rect.left - box.left, Math.max(0, box.width - 180)));
+      setSelection({ quote: describe(doc, range), top: rect.bottom - box.top + doc.scrollTop, left: clampedLeft });
     };
     document.addEventListener("selectionchange", onSelectionChange);
     return () => document.removeEventListener("selectionchange", onSelectionChange);
-  }, [onAdd]);
+  }, [hasSelectionUi]);
 
   const startDraft = (quote: TextQuote, fromKeyboard: boolean) => {
     setDraft({ quote, fromKeyboard });
     setDraftText("");
     setSelection(null);
+    onDraftChange?.(true);
   };
   const closeDraft = () => {
     const back = draft?.fromKeyboard;
     setDraft(null);
+    onDraftChange?.(false);
     if (back) docRef.current?.focus();
+  };
+  const clearSelection = () => {
+    document.getSelection()?.removeAllRanges();
+    setSelection(null);
   };
 
   const focusAnnotation = (id: string) => {
@@ -345,11 +377,14 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
         tabIndex={0}
       >
         {children}
-        {selection && onAdd ? (
+        {selection && hasSelectionUi ? (
           <div ref={keepSelection} className="ui-annotated__float" style={{ top: selection.top, left: selection.left }}>
-            <Button size="sm" variant="secondary" onPress={() => startDraft(selection.quote, false)}>
-              {t.add}
-            </Button>
+            {onAdd ? (
+              <Button size="sm" variant="secondary" onPress={() => startDraft(selection.quote, false)}>
+                {t.add}
+              </Button>
+            ) : null}
+            {selectionActions?.(selection.quote, { clearSelection })}
           </div>
         ) : null}
       </div>
@@ -360,10 +395,28 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
       ) : null}
 
       <section className="ui-annotated__rail" aria-label={t.rail({ name: ariaLabel ?? "" })}>
+        {railHeader ? <div className="ui-annotated__rail-header">{railHeader}</div> : null}
         {draft ? (
           <div className="ui-annotated__card" data-draft="">
             <blockquote className="ui-annotated__quote">{quoteText(draft.quote)}</blockquote>
-            <TextArea ref={draftInput} aria-label={t.content} rows={2} value={draftText} onChange={setDraftText} />
+            <TextArea
+              ref={draftInput}
+              aria-label={t.content}
+              rows={2}
+              value={draftText}
+              onChange={setDraftText}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  closeDraft();
+                } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && draftText.trim()) {
+                  e.preventDefault();
+                  onAdd?.(draft.quote, draftText.trim());
+                  announce(t.added);
+                  closeDraft();
+                }
+              }}
+            />
             <div className="ui-annotated__actions">
               <Button size="sm" variant="ghost" onPress={closeDraft}>
                 {t.cancel}
@@ -387,6 +440,8 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
           {ordered.map((a) => {
             const isOrphaned = orphaned.includes(a);
             const isDraft = a.state === "draft";
+            const extraActions = editingId !== a.id ? annotationActions?.(a) : null;
+            const hasDraftButtons = isDraft && editingId !== a.id && Boolean(onEdit || onRemove);
             return (
               <li key={a.id} className="ui-annotated__card" data-active={activeId === a.id || undefined} data-orphaned={isOrphaned || undefined}>
                 <AriaButton
@@ -413,7 +468,23 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
                 </div>
                 {editingId === a.id ? (
                   <>
-                    <TextArea ref={editInput} aria-label={t.content} rows={2} value={editText} onChange={setEditText} />
+                    <TextArea
+                      ref={editInput}
+                      aria-label={t.content}
+                      rows={2}
+                      value={editText}
+                      onChange={setEditText}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          e.preventDefault();
+                          setEditingId(null);
+                        } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && editText.trim()) {
+                          e.preventDefault();
+                          onEdit?.(a.id, editText.trim());
+                          setEditingId(null);
+                        }
+                      }}
+                    />
                     <div className="ui-annotated__actions">
                       <Button size="sm" variant="ghost" onPress={() => setEditingId(null)}>
                         {t.cancel}
@@ -433,9 +504,10 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
                 ) : (
                   <p className="ui-annotated__body">{a.body}</p>
                 )}
-                {isDraft && editingId !== a.id && (onEdit || onRemove) ? (
+                {hasDraftButtons || extraActions ? (
                   <div className="ui-annotated__actions">
-                    {onEdit ? (
+                    {extraActions}
+                    {isDraft && onEdit ? (
                       <Button
                         size="sm"
                         variant="ghost"
@@ -447,7 +519,7 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
                         {t.edit}
                       </Button>
                     ) : null}
-                    {onRemove ? (
+                    {isDraft && onRemove ? (
                       <Button
                         size="sm"
                         variant="ghost"
@@ -465,6 +537,7 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
             );
           })}
         </ul>
+        {railFooter ? <div className="ui-annotated__rail-footer">{railFooter}</div> : null}
       </section>
     </div>
   );
@@ -473,7 +546,9 @@ export function AnnotatedDocument({ children, annotations, onAdd, onEdit, onRemo
 /** 在“添加批注”按钮上按下时不清掉文字选区（不然按钮会在点击完成前消失） */
 function keepSelection(el: HTMLDivElement | null) {
   if (!el) return;
-  el.addEventListener("mousedown", (e) => e.preventDefault());
+  const prevent = (e: MouseEvent) => e.preventDefault();
+  el.addEventListener("mousedown", prevent);
+  return () => el.removeEventListener("mousedown", prevent);
 }
 
 /** 文档里的段落（不包含别的段落的那一层，例如 li 里有 p 时取 p） */

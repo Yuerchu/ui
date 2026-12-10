@@ -5,6 +5,7 @@ import { Switch } from "../switch/switch";
 import { Card } from "../card/card";
 import { Link } from "../link/link";
 import { Carousel } from "./carousel";
+import { Grid } from "../grid/grid";
 
 const slides = [
   { id: "bronze", label: "商周青铜礼器展", children: <Card heading="商周青铜礼器展" headingLevel={4} description="集中展出馆藏鼎、簋、尊等三十余件礼器，配有纹饰线描与铭文释读。"><Link href="#bronze">查看青铜器导览</Link></Card> },
@@ -21,10 +22,10 @@ export function Basic() {
 export function Automatic() {
   const [enabled, setEnabled] = useState(true);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <Switch isSelected={enabled} onChange={setEnabled}>开启自动播放</Switch>
       <Carousel aria-label="特展自动轮播" slides={slides} autoPlay={enabled} />
-    </div>
+    </Grid>
   );
 }
 

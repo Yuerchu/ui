@@ -70,6 +70,31 @@ describe("Dialog", () => {
     });
     expect(result!.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
+
+  it("支持 headerActions 与 bodyPadding=\"none\"", () => {
+    render(
+      <DialogTrigger defaultOpen>
+        <Button>打开</Button>
+        <Dialog
+          heading="构建日志"
+          bodyPadding="none"
+          headerActions={({ close }) => (
+            <Button size="sm" variant="secondary" onPress={close}>
+              导出日志
+            </Button>
+          )}
+        >
+          <div>贴边日志</div>
+        </Dialog>
+      </DialogTrigger>,
+    );
+    const modal = document.querySelector(".ui-dialog");
+    expect(modal?.getAttribute("data-body-padding")).toBe("none");
+    const actionBtn = screen.getByRole("button", { name: "导出日志" });
+    expect(actionBtn.closest(".ui-dialog__header-actions")).toBeTruthy();
+    press(actionBtn);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });
 
 describe("AlertDialog", () => {

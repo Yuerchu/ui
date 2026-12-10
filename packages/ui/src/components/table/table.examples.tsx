@@ -5,6 +5,7 @@ import type { Selection, SortDescriptor } from "react-aria-components";
 import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
 import { Cell, Column, Row, Table, TableBody, TableHeader } from "./table";
+import { Grid } from "../grid/grid";
 
 const SPECIMENS = [
   { id: "JY-20261120-01", name: "血常规五分类", dept: "临检室", status: "已复核", updated: "08:42" },
@@ -60,7 +61,7 @@ const MEMBERS = Array.from({ length: 30 }, (_, i) => ({ id: `m${i + 1}`, name: `
 export function Marquee() {
   const [selected, setSelected] = useState<Selection>(new Set());
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%" }}>
+    <Grid gap={2} style={{ width: "100%" }}>
       <Table aria-label="成员" size="sm" maxHeight={240} selectionMode="multiple" allowsMarqueeSelection selectedKeys={selected} onSelectionChange={setSelected}>
         <TableHeader>
           <Column isRowHeader>名称</Column>
@@ -76,7 +77,7 @@ export function Marquee() {
         </TableBody>
       </Table>
       <p>已选 {selected === "all" ? MEMBERS.length : selected.size} 人</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -139,7 +140,7 @@ export function Empty() {
 export function Loading() {
   const [isLoading, setLoading] = useState(true);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <Grid>
       <div>
         <Button variant="secondary" size="sm" onPress={() => setLoading((v) => !v)}>
           {isLoading ? "加载完成" : "重新加载"}
@@ -161,6 +162,6 @@ export function Loading() {
           )}
         </TableBody>
       </Table>
-    </div>
+    </Grid>
   );
 }

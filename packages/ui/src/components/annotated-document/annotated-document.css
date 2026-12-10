@@ -37,10 +37,14 @@
     font: var(--text-caption);
   }
 
-  /* 选中文字后出现的"添加批注" */
+  /* 选中文字后出现的浮动操作组 */
   .ui-annotated__float {
     position: absolute;
     z-index: 1;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
     margin-block-start: var(--space-1);
     animation: ui-annotated-in var(--dur-fast) var(--ease-enter);
   }
@@ -143,8 +147,24 @@
 
   .ui-annotated__actions {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-1);
+  }
+
+  .ui-annotated__rail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .ui-annotated__rail-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border);
   }
 
   /* ---------- 文档里的高亮（CSS 自定义高亮，不改 DOM）：批注浅黄、选中的那条深一点、键盘当前段浅灰 ---------- */

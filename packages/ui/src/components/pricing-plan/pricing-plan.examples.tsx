@@ -5,6 +5,7 @@ import type { Key } from "react-aria-components";
 import { Button } from "../button/button";
 import { Segment, SegmentedControl } from "../segmented-control/segmented-control";
 import { PricingPlan } from "./pricing-plan";
+import { Grid } from "../grid/grid";
 
 const CNY = { style: "currency", currency: "CNY", maximumFractionDigits: 0 } as const;
 
@@ -15,12 +16,12 @@ export function Plans() {
   const [billing, setBilling] = useState<Key>("yearly");
   const yearly = billing === "yearly";
   return (
-    <div style={{ display: "grid", gap: "var(--space-6)", width: "100%" }}>
+    <Grid gap={6} style={{ width: "100%" }}>
       <SegmentedControl aria-label="付费周期" selectedKey={billing} onSelectionChange={setBilling}>
         <Segment id="monthly">月付</Segment>
         <Segment id="yearly">年付（省 17%）</Segment>
       </SegmentedControl>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)" }}>
+      <Grid minColumnWidth={240} gap={4}>
         <PricingPlan
           name="基础采购版"
           description="适合单人工程师在线选型与单次报价"
@@ -48,7 +49,7 @@ export function Plans() {
           features={[{ label: "企业协同版的全部功能" }, { label: "ERP / PLM 系统对接" }, { label: "专属客户经理与对公月结" }]}
           action={<Button variant="secondary">预约方案演示</Button>}
         />
-      </div>
-    </div>
+      </Grid>
+    </Grid>
   );
 }

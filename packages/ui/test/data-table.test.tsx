@@ -208,3 +208,86 @@ describe("DataTable 可调列宽", () => {
     expect(header.hasAttribute("data-resizing")).toBe(true);
   });
 });
+
+describe("DataTable 固定列与树形子行", () => {
+  it("pinned=\"start\" 与 pinned=\"end\" 标记在表头与单元格上，多选列自动随起始侧固定", () => {
+    render(
+      <DataTable
+        aria-label="固定列"
+        selectionMode="multiple"
+        columns={[
+          { id: "name", header: "名称", isRowHeader: true, pinned: "start" },
+          { id: "size", header: "大小" },
+          { id: "action", header: "操作", pinned: "end" },
+        ]}
+        rows={[{ id: "1", name: "甲", size: 10, action: "确认" }]}
+      />,
+    );
+    const headers = screen.getAllByRole("columnheader");
+    expect(headers[0]!.getAttribute("data-pinned")).toBe("start");
+    expect(headers[1]!.getAttribute("data-pinned")).toBe("start");
+    expect(headers[1]!.getAttribute("data-pinned-edge")).toBe("start");
+    expect(headers[2]!.hasAttribute("data-pinned")).toBe(false);
+    expect(headers[3]!.getAttribute("data-pinned")).toBe("end");
+    expect(headers[3]!.getAttribute("data-pinned-edge")).toBe("end");
+  });
+
+  it("树形子行：treegrid 语义、键盘 →/← 展开收起与同级排序", () => {
+    interface Node {
+      id: string;
+      name: string;
+      cost: number;
+      children?: Node[];
+    }
+    const tree: Node[] = [
+      {
+        id: "p1",
+        name: "主会话 A",
+        cost: 20,
+        children: [
+          { id: "c2", name: "子代理 2", cost: 15 },
+          { id: "c1", name: "子代理 1", cost: 5 },
+        ],
+      },
+      { id: "p2", name: "主会话 B", cost: 10 },
+    ];
+    const cols = [
+      { id: "name", header: "会话", isRowHeader: true, sortValue: (n: Node) => n.name },
+      { id: "cost", header: "费用", sortValue: (n: Node) => n.cost },
+    ];
+    render(
+      <DataTable
+        aria-label="会话用量"
+        columns={cols}
+        rows={tree}
+        getChildren={(r) => r.children}
+        treeColumn="name"
+        defaultSortDescriptor={{ column: "cost", direction: "ascending" }}
+      />,
+    );
+
+    const grid = screen.getByRole("treegrid", { name: "会话用量" });
+    // 初始收起：表头 + 2 条父行，按费用升序主会话 B(10) 在主会话 A(20) 前
+    expect(within(grid).getAllByRole("row")).toHaveLength(3);
+    const rowA = within(grid).getByRole("row", { name: /主会话 A/ });
+    expect(rowA.getAttribute("aria-expanded")).toBe("false");
+
+    // 键盘 → 展开，子行同级内按费用升序（子代理 1 在子代理 2 前）
+    act(() => rowA.focus());
+    fireEvent.keyDown(rowA, { key: "ArrowRight" });
+    fireEvent.keyUp(rowA, { key: "ArrowRight" });
+    expect(rowA.getAttribute("aria-expanded")).toBe("true");
+    expect(within(grid).getAllByRole("row")).toHaveLength(5);
+    const labels = within(grid)
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => within(r).getByRole("rowheader").textContent);
+    expect(labels).toEqual(["主会话 B", "主会话 A", "子代理 1", "子代理 2"]);
+
+    // 键盘 ← 收起
+    fireEvent.keyDown(rowA, { key: "ArrowLeft" });
+    fireEvent.keyUp(rowA, { key: "ArrowLeft" });
+    expect(rowA.getAttribute("aria-expanded")).toBe("false");
+    expect(within(grid).getAllByRole("row")).toHaveLength(3);
+  });
+});

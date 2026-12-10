@@ -1,11 +1,11 @@
 import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
-import yuerchu, { componentFileRules, uiRules } from "@yuerchu/lint/eslint";
+import yuerchu, { blockTemplateRules, componentFileRules, exampleFileRules, uiRules } from "@yuerchu/lint/eslint";
 import { defineConfig } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["**/node_modules/**", "**/.next/**", "**/.generated/**", "apps/docs/out/**", "**/.wrangler/**", "**/next-env.d.ts", "temp/**"] },
+  { ignores: ["**/node_modules/**", "**/.next/**", "**/.generated/**", "apps/docs/out/**", "**/.wrangler/**", "**/next-env.d.ts", "packages/lint/dist/**", "temp/**"] },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },
   {
     files: ["**/*.{ts,tsx}"],
@@ -45,6 +45,17 @@ export default defineConfig(
   // 组件库内部：全部 ui/* 规则
   { files: ["packages/ui/src/**/*.{ts,tsx}"], plugins: { ui: yuerchu }, rules: uiRules },
   { files: ["packages/ui/src/components/**/*.tsx", "packages/ui/src/lib/**/*.tsx"], plugins: { ui: yuerchu }, rules: componentFileRules },
+  {
+    files: ["packages/ui/src/blocks/**/*.tsx", "packages/ui/src/templates/**/*.tsx"],
+    ignores: ["**/*.examples.tsx"],
+    plugins: { ui: yuerchu },
+    rules: blockTemplateRules,
+  },
+  {
+    files: ["packages/ui/src/**/*.examples.tsx"],
+    plugins: { ui: yuerchu },
+    rules: exampleFileRules,
+  },
 
   // 文档站：viewport 写在它的 layout 里（DESIGN.md §8）
   { files: ["apps/docs/**/*.{ts,tsx}"], plugins: { ui: yuerchu }, rules: { "ui/no-zoom-lock": "error" } },

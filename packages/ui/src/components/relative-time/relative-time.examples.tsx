@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Stack } from "../stack/stack";
 import { RelativeTime } from "./relative-time";
 
 // 北京时间 2026-11-07 15:00（写成 UTC：构建机器的时区不一定是东八区）
@@ -22,16 +23,16 @@ export function Ranges() {
     ["将来", at(-90)],
   ];
   return (
-    <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 24px", margin: 0 }}>
+    <Stack as="dl" gap={2} style={{ margin: 0 }}>
       {rows.map(([label, date]) => (
-        <div key={label} style={{ display: "contents" }}>
-          <dt style={{ color: "var(--text-secondary)" }}>{label}</dt>
+        <Stack key={label} direction="horizontal" gap={6}>
+          <dt style={{ color: "var(--text-secondary)", minWidth: "3em" }}>{label}</dt>
           <dd style={{ margin: 0 }}>
             <RelativeTime date={date} now={NOW} timeZone="Asia/Shanghai" />
           </dd>
-        </div>
+        </Stack>
       ))}
-    </dl>
+    </Stack>
   );
 }
 

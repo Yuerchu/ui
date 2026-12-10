@@ -2,6 +2,7 @@
 
 import type { PostCardPost } from "./post-card";
 import { PostCard, PostList } from "./post-card";
+import { Grid } from "../grid/grid";
 
 // 示例图片用内联 SVG 生成，不依赖外部素材
 const cover = (sky: string, ground: string) =>
@@ -108,7 +109,7 @@ export function Cards() {
  */
 export function Sidebar() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(16rem, 1fr))", gap: "var(--space-8)", width: "100%" }}>
+    <Grid minColumnWidth="16rem" gap={8} style={{ width: "100%" }}>
       <section aria-labelledby="example-post-related">
         <h3 id="example-post-related" style={{ margin: "0 0 var(--space-3)" }}>相关文章</h3>
         <PostList variant="mini">
@@ -125,6 +126,6 @@ export function Sidebar() {
           ))}
         </PostList>
       </section>
-    </div>
+    </Grid>
   );
 }

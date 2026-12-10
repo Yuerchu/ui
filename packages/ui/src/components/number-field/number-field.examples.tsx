@@ -1,9 +1,10 @@
 "use client";
 
+import { Grid } from "../grid/grid";
 import { NumberField } from "./number-field";
 
 /**
- * 寄件数量：设置最小值和最大值后，到达边界时对应的步进按钮自动禁用。
+ * 寄件数量：左右分列 `−` / `+` 步进按钮，居中滚轮展示数值；长按可加速步进，触及 1 或 99 边界时继续顶撞会触发回弹与范围提示。
  */
 export function Basic() {
   return <NumberField label="寄件数量" defaultValue={2} minValue={1} maxValue={99} description="单笔订单最多支持 99 件。" />;
@@ -52,9 +53,9 @@ export function Sizes() {
  */
 export function Scrubbable() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 120px))", gap: "var(--space-3)" }}>
+    <Grid columns={2} gap={3} style={{ width: "100%", maxWidth: 252 }}>
       <NumberField label="宽度" size="sm" isScrubbable defaultValue={320} minValue={0} maxValue={1200} suffix="px" />
       <NumberField label="不透明度" size="sm" isScrubbable defaultValue={0.8} minValue={0} maxValue={1} step={0.01} formatOptions={{ style: "percent" }} />
-    </div>
+    </Grid>
   );
 }

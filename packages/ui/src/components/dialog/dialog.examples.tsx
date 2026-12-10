@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRightIcon, DownloadIcon } from "../../lib/icons";
 import { Button } from "../button/button";
 import { Form } from "../form/form";
 import { TextField } from "../text-field/text-field";
 import { AlertDialog, Dialog, DialogFooter, DialogTrigger, useConfirm } from "./dialog";
+import { Stack } from "../stack/stack";
 
 /**
  * 编辑表单示例：通过渲染函数获取 `close` 方法，在表单提交成功后关闭对话框。
@@ -190,7 +192,7 @@ export function UseConfirm() {
   const [confirm, dialog] = useConfirm();
   const [log, setLog] = useState("还没有操作");
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12 }}>
+    <Stack direction="horizontal" align="center">
       <Button
         variant="secondary"
         onPress={async () => {
@@ -207,6 +209,34 @@ export function UseConfirm() {
       </Button>
       <span>{log}</span>
       {dialog}
-    </div>
+    </Stack>
+  );
+}
+
+/**
+ * 标题行操作区与无内边距正文：在标题右侧放置辅助操作，并通过 `bodyPadding="none"` 让文档或日志预览贴边铺满。
+ */
+export function FlushWithHeaderActions() {
+  return (
+    <DialogTrigger>
+      <Button variant="secondary">预览构建日志</Button>
+      <Dialog
+        size="lg"
+        heading="deploy-prod-20261206.log"
+        bodyPadding="none"
+        headerActions={
+          <>
+            <Button variant="ghost" size="sm" icon={<DownloadIcon />} aria-label="下载日志" />
+            <Button variant="secondary" size="sm" iconRight={<ArrowUpRightIcon />}>
+              原始日志
+            </Button>
+          </>
+        }
+      >
+        <pre style={{ margin: 0, padding: "var(--space-4)", font: "var(--text-code)", background: "var(--surface-sunken)" }}>
+          {`[00:12:04] Building static bundle...\n[00:12:19] Uploaded 198 routes to edge\n[00:12:21] Deployment verified`}
+        </pre>
+      </Dialog>
+    </DialogTrigger>
   );
 }

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Button } from "../button/button";
 import { Steps } from "./steps";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 const ITEMS = [
   { label: "上传图纸", description: "CAD 与 PDF 版" },
@@ -17,17 +19,17 @@ const ITEMS = [
 export function Wizard() {
   const [current, setCurrent] = useState(1);
   return (
-    <div style={{ display: "grid", gap: 16, width: "100%" }}>
+    <Grid gap={4} style={{ width: "100%" }}>
       <Steps items={ITEMS} current={current} onStepPress={setCurrent} orientation="horizontal" />
-      <div style={{ display: "flex", flexDirection: "row", gap: 8 }}>
+      <Stack direction="horizontal" gap={2}>
         <Button variant="secondary" isDisabled={current === 0} onPress={() => setCurrent((c) => c - 1)}>
           上一步
         </Button>
         <Button isDisabled={current >= ITEMS.length} onPress={() => setCurrent((c) => c + 1)}>
           下一步
         </Button>
-      </div>
-    </div>
+      </Stack>
+    </Grid>
   );
 }
 

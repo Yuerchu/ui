@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "../button/button";
 import { Markdown } from "./markdown";
+import { Grid } from "../grid/grid";
 
 const ANSWER = `## 构建耗时异常排查报告
 
@@ -51,12 +52,12 @@ export function Streaming() {
   }, [run]);
   const done = length >= ANSWER.length;
   return (
-    <div style={{ display: "grid", gap: 12, width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <Button variant="secondary" size="sm" onPress={() => setRun((r) => r + 1)} isDisabled={!done}>
         重新播放
       </Button>
       <Markdown isStreaming={!done}>{ANSWER.slice(0, length)}</Markdown>
-    </div>
+    </Grid>
   );
 }
 
@@ -66,7 +67,7 @@ export function Streaming() {
 export function Loading() {
   const [isLoading, setLoading] = useState(true);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <Grid>
       <div>
         <Button variant="secondary" size="sm" onPress={() => setLoading((v) => !v)}>
           {isLoading ? "加载完成" : "重新加载"}
@@ -75,6 +76,6 @@ export function Loading() {
       <Markdown isLoading={isLoading} estimatedLength={600}>
         {isLoading ? "" : ANSWER}
       </Markdown>
-    </div>
+    </Grid>
   );
 }

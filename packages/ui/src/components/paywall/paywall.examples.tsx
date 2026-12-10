@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "../button/button";
 import { Paywall } from "./paywall";
+import { Grid } from "../grid/grid";
 
 // 示例预览图使用内联 SVG 生成，不依赖外部图片资源
 const photo = (sky: string, ground: string) =>
@@ -41,10 +42,10 @@ export function Gallery() {
         condition="membership"
         description="本套共收录 12 张馆藏青铜器高清拓片大图，开通特展会员后可查看并下载。"
         preview={
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "var(--space-2)" }}>
+          <Grid columns={2} gap={2}>
             <img src={photo("#dbeafe", "#1e3a8a")} alt="预览图 1：西周青铜簋器型全貌" style={{ width: "100%", height: "auto", borderRadius: "var(--radius-item)" }} />
             <img src={photo("#fde68a", "#7c2d12")} alt="预览图 2：器底铭文局部放大" style={{ width: "100%", height: "auto", borderRadius: "var(--radius-item)" }} />
-          </div>
+          </Grid>
         }
         action={<Button variant="primary">开通会员</Button>}
       />
@@ -57,11 +58,11 @@ export function Gallery() {
  */
 export function Conditions() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(11rem, 1fr))", gap: "var(--space-4)", width: "100%" }}>
+    <Grid minColumnWidth="11rem" gap={4} style={{ width: "100%" }}>
       <Paywall condition="login" description="登录企业账号后可查看阶梯批发报价。" action={<Button>登录</Button>} />
       <Paywall condition="comment" description="提交选型咨询后可查看装机实测反馈。" action={<Button>去评论</Button>} />
       <Paywall condition="points" price={{ amount: 200 }} sold={356} action={<Button>兑换</Button>} />
       <Paywall condition="verified" description="仅向完成企业资质认证的采购方开放下载图纸。" action={<Button>去认证</Button>} />
-    </div>
+    </Grid>
   );
 }

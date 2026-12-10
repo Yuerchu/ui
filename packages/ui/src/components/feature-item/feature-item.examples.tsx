@@ -3,13 +3,14 @@
 import { CheckIcon, LinkIcon, SearchIcon } from "../../lib/icons";
 import { Link } from "../link/link";
 import { FeatureItem } from "./feature-item";
+import { Grid as LayoutGrid } from "../grid/grid";
 
 /**
  * 网格排列（图标居上）：用于展示鲜花烘焙同城配送的服务特性。
  */
 export function Grid() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-8)", width: "100%" }}>
+    <LayoutGrid minColumnWidth={200} gap={8} style={{ width: "100%" }}>
       <FeatureItem layout="stack" icon={<CheckIcon />} heading="鲜花冷链直达" description="花材清晨产地直采后恒温保鲜配送，花瓣饱满不易脱水。" />
       <FeatureItem layout="stack" icon={<SearchIcon />} heading="手工现烤出炉" description="下单后按配送时段现烤可颂与千层蛋糕，出炉两小时内送达。" />
       <FeatureItem
@@ -19,7 +20,7 @@ export function Grid() {
         description="支持按上午、午后与傍晚两小时窗口预约收货，并附赠手写贺卡。"
         link={<Link href="#delivery-zones">查看同城配送范围</Link>}
       />
-    </div>
+    </LayoutGrid>
   );
 }
 

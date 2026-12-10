@@ -1,27 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useCollator, useLocale } from "react-aria";
+import type { ReactNode } from "react";
+import { useState } from "react";
 import type { Key } from "react-aria-components";
 import { useStrings } from "../../lib/i18n";
+import type { RegionItem, RegionPolicy } from "../../lib/regions";
+import { renderRegionFlag, useRegions } from "../../lib/regions";
 import { ComboBox } from "../combo-box/combo-box";
 import { ListBoxItem, ListBoxSection } from "../listbox/listbox";
 import { countrySelectStrings } from "./country-select.strings";
 import "./country-select.css";
 
 /**
- * 国家与地区选择器，基于浏览器原生国际化接口按当前语言显示与排序，并在名称后附带当地写法（如“德国 · Deutschland”），支持中英文、当地写法与 ISO 代码搜索。
+ * 国家与地区选择器，基于浏览器原生国际化接口按当前语言显示与排序，并在名称后附带当地写法（如“德国 · Deutschland”），支持中英文、当地写法与 ISO 代码搜索，并内置与 `PhoneField` 共享的地区合规与矢量旗帜展示。
  *
  * @packageDocumentation
  * @category 表单
  * @status 实验中
  */
-
-/** ISO 3166-1 两个字母的代码（去掉了已经废止的），加上常用的 XK */
-const REGIONS =
-  "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(
-    " ",
-  );
 
 export interface CountrySelectProps {
   /** 当前选中的国家或地区（ISO 3166-1 两位字母代码，受控模式），例如 `"CN"`。 */
@@ -36,6 +32,18 @@ export interface CountrySelectProps {
   itemSuffix?: (code: string) => string | undefined;
   /** 需要置顶展示的常用地区代码（例如 `["CN", "US"]`），会单独归入“常用”分组。 */
   priority?: string[];
+  /**
+   * 国家/地区名称与旗帜合规展示策略：`cn-mainland` 按中国大陆合规惯例展示港澳台（“中国香港 / 中国澳门 / 中国台湾”）并留空 `TW`、`XK` 旗帜位；`standard` 按原生 CLDR 展示。
+   * @default "cn-mainland"
+   */
+  regionPolicy?: RegionPolicy;
+  /**
+   * 是否在下拉选项前展示 3:2 矢量旗帜图标（基于 MIT 协议的 `country-flag-icons`）。
+   * @default true
+   */
+  showFlag?: boolean;
+  /** 自定义旗帜图标渲染函数，传入两位 ISO 地区代码；未传入时使用内置矢量旗帜。 */
+  renderFlag?: (code: string) => ReactNode;
   /**
    * 可见标签；需要隐藏可见标签时请传入 `aria-label`。
    * @default "国家 / 地区"（英文界面 "Country or region"）
@@ -54,88 +62,70 @@ export interface CountrySelectProps {
   className?: string;
 }
 
-interface Region {
-  code: string;
-  name: string;
-  native?: string;
-  /** 当地写法用的语言（lang 属性） */
-  nativeLang?: string;
-  suffix?: string;
-  search: string;
-}
-
-function regionName(code: string, locale: string) {
-  try {
-    return new Intl.DisplayNames([locale], { type: "region", fallback: "none" }).of(code);
-  } catch {
-    return undefined;
-  }
-}
-
-/** 这个地区最常用的语言（Intl.Locale 的 maximize 推出来，例如 und-DE → de-DE） */
-function nativeLocale(code: string) {
-  try {
-    const language = new Intl.Locale(`und-${code}`).maximize().language;
-    return language === "und" ? undefined : `${language}-${code}`;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * 国家与地区选择器，基于 `ComboBox` 封装并按当前语言规则排序；当地写法片段带有 `lang` 属性供读屏按对应语言朗读。
  *
- * @promote value, onChange, priority
+ * @promote value, onChange, priority, regionPolicy, showFlag
  */
-export function CountrySelect({ value: valueProp, defaultValue, onChange, regions, itemSuffix, priority = [], label: labelProp, "aria-label": ariaLabel, isDisabled, size = "md", className }: CountrySelectProps) {
+export function CountrySelect({
+  value: valueProp,
+  defaultValue,
+  onChange,
+  regions,
+  itemSuffix,
+  priority = [],
+  regionPolicy = "cn-mainland",
+  showFlag = true,
+  renderFlag,
+  label: labelProp,
+  "aria-label": ariaLabel,
+  isDisabled,
+  size = "md",
+  className,
+}: CountrySelectProps) {
   const t = useStrings(countrySelectStrings);
-  const { locale } = useLocale();
-  const collator = useCollator();
   const label = labelProp === undefined && !ariaLabel ? t.label : labelProp;
   const [own, setOwn] = useState<string | null>(defaultValue ?? null);
   const value = valueProp !== undefined ? valueProp : own;
 
-  const all = useMemo(
-    () =>
-      (regions ?? REGIONS)
-        .map((code): Region | null => {
-          const name = regionName(code, locale);
-          if (!name) return null;
-          const nativeLang = nativeLocale(code);
-          const native = nativeLang ? regionName(code, nativeLang) : undefined;
-          const english = regionName(code, "en");
-          const suffix = itemSuffix?.(code);
-          return { code, name, native: native && native !== name ? native : undefined, nativeLang, suffix, search: [name, native, english, code, suffix].filter(Boolean).join(" ").toLowerCase() };
-        })
-        .filter((r): r is Region => r !== null)
-        .sort((a, b) => collator.compare(a.name, b.name)),
-    // itemSuffix 通常是内联函数，不放进依赖：区号不会随渲染变
-    [regions, locale, collator],
-  );
+  const all = useRegions({ codes: regions, policy: regionPolicy, itemSuffix });
 
-  // 传了 items 时 ComboBox 不自己筛选：输入值受控，按名称、英文名、当地写法、代码筛
+  // 传了 items 时 ComboBox 不自己筛选：输入值受控，按名称、英文名、当地写法、代码与别名筛
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const q = input.trim().toLowerCase();
   const shown = typing && q ? all.filter((r) => r.search.includes(q)) : all;
-  const top = priority.map((code) => shown.find((r) => r.code === code)).filter((r): r is Region => Boolean(r));
-  const rest = top.length ? shown.filter((r) => !priority.includes(r.code)) : shown;
-  const selectedName = all.find((r) => r.code === value)?.name ?? "";
+  const priorityUpper = priority.map((c) => c.toUpperCase());
+  const top = priorityUpper.map((code) => shown.find((r) => r.code === code)).filter((r): r is RegionItem => Boolean(r));
+  const rest = top.length ? shown.filter((r) => !priorityUpper.includes(r.code)) : shown;
+  const selectedName = all.find((r) => r.code === value?.toUpperCase())?.name ?? "";
 
-  const item = (r: Region) => (
-    <ListBoxItem key={r.code} id={r.code} textValue={r.name}>
-      {r.name}
-      {r.suffix ? <span className="ui-country-select__suffix">{r.suffix}</span> : null}
-      {r.native ? (
-        <span className="ui-country-select__native">
-          {" · "}
-          <span lang={r.nativeLang} dir="auto">
-            {r.native}
+  const item = (r: RegionItem) => {
+    const flagNode = showFlag ? renderRegionFlag(r.code, regionPolicy, "ui-country-select__flag", renderFlag) : null;
+    return (
+      <ListBoxItem key={r.code} id={r.code} textValue={r.name}>
+        <span className="ui-country-select__option">
+          {showFlag ? (
+            <span className="ui-country-select__option-flag" data-empty-flag={flagNode === null ? "" : undefined}>
+              {flagNode}
+            </span>
+          ) : null}
+          <span className="ui-country-select__option-text">
+            {r.name}
+            {r.suffix ? <span className="ui-country-select__suffix">{r.suffix}</span> : null}
+            {r.native ? (
+              <span className="ui-country-select__native">
+                {" · "}
+                <span lang={r.nativeLang} dir="auto">
+                  {r.native}
+                </span>
+              </span>
+            ) : null}
           </span>
         </span>
-      ) : null}
-    </ListBoxItem>
-  );
+      </ListBoxItem>
+    );
+  };
 
   return (
     <ComboBox

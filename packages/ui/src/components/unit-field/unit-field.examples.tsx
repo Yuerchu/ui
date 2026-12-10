@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { UnitField } from "./unit-field";
+import { Grid } from "../grid/grid";
 
 const bytes = [
   { id: "b", label: "B", factor: 1 },
@@ -16,7 +17,7 @@ const bytes = [
 export function Bytes() {
   const [value, setValue] = useState<number | null>(1536);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", maxWidth: 360 }}>
+    <Grid style={{ maxWidth: 360 }}>
       <UnitField
         label="文件大小"
         units={bytes}
@@ -29,7 +30,7 @@ export function Bytes() {
         description="最多 1 GiB，基础单位是字节。"
       />
       <output>基础值：{value === null ? "未填写" : `${value} B`}</output>
-    </div>
+    </Grid>
   );
 }
 
@@ -62,9 +63,9 @@ export function Duration() {
  */
 export function DisabledAndReadOnly() {
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", maxWidth: 360 }}>
+    <Grid gap={4} style={{ maxWidth: 360 }}>
       <UnitField label="禁用的配额" size="lg" units={bytes} defaultValue={1024} defaultUnit="kib" isDisabled />
       <UnitField label="只读的配额" size="md" units={bytes} defaultValue={2048} defaultUnit="kib" isReadOnly />
-    </div>
+    </Grid>
   );
 }

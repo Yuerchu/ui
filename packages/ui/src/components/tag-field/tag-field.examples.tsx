@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TagField } from "./tag-field";
+import { Grid } from "../grid/grid";
 
 const MEMBERS = ["陈思", "沈宁", "顾远", "王一然", "许哲", "赵明轩", "孙悦", "李沐"].map((n) => ({ id: n, label: n }));
 
@@ -35,11 +36,11 @@ export function AllowsCreate() {
  */
 export function States() {
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", width: "100%", maxWidth: 360 }}>
+    <Grid gap={4} style={{ width: "100%", maxWidth: 360 }}>
       <TagField label="抄送" size="sm" options={MEMBERS} defaultValue={["沈宁", "王一然"]} />
       <TagField label="审批人" isRequired isInvalid errorMessage="至少选一位审批人" options={MEMBERS} />
       <TagField label="创建人" isDisabled options={MEMBERS} defaultValue={["顾远"]} />
-    </div>
+    </Grid>
   );
 }
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CascaderNode } from "./cascader";
 import { Cascader } from "./cascader";
+import { Grid } from "../grid/grid";
 
 const REGIONS: CascaderNode[] = [
   {
@@ -30,10 +31,10 @@ const REGIONS: CascaderNode[] = [
 export function Regions() {
   const [path, setPath] = useState<string[]>(["zj", "hz", "xh"]);
   return (
-    <div style={{ display: "grid", gap: 8, width: 320, maxWidth: "100%" }}>
+    <Grid gap={2} style={{ width: 320, maxWidth: "100%" }}>
       <Cascader label="所在地区" options={REGIONS} value={path} onChange={setPath} />
       <p style={{ margin: 0 }}>value = {JSON.stringify(path)}</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -64,10 +65,10 @@ export function AsyncTeams() {
     return (CLINICS[node.id] ?? []).map((name, i) => ({ id: `${node.id}-${i}`, label: name, isLeaf: true }));
   };
   return (
-    <div style={{ display: "grid", gap: 12, width: 320, maxWidth: "100%" }}>
+    <Grid style={{ width: 320, maxWidth: "100%" }}>
       <Cascader size="md" label="门诊科室" options={DEPARTMENTS} loadChildren={loadChildren} allowsParentSelection value={path} onChange={setPath} />
       <Cascader size="sm" aria-label="门诊科室（小）" options={DEPARTMENTS} loadChildren={loadChildren} />
       <Cascader size="lg" aria-label="门诊科室（大）" options={DEPARTMENTS} loadChildren={loadChildren} isDisabled />
-    </div>
+    </Grid>
   );
 }

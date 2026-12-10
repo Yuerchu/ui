@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CascaderNode } from "../cascader/cascader";
 import type { AddressValue } from "./address-form";
 import { AddressForm } from "./address-form";
+import { Grid } from "../grid/grid";
 
 // 示例省市区数据；实际使用时可通过 loadRegions 按需加载下级地区。
 const REGIONS: CascaderNode[] = [
@@ -28,10 +29,10 @@ const REGIONS: CascaderNode[] = [
 export function Basic() {
   const [saved, setSaved] = useState<AddressValue | null>(null);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", width: "min(100%, 36rem)" }}>
+    <Grid gap={4} style={{ width: "min(100%, 36rem)" }}>
       <AddressForm regions={REGIONS} tags={["家", "公司", "学校"]} onSubmit={(value) => setSaved(value)} onCancel={() => setSaved(null)} />
       <p>{saved ? `已保存：${saved.name} ${saved.phone} ${saved.regionLabels.join(" ")} ${saved.detail}${saved.isDefault ? "（默认）" : ""}` : "还没有保存"}</p>
-    </div>
+    </Grid>
   );
 }
 

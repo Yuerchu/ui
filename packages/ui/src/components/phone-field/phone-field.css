@@ -1,26 +1,333 @@
 @layer components {
   .ui-phone-field {
+    --ui-phone-height: var(--control-md);
+    --ui-phone-radius: var(--radius-control);
+    --ui-phone-padding: var(--space-3);
+
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     min-width: 0;
   }
 
-  /* 国家 / 地区窄一些，号码占剩下的；窄屏上换成上下两行 */
-  .ui-phone-field__row {
+  .ui-phone-field[data-size="sm"] {
+    --ui-phone-height: var(--control-sm);
+    --ui-phone-radius: calc(var(--radius-control) - 2px);
+    --ui-phone-padding: var(--space-2);
+  }
+
+  .ui-phone-field[data-size="lg"] {
+    --ui-phone-height: var(--control-lg);
+    --ui-phone-radius: calc(var(--radius-control) + 2px);
+    --ui-phone-padding: var(--space-4);
+  }
+
+  /* 三合一外框：国家触发器 + 区号前缀 + 号码输入共用同一边框、悬停、聚焦光晕和错误态 */
+  .ui-phone-field__control {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-2);
-  }
-
-  .ui-phone-field__country {
-    flex: 1 1 9rem;
-    max-width: 12rem;
-  }
-
-  .ui-phone-field__number {
-    flex: 3 1 12rem;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: 100%;
     min-width: 0;
+    height: var(--ui-phone-height);
+    overflow: hidden;
+    border: 1px solid var(--border-control);
+    border-radius: var(--ui-phone-radius);
+    background: var(--surface);
+    transition:
+      border-color var(--dur-fast) var(--ease-standard),
+      box-shadow var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-phone-field__control[data-hovered]:not([data-disabled]) {
+    border-color: var(--border-control-hover);
+  }
+
+  .ui-phone-field__control:not([data-disabled]):is([data-focus-within], [data-open]) {
+    border-color: var(--accent);
+    box-shadow: var(--focus-glow);
+  }
+
+  .ui-phone-field__control[data-invalid] {
+    border-color: var(--danger);
+  }
+
+  .ui-phone-field__control[data-invalid]:is([data-focus-within], [data-open]) {
+    box-shadow: 0 0 0 3px var(--danger-bg);
+  }
+
+  .ui-phone-field__control[data-disabled] {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    cursor: not-allowed;
+  }
+
+  /* 左侧国家 / 地区触发器 */
+  .ui-phone-field__country {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 10rem;
+    height: 100%;
+    padding-inline: var(--ui-phone-padding) var(--space-2);
+    border: 1px solid transparent;
+    border-inline-end: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font: var(--text-body);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-standard);
+  }
+
+  .ui-phone-field[data-size="sm"] .ui-phone-field__country {
+    font: var(--text-small);
+  }
+
+  .ui-phone-field__country[data-hovered]:not([data-disabled]),
+  .ui-phone-field__country[aria-expanded="true"]:not([data-disabled]) {
+    background: var(--surface-muted);
+  }
+
+  .ui-phone-field__country[data-disabled] {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  .ui-phone-field__country[data-focus-visible] {
+    outline: var(--focus-ring);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .ui-phone-field__trigger-flag {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .ui-phone-field__trigger-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-phone-field__trigger-code {
+    font: var(--text-small-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 3:2 SVG 旗帜，微圆角与浅描边避免白底旗帜（如日本）在亮色主题融进背景 */
+  .ui-phone-field__flag {
+    display: block;
+    width: 18px;
+    height: 12px;
+    border-radius: calc(var(--radius-item) * 0.25);
+    box-shadow: 0 0 0 0.5px var(--border-strong);
+  }
+
+  .ui-phone-field[data-size="lg"] .ui-phone-field__flag {
+    width: 21px;
+    height: 14px;
+  }
+
+  .ui-phone-field__chevron {
+    flex: none;
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+    color: var(--text-secondary);
+    transition: transform var(--dur-spring) var(--ease-spring);
+  }
+
+  .ui-phone-field__country[aria-expanded="true"] .ui-phone-field__chevron {
+    transform: rotate(180deg);
+  }
+
+  /* 中间区号前缀 */
+  .ui-phone-field__code {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding-inline: var(--space-2) var(--space-1);
+    color: var(--text-secondary);
+    font: var(--text-body);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  .ui-phone-field[data-size="sm"] .ui-phone-field__code {
+    font: var(--text-small);
+  }
+
+  .ui-phone-field[data-disabled] .ui-phone-field__code {
+    color: var(--text-muted);
+  }
+
+  /* 右侧号码输入框 */
+  .ui-phone-field__input {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    padding-inline: var(--space-1) var(--ui-phone-padding);
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font: var(--text-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-phone-field[data-size="sm"] .ui-phone-field__input {
+    font: var(--text-small);
+  }
+
+  .ui-phone-field__input::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+
+  .ui-phone-field__input[data-disabled] {
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+
+  /* 下拉搜索弹层 */
+  .ui-phone-field__popover {
+    width: max(var(--trigger-width), 280px);
+    max-width: min(360px, calc(100vw - var(--space-6)));
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .ui-phone-field__dialog {
+    display: flex;
+    flex-direction: column;
+    max-height: 320px;
+    outline: 1px solid transparent;
+  }
+
+  .ui-phone-field__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: var(--space-2);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .ui-phone-field__search-icon {
+    position: absolute;
+    inset-inline-start: calc(var(--space-2) + var(--space-2));
+    display: inline-flex;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .ui-phone-field__search-icon svg {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  .ui-phone-field__search-input {
+    width: 100%;
+    min-width: 0;
+    height: var(--control-sm);
+    padding-inline: calc(var(--space-2) + var(--icon-sm) + var(--space-2)) var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-item);
+    background: var(--surface-muted);
+    color: var(--text);
+    font: var(--text-small);
+  }
+
+  .ui-phone-field__search-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 1;
+  }
+
+  .ui-phone-field__search-input[data-focused] {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .ui-phone-field__listbox {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 260px;
+    padding: var(--space-1);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    border: 1px solid transparent;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  /* 撑满列表项主区，使右侧区号对齐在勾选标记前 */
+  .ui-phone-field__listbox .ui-listbox-item__text {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ui-phone-field__listbox .ui-listbox-item__label {
+    display: block;
+    width: 100%;
+  }
+
+  .ui-phone-field__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-phone-field__option-flag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 12px;
+  }
+
+  .ui-phone-field__option-text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ui-phone-field__option-native {
+    color: var(--text-secondary);
+    font: var(--text-caption);
+  }
+
+  .ui-phone-field__option-code {
+    flex: none;
+    color: var(--text-secondary);
+    font: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-phone-field__empty {
+    padding: var(--space-6) var(--space-3);
+    color: var(--text-secondary);
+    font: var(--text-small);
+    text-align: center;
+  }
+
+  /* 触屏上放大输入字号与点击高度，避免 iOS 自动放大页面（权重需覆盖 [data-size="sm"]） */
+  @media (pointer: coarse) {
+    .ui-phone-field__control {
+      min-height: var(--control-lg);
+    }
+
+    .ui-phone-field[data-size] .ui-phone-field__input,
+    .ui-phone-field[data-size] .ui-phone-field__code,
+    .ui-phone-field[data-size] .ui-phone-field__country,
+    .ui-phone-field__search-input {
+      font: var(--text-body-lg);
+    }
   }
 }

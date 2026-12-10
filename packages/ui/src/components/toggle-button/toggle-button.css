@@ -1,7 +1,10 @@
 @layer components {
   .ui-toggle-button__count {
     display: inline-block;
-    margin-inline-start: var(--space-2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .ui-toggle-button__label + .ui-toggle-button__count {
+    margin-inline-start: var(--space-2);
   }
 }

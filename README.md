@@ -1,10 +1,10 @@
 # @yuerchu/ui
 
-基于 React Aria Components、纯 CSS 变量与 React 19+ 的组件库。原本是为了统一自己几个产品的界面和交互做的，基础组件按 Apache-2.0 开源。
+基于 React Aria Components、纯 CSS 变量与 React 19+ 的组件库，核心基础组件、样式 token、设计规范与检查器以 Apache License 2.0 协议开源。
 
 - 文档站与在线预览：https://ui.yxqi.cn
-- 开源内容：138 个基础组件、设计规范（`docs/design/`）、检查器（`packages/lint/`）、样式 token 与工具函数。
-- 文档站里标了“仅供展示”的 AI 组件、区块和页面模板只在站内预览，不公开源码，也不在本仓库中。
+- 开源内容：147 个基础组件、设计规范（`docs/design/`）、检查器（`packages/lint/`）、样式 token 与公共工具函数。
+- 文档站中标注为“仅供展示”的 AI 组件、区块与页面模板仅提供在线预览，不公开源码，也不在本仓库中。
 
 ## 安装（shadcn registry）
 

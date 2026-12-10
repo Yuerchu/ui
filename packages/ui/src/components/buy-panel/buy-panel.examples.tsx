@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { BuySku } from "./buy-panel";
 import { BuyPanel } from "./buy-panel";
+import { Grid } from "../grid/grid";
 
 // 示例色块使用内联 SVG 生成，不依赖外部图片资源
 const swatch = (color: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="${color}"/></svg>`)}`;
@@ -26,7 +27,7 @@ const SKUS: BuySku[] = [
 export function Basic() {
   const [last, setLast] = useState("");
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "min(100%, 26rem)" }}>
+    <Grid style={{ width: "min(100%, 26rem)" }}>
       <BuyPanel
         options={OPTIONS}
         skus={SKUS}
@@ -39,6 +40,6 @@ export function Basic() {
         onBuyNow={(sku, n) => setLast(`去结算：${sku.price} × ${n}`)}
       />
       <p>{last || "还没有操作"}</p>
-    </div>
+    </Grid>
   );
 }

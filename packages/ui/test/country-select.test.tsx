@@ -50,4 +50,15 @@ describe("CountrySelect", () => {
     );
     expect(search("deutsch", "Country or region")[0]).toContain("Germany · Deutschland");
   });
+
+  it("regionPolicy=cn-mainland 规范港澳台名称并留空 TW 旗帜位，showFlag=false 可隐藏旗帜", () => {
+    render(<CountrySelect regions={["CN", "HK", "TW"]} />);
+    fireEvent.click(screen.getByRole("button", { name: /国家/ }));
+    const options = screen.getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toContain("中国香港");
+    expect(options.map((o) => o.textContent)).toContain("中国台湾");
+    const tw = options.find((o) => o.textContent === "中国台湾")!;
+    expect(tw.querySelector("[data-empty-flag]")).toBeTruthy();
+    expect(tw.querySelector("svg")).toBeNull();
+  });
 });

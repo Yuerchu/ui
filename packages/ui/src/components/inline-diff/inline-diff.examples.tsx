@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "../button/button";
 import { splitWords } from "../../lib/words";
 import { InlineDiff } from "./inline-diff";
+import { Grid } from "../grid/grid";
 
 const ORIGINAL = "本次文献检索共筛出四十二篇近五年的随机对照试验，重点分析低剂量干预对睡眠质量的长期影响。下一步计划把未提供原始方差的数据也纳入合并分析。";
 const SUGGESTED = "本次文献检索共筛选出 42 篇近五年发表的随机对照试验，主要评估低剂量干预对睡眠质量的长期影响。下一步将对未提供原始方差的文献补充敏感性分析。";
@@ -15,7 +16,7 @@ export function Review() {
   const [text, setText] = useState(ORIGINAL);
   const [done, setDone] = useState(false);
   return (
-    <div style={{ display: "grid", gap: 12, width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <InlineDiff
         original={ORIGINAL}
         suggested={SUGGESTED}
@@ -29,7 +30,7 @@ export function Review() {
         {done ? "定稿：" : "当前："}
         {text}
       </p>
-    </div>
+    </Grid>
   );
 }
 
@@ -59,7 +60,7 @@ export function Streaming() {
     return () => clearTimeout(timer);
   }, [running, count, words.length]);
   return (
-    <div style={{ display: "grid", gap: 12, width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <InlineDiff aria-label="正在润色的检索综述" original={ORIGINAL} suggested={words.slice(0, count).join("")} isStreaming={running || count === 0} />
       <div>
         <Button
@@ -74,6 +75,6 @@ export function Streaming() {
           {count === 0 ? "开始改写" : "重新改写"}
         </Button>
       </div>
-    </div>
+    </Grid>
   );
 }

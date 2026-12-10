@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TimeZonePicker } from "./time-zone-picker";
+import { Grid } from "../grid/grid";
 
 /**
  * 基础用法，支持按城市、时区名、缩写（如 `PST`）或偏移量（如 `+8`）搜索，并将本地时区排在最前。
@@ -9,10 +10,10 @@ import { TimeZonePicker } from "./time-zone-picker";
 export function Basic() {
   const [zone, setZone] = useState<string | null>("Asia/Shanghai");
   return (
-    <div style={{ display: "grid", gap: 8, width: 320, maxWidth: "100%" }}>
+    <Grid gap={2} style={{ width: 320, maxWidth: "100%" }}>
       <TimeZonePicker value={zone} onChange={setZone} />
       <p style={{ margin: 0 }}>value = {zone}</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -24,10 +25,10 @@ export function Limited() {
   const zones = ["Asia/Shanghai", "Asia/Tokyo", "Europe/London", "America/New_York", "America/Los_Angeles"];
   const at = new Date(Date.UTC(2026, 0, 15));
   return (
-    <div style={{ display: "grid", gap: 12, width: 320, maxWidth: "100%" }}>
+    <Grid style={{ width: 320, maxWidth: "100%" }}>
       <TimeZonePicker size="sm" aria-label="目的时区（小）" timeZones={zones} at={at} value={zone} onChange={setZone} />
       <TimeZonePicker size="md" aria-label="目的时区（中）" timeZones={zones} at={at} value={zone} onChange={setZone} />
       <TimeZonePicker size="lg" aria-label="目的时区（大）" timeZones={zones} at={at} value={zone} onChange={setZone} />
-    </div>
+    </Grid>
   );
 }

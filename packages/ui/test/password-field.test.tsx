@@ -122,3 +122,30 @@ describe("PasswordField 已保存密码", () => {
     expect(screen.getByRole("button", { name: "显示密码" })).toBeTruthy();
   });
 });
+
+describe("PasswordField 密钥用途（autoComplete=\"secret\"）", () => {
+  it("输出 autocomplete=\"off\" 与主流密码管理器忽略标记，忽略 passwordRules，且使用密钥显隐文案", () => {
+    render(<PasswordField label="API 密钥" autoComplete="secret" passwordRules="minlength: 12;" defaultValue="sk-123456" />);
+    const el = screen.getByLabelText("API 密钥") as HTMLInputElement;
+    expect(el.type).toBe("password");
+    expect(el.getAttribute("autocomplete")).toBe("off");
+    expect(el.getAttribute("data-1p-ignore")).toBe("true");
+    expect(el.getAttribute("data-lpignore")).toBe("true");
+    expect(el.getAttribute("data-bwignore")).toBe("true");
+    expect(el.getAttribute("data-form-type")).toBe("other");
+    expect(el.getAttribute("passwordrules")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "显示密钥" }));
+    expect(el.type).toBe("text");
+    expect(screen.getByRole("button", { name: "隐藏密钥" })).toBeTruthy();
+  });
+
+  it("配合 hasSavedPassword 时读屏播报“已保存密钥”", () => {
+    render(<PasswordField label="访问令牌" autoComplete="secret" hasSavedPassword />);
+    const el = screen.getByLabelText("访问令牌") as HTMLInputElement;
+    const hint = (el.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => (id ? document.getElementById(id)?.textContent : ""))
+      .join(" ");
+    expect(hint).toContain("已保存密钥");
+  });
+});

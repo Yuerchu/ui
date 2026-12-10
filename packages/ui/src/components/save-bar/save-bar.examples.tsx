@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TextField } from "../text-field/text-field";
 import { SaveBar } from "./save-bar";
+import { Grid } from "../grid/grid";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -14,7 +15,7 @@ export function Basic() {
   const [name, setName] = useState(saved);
   const [stored, setStored] = useState(saved);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", maxWidth: 360, paddingBlockEnd: 72 }}>
+    <Grid gap={4} style={{ maxWidth: 360, paddingBlockEnd: 72 }}>
       <TextField label="默认开票抬头" value={name} onChange={setName} />
       <SaveBar
         isDirty={name !== stored}
@@ -24,7 +25,7 @@ export function Basic() {
           setStored(name);
         }}
       />
-    </div>
+    </Grid>
   );
 }
 
@@ -35,7 +36,7 @@ export function SaveFailed() {
   const initial = "https://tax-gw.xinrui.local:8443";
   const [endpoint, setEndpoint] = useState(initial);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", maxWidth: 360, paddingBlockEnd: 72 }}>
+    <Grid gap={4} style={{ maxWidth: 360, paddingBlockEnd: 72 }}>
       <TextField label="税控接口地址" value={endpoint} onChange={setEndpoint} />
       <SaveBar
         isDirty={endpoint !== initial}
@@ -45,6 +46,6 @@ export function SaveFailed() {
           return false;
         }}
       />
-    </div>
+    </Grid>
   );
 }

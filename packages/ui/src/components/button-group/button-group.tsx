@@ -1,19 +1,24 @@
 "use client";
 
 import type { ReactNode, Ref } from "react";
+import { useRef } from "react";
+import { mergeRefs } from "react-aria";
 import { Group } from "react-aria-components";
+import { computeBorderRipple, RIPPLE_PUSH_PX, RIPPLE_STEP_DELAY, useGroupRipple } from "../../lib/group-ripple";
 import { ButtonGroupContext } from "../button/button";
 import "../button/button.css";
 import "./button-group.css";
 
 /**
  * 将几个关联操作按钮拼接为紧凑的按钮栏，例如对齐控制、翻页切换或画布缩放。
- * 互斥选项切换请使用 SegmentedControl；按钮较多且需方向键组内导航时请使用 React Aria 的 Toolbar。
+ * 点击组内按钮时会沿相邻边框向外触发弹性推开波纹再回弹；互斥选项切换请使用 SegmentedControl，需方向键组内导航时请使用 Toolbar。
  *
  * @packageDocumentation
  * @category 操作
  * @status 实验中
  */
+
+export { computeBorderRipple, RIPPLE_PUSH_PX, RIPPLE_STEP_DELAY };
 
 export interface ButtonGroupProps {
   /** 组内的 Button 元素。默认统一采用 secondary 外观，拼接后仅两端保留外圆角。 */
@@ -37,13 +42,23 @@ export interface ButtonGroupProps {
 
 /**
  * 基于 React Aria Group 实现，根元素带有 role="group" 语义。
- * 组内按钮通过 Tab 依次聚焦，悬停或聚焦时会自动提升层级以完整显示边框与焦点环。
+ * 组内按钮通过 Tab 依次聚焦，点击或按键盘触发时沿边框向外将相邻按钮短暂推开再以弹簧回弹。
  *
  * @promote aria-label, size, isDisabled
  */
 export function ButtonGroup({ children, size = "md", isDisabled, className, ref, ...props }: ButtonGroupProps) {
+  const groupRef = useRef<HTMLDivElement>(null);
+  const rippleProps = useGroupRipple(groupRef, isDisabled);
+
   return (
-    <Group {...props} ref={ref} isDisabled={isDisabled} className={className ? `ui-button-group ${className}` : "ui-button-group"} data-size={size}>
+    <Group
+      {...props}
+      {...rippleProps}
+      ref={mergeRefs(groupRef, ref)}
+      isDisabled={isDisabled}
+      className={className ? `ui-button-group ${className}` : "ui-button-group"}
+      data-size={size}
+    >
       <ButtonGroupContext.Provider value={{ variant: "secondary", size, isDisabled }}>{children}</ButtonGroupContext.Provider>
     </Group>
   );

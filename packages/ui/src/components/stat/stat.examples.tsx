@@ -7,6 +7,8 @@ import { Card } from "../card/card";
 import { Meter } from "../meter/meter";
 import { Segment, SegmentedControl } from "../segmented-control/segmented-control";
 import { Stat } from "./stat";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 /**
  * 基础用法，展示单期干线履约营收与环比增长，默认以数值上升为正向变化。
@@ -20,11 +22,11 @@ export function Basic() {
  */
 export function Direction() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "var(--space-6)", width: "100%" }}>
+    <Grid minColumnWidth={160} gap={6} style={{ width: "100%" }}>
       <Stat label="异常滞留率" value={0.0042} valueFormat={{ style: "percent", maximumFractionDigits: 2 }} delta={-0.18} deltaLabel="较上周" positiveIs="down" />
       <Stat label="平均中转耗时" value="182 分钟" delta={0.06} deltaLabel="较上周" positiveIs="down" />
       <Stat label="运营干线数" value={1_284} delta={32} deltaFormat={{ maximumFractionDigits: 0 }} deltaLabel="本周新增" positiveIs="neutral" />
-    </div>
+    </Grid>
   );
 }
 
@@ -35,7 +37,7 @@ const dispatches = [1820, 1904, 2210, 2045, 1630, 1210, 1302, 1966, 2130, 2388, 
  */
 export function Dashboard() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)", width: "100%" }}>
+    <Grid minColumnWidth={200} gap={4} style={{ width: "100%" }}>
       <Card>
         <Stat label="准点到达班次" value={18_420} delta={0.083} deltaLabel="较上周" trend={dispatches} />
       </Card>
@@ -45,7 +47,7 @@ export function Dashboard() {
       <Card>
         <Stat label="一次分拣准确率" value={0.9862} valueFormat={{ style: "percent", maximumFractionDigits: 2 }} isLoading />
       </Card>
-    </div>
+    </Grid>
   );
 }
 
@@ -63,21 +65,21 @@ export function Live() {
   const [n, setN] = useState(0);
   const d = snapshots[n % snapshots.length]!;
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", width: "100%" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
+    <Grid gap={4} style={{ width: "100%" }}>
+      <Grid minColumnWidth={200} gap={4}>
         <Card>
           <Stat label="在途干线车次" value={d.online} delta={d.onlineDelta} deltaLabel="较昨日同期" showChange />
         </Card>
         <Card>
           <Stat label="排队中" value={d.queue} delta={d.queueDelta} deltaLabel="较 1 小时前" positiveIs="down" showChange />
         </Card>
-      </div>
+      </Grid>
       <div>
         <Button size="sm" variant="secondary" onPress={() => setN((v) => v + 1)}>
           刷新
         </Button>
       </div>
-    </div>
+    </Grid>
   );
 }
 
@@ -106,10 +108,10 @@ export function KpiCard() {
           </SegmentedControl>
         }
       >
-        <div style={{ display: "grid", gap: "var(--space-3)" }}>
+        <Grid>
           <Stat label={data.label} value={data.revenue} valueFormat={money} delta={data.delta} deltaLabel="较上期" trend={data.trend} />
           <Meter label="距月度目标" value={data.revenue} maxValue={data.target} valueLabel={`还差 ${format.format(data.target - data.revenue)}`} />
-        </div>
+        </Grid>
       </Card>
     </div>
   );
@@ -134,9 +136,9 @@ export function Breakdown() {
   return (
     <div style={{ width: 360, maxWidth: "100%" }}>
       <Card heading="干线运单分布" style={{ width: "100%" }}>
-        <div style={{ display: "grid", gap: "var(--space-3)" }}>
+        <Grid>
           <Stat label={current ? current.label : "全部大区"} value={current ? current.value : total} description={current ? `占 ${Math.round((current.value / total) * 100)}%` : "近 7 日运营周报"} />
-          <div aria-hidden="true" style={{ display: "flex", gap: 2, height: 10 }}>
+          <Stack aria-hidden="true" direction="horizontal" gap={1} style={{ height: 10 }}>
             {CHANNELS.map((c, i) => (
               <span
                 key={c.id}
@@ -145,22 +147,22 @@ export function Breakdown() {
                 style={{ flex: c.value, borderRadius: 3, background: color(i), opacity: active && active !== c.id ? 0.35 : 1 }}
               />
             ))}
-          </div>
-          <ol aria-label="大区运量排名" style={{ display: "grid", gap: "var(--space-1)", margin: 0, padding: 0, listStyle: "none" }}>
+          </Stack>
+          <Grid aria-label="大区运量排名" as="ol" gap={1}>
             {CHANNELS.map((c, i) => (
-              <li
+              <Stack
                 key={c.id}
                 onPointerEnter={() => setActive(c.id)}
                 onPointerLeave={() => setActive(null)}
-                style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", font: "var(--text-small)" }}
+                as="li" direction="horizontal" gap={2} align="center" style={{ font: "var(--text-small)" }}
               >
                 <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: 2, background: color(i) }} />
                 <span style={{ flex: 1 }}>{c.label}</span>
                 <span style={{ fontVariantNumeric: "tabular-nums" }}>{number.format(c.value)}</span>
-              </li>
+              </Stack>
             ))}
-          </ol>
-        </div>
+          </Grid>
+        </Grid>
       </Card>
     </div>
   );

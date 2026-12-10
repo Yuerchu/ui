@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "../link/link";
 import { SiteHeader, SiteNavLink } from "../site-header/site-header";
 import { SiteSearch } from "./site-search";
+import { Grid } from "../grid/grid";
 
 const WORDS = [
   "地下室结构配筋图",
@@ -39,7 +40,7 @@ export function Basic() {
   const [searched, setSearched] = useState<string | null>(null);
   const { suggestions, isLoading } = useSuggestions(query);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "min(100%, 28rem)" }}>
+    <Grid style={{ width: "min(100%, 28rem)" }}>
       <SiteSearch
         size="md"
         placeholder="搜索图纸名称、图号或规范"
@@ -56,7 +57,7 @@ export function Basic() {
         }}
       />
       <p>{searched ? `已搜索：${searched}` : "尚未提交搜索"}</p>
-    </div>
+    </Grid>
   );
 }
 

@@ -3,17 +3,18 @@
 import { Avatar } from "../avatar/avatar";
 import { Link } from "../link/link";
 import { HoverCard } from "./hover-card";
+import { Stack } from "../stack/stack";
 
 function Person({ name, team, bio }: { name: string; team: string; bio: string }) {
   return (
     <>
-      <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <Stack direction="horizontal" align="center">
         <Avatar name={name} size="lg" />
         <div>
           <div style={{ font: "var(--text-body-medium)" }}>{name}</div>
           <div style={{ color: "var(--text-secondary)" }}>{team}</div>
         </div>
-      </div>
+      </Stack>
       <p style={{ margin: 0 }}>{bio}</p>
     </>
   );

@@ -1,51 +1,51 @@
 /*
- * TableOfContents：nav landmark、页内锚点、滚动时当前节的判断。
+ * TableOfContents：常规目录与 rail 形态；Tab 聚焦直接展开、离开收起；点击跳转更新当前节与短横条标记。
  */
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TableOfContents } from "../src/components/table-of-contents/table-of-contents";
 
 afterEach(cleanup);
 
-const items = [
-  { id: "a", label: "安装", level: 2 as const },
-  { id: "b", label: "配置", level: 2 as const },
-  { id: "c", label: "主题", level: 3 as const },
+const ITEMS = [
+  { id: "sec-1", label: "背景", level: 2 as const },
+  { id: "sec-2", label: "方案", level: 2 as const },
+  { id: "sec-3", label: "细节", level: 3 as const },
+  { id: "sec-4", label: "结论", level: 2 as const },
 ];
 
-// jsdom 没有布局，scrollHeight 是 0，会被当成“已经滚到页面底部”。给页面一个高度
-Object.defineProperty(document.documentElement, "scrollHeight", { value: 5000, configurable: true });
-
-/** 按给定的 top 值摆放标题（jsdom 没有布局） */
-function placeHeadings(tops: Record<string, number>) {
-  for (const [id, top] of Object.entries(tops)) {
-    let el = document.getElementById(id);
-    if (!el) {
-      el = document.createElement("h2");
-      el.id = id;
-      document.body.append(el);
-    }
-    el.getBoundingClientRect = () => ({ top }) as DOMRect;
-  }
-}
-
 describe("TableOfContents", () => {
-  it("带名称的 nav，链接指向标题的 id", () => {
-    placeHeadings({ a: 0, b: 500, c: 900 });
-    render(<TableOfContents items={items} />);
-    expect(screen.getByRole("navigation", { name: "本页目录" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "配置" }).getAttribute("href")).toBe("#b");
+  it("默认形态：渲染带名称的 nav、data-variant=\"default\" 与 aria-current", () => {
+    render(<TableOfContents aria-label="文档目录" items={ITEMS} activeId="sec-2" />);
+    const nav = screen.getByRole("navigation", { name: "文档目录" });
+    expect(nav.getAttribute("data-variant")).toBe("default");
+    expect(screen.getByRole("link", { name: "方案" }).getAttribute("aria-current")).toBe("location");
+    expect(nav.querySelector(".ui-toc__bars")).toBeNull();
   });
 
-  it("当前节：滚过顶部 offset 的最后一个标题", async () => {
-    placeHeadings({ a: -800, b: 40, c: 400 });
-    render(<TableOfContents items={items} />);
-    expect(screen.getByRole("link", { name: "配置" }).getAttribute("aria-current")).toBe("location");
-    placeHeadings({ a: -1200, b: -400, c: 20 });
-    act(() => {
-      window.dispatchEvent(new Event("scroll"));
-    });
-    // 滚动后在下一帧更新
-    await waitFor(() => expect(screen.getByRole("link", { name: "主题" }).getAttribute("aria-current")).toBe("location"));
+  it("rail 形态：短横条标出当前节与紧邻节；聚焦链接立即展开，失焦收起；点击回调 onActiveChange", () => {
+    const onActiveChange = vi.fn();
+    render(<TableOfContents variant="rail" aria-label="对话大纲" items={ITEMS} activeId="sec-2" onActiveChange={onActiveChange} />);
+    const nav = screen.getByRole("navigation", { name: "对话大纲" });
+    expect(nav.getAttribute("data-variant")).toBe("rail");
+    expect(nav.hasAttribute("data-expanded")).toBe(false);
+
+    const bars = Array.from(nav.querySelectorAll(".ui-toc__bar"));
+    expect(bars).toHaveLength(4);
+    expect(bars[0]!.hasAttribute("data-near")).toBe(true);
+    expect(bars[1]!.hasAttribute("data-active")).toBe(true);
+    expect(bars[2]!.hasAttribute("data-near")).toBe(true);
+    expect(bars[3]!.hasAttribute("data-near")).toBe(false);
+
+    // Tab 聚焦任意链接直接展开，失焦收起
+    const link = screen.getByRole("link", { name: "背景" });
+    act(() => link.focus());
+    expect(nav.hasAttribute("data-expanded")).toBe(true);
+
+    fireEvent.click(screen.getByRole("link", { name: "结论" }));
+    expect(onActiveChange).toHaveBeenCalledWith("sec-4");
+
+    act(() => (document.activeElement as HTMLElement | null)?.blur());
+    expect(nav.hasAttribute("data-expanded")).toBe(false);
   });
 });

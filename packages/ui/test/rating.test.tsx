@@ -34,6 +34,15 @@ describe("Rating", () => {
     expect(screen.getByText("3.5 / 5")).toBeTruthy();
   });
 
+  it("悬停半星时实时预览填充与分值，移开后恢复已选值", () => {
+    render(<Rating label="内容质量" defaultValue={2.5} step={0.5} />);
+    const halfOption = document.querySelectorAll<HTMLElement>(".ui-rating__option[data-half='start']")[3]!;
+    fireEvent.pointerEnter(halfOption, { pointerType: "mouse" });
+    expect(screen.getByText("3.5 / 5")).toBeTruthy();
+    fireEvent.pointerLeave(halfOption, { pointerType: "mouse" });
+    expect(screen.getByText("2.5 / 5")).toBeTruthy();
+  });
+
   it("受控时不改自己的展示，等待 props 更新", () => {
     const onChange = vi.fn();
     const view = render(<Rating value={2} onChange={onChange} />);

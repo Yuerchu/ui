@@ -7,6 +7,7 @@ import { Button } from "../button/button";
 import { GridList, GridListItem } from "../grid-list/grid-list";
 import { toast } from "../toast/toast";
 import { SelectionBar } from "./selection-bar";
+import { Grid } from "../grid/grid";
 
 interface FileItem {
   id: string;
@@ -31,9 +32,9 @@ export function Bottom() {
   const count = selectionCount(selected, files.length);
   const clear = () => setSelected(new Set());
   return (
-    <div style={{ display: "grid", width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <Virtualizer layout={ListLayout} layoutOptions={{ rowHeight: 44 }}>
-        <div style={{ display: "grid", height: 260 }}>
+        <Grid style={{ height: 260 }}>
           <GridList
             id="selection-bar-files"
             aria-label="项目文件"
@@ -48,7 +49,7 @@ export function Bottom() {
               </GridListItem>
             )}
           </GridList>
-        </div>
+        </Grid>
       </Virtualizer>
       <SelectionBar
         placement="bottom"
@@ -75,7 +76,7 @@ export function Bottom() {
           删除
         </Button>
       </SelectionBar>
-    </div>
+    </Grid>
   );
 }
 
@@ -86,7 +87,7 @@ export function Inline() {
   const [selected, setSelected] = useState<Selection>(new Set(["file-1"]));
   const files = FILES.slice(0, 4);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <SelectionBar
         placement="inline"
         selectedCount={selectionCount(selected, files.length)}
@@ -107,6 +108,6 @@ export function Inline() {
       >
         {(file) => <GridListItem textValue={file.name}>{file.name}</GridListItem>}
       </GridList>
-    </div>
+    </Grid>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "../button/button";
 import { Card } from "../card/card";
 import { Masonry } from "./masonry";
+import { Grid } from "../grid/grid";
 
 const topics = [
   "地下室底板后浇带封堵前需复核止水钢板焊缝质量。",
@@ -30,14 +31,14 @@ export function Basic() {
 export function LoadMore() {
   const [count, setCount] = useState(4);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", width: "100%" }}>
+    <Grid gap={4} style={{ width: "100%" }}>
       <Masonry aria-label="待归档现场巡检" minColumnWidth={180} maxColumns={4} gap="sm">
         {Array.from({ length: count }, (_, i) => (
           <Card key={i} heading={`巡检单 ${i + 1}`} headingLevel={4} description={topics[i % topics.length]} href={`#inspection-${i + 1}`} />
         ))}
       </Masonry>
       <Button variant="secondary" onPress={() => setCount((n) => n + 3)}>加载更多</Button>
-    </div>
+    </Grid>
   );
 }
 

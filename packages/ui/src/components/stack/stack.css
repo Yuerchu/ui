@@ -1,0 +1,98 @@
+@layer components {
+  .ui-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .ui-stack:is(ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-stack[data-direction="horizontal"] {
+    flex-direction: row;
+  }
+
+  .ui-stack[data-wrap] {
+    flex-wrap: wrap;
+  }
+
+  .ui-stack[data-align="start"] {
+    align-items: flex-start;
+  }
+
+  .ui-stack[data-align="center"] {
+    align-items: center;
+  }
+
+  .ui-stack[data-align="end"] {
+    align-items: flex-end;
+  }
+
+  .ui-stack[data-align="stretch"] {
+    align-items: stretch;
+  }
+
+  .ui-stack[data-align="baseline"] {
+    align-items: baseline;
+  }
+
+  .ui-stack[data-justify="start"] {
+    justify-content: flex-start;
+  }
+
+  .ui-stack[data-justify="center"] {
+    justify-content: center;
+  }
+
+  .ui-stack[data-justify="end"] {
+    justify-content: flex-end;
+  }
+
+  .ui-stack[data-justify="between"] {
+    justify-content: space-between;
+  }
+
+  .ui-stack[data-gap="1"] {
+    gap: var(--space-1);
+  }
+
+  .ui-stack[data-gap="2"] {
+    gap: var(--space-2);
+  }
+
+  .ui-stack[data-gap="3"] {
+    gap: var(--space-3);
+  }
+
+  .ui-stack[data-gap="4"] {
+    gap: var(--space-4);
+  }
+
+  .ui-stack[data-gap="5"] {
+    gap: var(--space-5);
+  }
+
+  .ui-stack[data-gap="6"] {
+    gap: var(--space-6);
+  }
+
+  .ui-stack[data-gap="8"] {
+    gap: var(--space-8);
+  }
+
+  .ui-stack[data-gap="10"] {
+    gap: var(--space-10);
+  }
+
+  .ui-stack[data-gap="12"] {
+    gap: var(--space-12);
+  }
+
+  .ui-stack[data-gap="16"] {
+    gap: var(--space-16);
+  }
+}

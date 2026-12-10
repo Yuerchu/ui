@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "../button/button";
 import type { CommentItem } from "./comment-thread";
 import { CommentThread } from "./comment-thread";
+import { Grid } from "../grid/grid";
 
 // 相对时间按固定的“现在”算，文档每次打开都一样
 const NOW = "2026-11-12T10:00:00+08:00";
@@ -53,7 +54,7 @@ export function Basic() {
     .filter((c) => !onlyAuthor || c.isByAuthor || c.replies?.some((r) => r.isByAuthor))
     .sort((a, b) => Number(!!b.isPinned) - Number(!!a.isPinned) || (sort === "hot" ? (b.likes ?? 0) - (a.likes ?? 0) : new Date(b.date).getTime() - new Date(a.date).getTime()));
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "100%" }}>
+    <Grid style={{ width: "100%" }}>
       <CommentThread
         comments={shown}
         total={128}
@@ -86,7 +87,7 @@ export function Basic() {
         onPageChange={setPage}
       />
       <p>{last || `第 ${page} 页`}</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -120,10 +121,10 @@ export function Accept() {
  */
 export function Viewers() {
   return (
-    <div style={{ display: "grid", gap: "var(--space-8)", width: "100%" }}>
+    <Grid gap={8} style={{ width: "100%" }}>
       <CommentThread viewer="guest" heading="游客" comments={[]} headingLevel={3} onSubmit={() => {}} />
       <CommentThread viewer="signedOut" heading="没登录" comments={INITIAL.slice(2)} total={1} headingLevel={3} now={NOW} signIn={<Button size="sm">登录</Button>} />
       <CommentThread viewer="muted" heading="被禁言" comments={[]} headingLevel={3} mutedMessage="你已被禁言，11月15日 10:00 解除。" />
-    </div>
+    </Grid>
   );
 }

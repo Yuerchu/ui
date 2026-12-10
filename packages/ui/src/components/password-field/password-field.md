@@ -1,7 +1,7 @@
 ## 何时使用
 
-- 用于登录（`autoComplete="current-password"`）、注册和修改密码（`autoComplete="new-password"`）等所有密码输入场景。
-- 用于输入密钥、令牌等需要遮挡、且不应被输入法记录的内容。
+- 用于登录（`autoComplete="current-password"`）、注册和修改密码（`autoComplete="new-password"`）等账号密码输入场景。
+- 用于输入 API 密钥、访问令牌或环境变量中的敏感凭据时，传入 `autoComplete="secret"`，组件会关闭自动填充并附带主流密码管理器的忽略标记，避免浏览器将其保存为站点登录密码或触发强密码建议。
 - 需要实现“记住密码但不自动登录”时，可开启 `hasSavedPassword`。此时输入框值为空、仅以圆点呈现已保存状态且不显示切换按钮，提交时由业务层改用自身持有的长期凭证，不在网页端存储明文密码。
 
 ## 何时不用
@@ -22,9 +22,9 @@
 - 输入框始终为原生 `<input type="password">`（由 `ui/password-native` 规则检查），可确保系统关闭输入法、读屏仅播报“星号”、密码管理器正常识别并阻止明文复制。
 - 点击“显示密码”仅切换 `type` 而不改动输入值，并固定关闭 `spellCheck`、`autoCapitalize` 与 `autoCorrect`，防止明文显示时被浏览器云端拼写检查上传（由 `ui/password-reveal-safe` 规则检查）。
 - 表单提交前会自动切回 `type="password"`，确保依赖密码类型的浏览器与密码管理器正常弹出保存提示。
-- 切换按钮的 `aria-label` 会随显隐状态在“显示密码”与“隐藏密码”之间切换。
+- 切换按钮的 `aria-label` 会随显隐状态在“显示密码”与“隐藏密码”之间切换（`autoComplete="secret"` 时为“显示密钥”与“隐藏密钥”）。
 - 检测到开启大写锁定时，输入框下方会显示“大写锁定已开启”，并通过 `aria-live="polite"` 向读屏播报（需在输入框内按过按键后才可检测）。
-- `autoComplete` 为必填属性，配置错误会导致密码管理器失效；在修改密码页面建议同时放置用户名字段（`autoComplete="username"`，可设为只读），帮助密码管理器识别对应账号。
+- `autoComplete` 为必填属性：账号密码使用 `current-password` 或 `new-password`，密钥与令牌使用 `secret`（此时输出 `autocomplete="off"` 以及 `data-1p-ignore`、`data-lpignore`、`data-bwignore`、`data-form-type="other"`，且忽略 `passwordRules`）。在修改密码页面建议同时放置用户名字段（`autoComplete="username"`，可设为只读），帮助密码管理器识别对应账号。
 - 启用已保存密码状态时，占位圆点对读屏隐藏，输入框通过 `aria-describedby` 播报“已保存密码，可直接提交；输入新密码将替换原密码。”。组件不会向输入框填充占位假值，避免浏览器误将其当作新密码覆盖保存或随表单提交，此时必填与自定义校验也会暂停。
 - 组件样式已隐藏 Edge 原生的密码查看按钮以避免重复，同时保留 Safari 的密码自动填充图标。
 - 密码强度提示暂未内置；如需展示可将规则写在 `description` 中，若需要实时播报强度变化，可另行配合 `aria-live="polite"` 区域。

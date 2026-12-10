@@ -1,10 +1,10 @@
 /*
  * CommandPalette：⌘K 打开、输入筛选、回车执行后关闭、shortcut={false} 时不响应。
  */
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CommandPalette } from "../src/components/command-palette/command-palette";
-import { MenuItem } from "../src/components/menu/menu";
+import { MenuItem, MenuSection } from "../src/components/menu/menu";
 
 afterEach(cleanup);
 
@@ -85,10 +85,10 @@ describe("CommandPalette 关键词和服务端搜索", () => {
     expect(screen.getByRole("menuitem").textContent).toBe("设置");
   });
 
-  it("写了 onInputChange 时不在本地筛选，结果原样显示", () => {
+  it("filter=\"none\" 时不在本地筛选，结果原样显示", () => {
     const changes: string[] = [];
     render(
-      <CommandPalette defaultOpen shortcut={false} inputValue="xyz" onInputChange={(v) => changes.push(v)}>
+      <CommandPalette defaultOpen shortcut={false} inputValue="xyz" onInputChange={(v) => changes.push(v)} filter="none">
         <MenuItem id="a">workspace-web</MenuItem>
         <MenuItem id="b">文档站</MenuItem>
       </CommandPalette>,
@@ -98,8 +98,53 @@ describe("CommandPalette 关键词和服务端搜索", () => {
     expect(changes).toEqual(["xyzw"]);
   });
 
+  it("受控输入（onInputChange）时默认仍保留本地过滤与拼音匹配", async () => {
+    const changes: string[] = [];
+    const { rerender } = render(
+      <CommandPalette defaultOpen shortcut={false} inputValue="主题" onInputChange={(v) => changes.push(v)}>
+        <MenuItem id="copy">复制当前页链接</MenuItem>
+        <MenuItem id="theme">切换主题</MenuItem>
+      </CommandPalette>,
+    );
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["切换主题"]);
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zhuti" } });
+    expect(changes).toEqual(["zhuti"]);
+    rerender(
+      <CommandPalette defaultOpen shortcut={false} inputValue="zhuti" onInputChange={(v) => changes.push(v)}>
+        <MenuItem id="copy">复制当前页链接</MenuItem>
+        <MenuItem id="theme">切换主题</MenuItem>
+      </CommandPalette>,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["切换主题"]);
+    });
+  });
+
+  it("支持自定义 filter 函数以及 MenuSection 单独标记 isLoading", () => {
+    render(
+      <CommandPalette
+        defaultOpen
+        shortcut={false}
+        inputValue="工单"
+        onInputChange={() => {}}
+        filter={(text, query) => text.startsWith(query)}
+      >
+        <MenuSection header="快捷操作">
+          <MenuItem id="a">工单中心</MenuItem>
+          <MenuItem id="b">新建工单</MenuItem>
+        </MenuSection>
+        <MenuSection header="远端工单" isLoading>
+          <MenuItem id="c">工单 #101</MenuItem>
+        </MenuSection>
+      </CommandPalette>,
+    );
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["工单中心", "工单 #101"]);
+    expect(screen.getByRole("progressbar")).toBeTruthy();
+  });
+
   it("isLoading：转圈；没有结果时显示“搜索中…”", () => {
-    render(<CommandPalette defaultOpen shortcut={false} inputValue="workspace" onInputChange={() => {}} isLoading />);
+    render(<CommandPalette defaultOpen shortcut={false} inputValue="workspace" onInputChange={() => {}} filter="none" isLoading />);
     expect(screen.getByRole("progressbar", { name: "正在搜索" })).toBeTruthy();
     expect(screen.getByRole("dialog").textContent).toContain("搜索中…");
     expect(screen.getByRole("dialog").textContent).not.toContain("没有找到结果");

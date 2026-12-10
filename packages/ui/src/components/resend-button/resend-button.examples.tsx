@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { OTPField } from "../otp-field/otp-field";
 import { TextField } from "../text-field/text-field";
 import { ResendButton } from "./resend-button";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -13,15 +15,15 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 export function Basic() {
   const code = useRef<HTMLInputElement>(null);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", maxWidth: 360 }}>
-      <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "end" }}>
+    <Grid gap={4} style={{ maxWidth: 360 }}>
+      <Stack direction="horizontal" gap={2} align="end">
         <div style={{ flex: 1 }}>
           <TextField label="办税人手机号" type="tel" defaultValue="138 0013 8000" autoComplete="tel" />
         </div>
         <ResendButton variant="secondary" size="md" onSend={() => wait(800)} onSent={() => code.current?.focus()} />
-      </div>
+      </Stack>
       <TextField ref={code} label="短信验证码" inputMode="numeric" autoComplete="one-time-code" />
-    </div>
+    </Grid>
   );
 }
 
@@ -30,10 +32,10 @@ export function Basic() {
  */
 export function StartCooling() {
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
+    <Grid justifyItems="start">
       <OTPField label="输入发送至 caiwu***@xinrui-tax.cn 的验证码" length={6} />
       <ResendButton variant="ghost" size="sm" startCooling cooldown={30} onSend={() => wait(600)} />
-    </div>
+    </Grid>
   );
 }
 
@@ -42,7 +44,7 @@ export function StartCooling() {
  */
 export function FailureAndServerCooldown() {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+    <Stack direction="horizontal" wrap>
       <ResendButton
         label="发送（模拟失败）"
         onSend={async () => {
@@ -57,6 +59,6 @@ export function FailureAndServerCooldown() {
           return 15;
         }}
       />
-    </div>
+    </Stack>
   );
 }

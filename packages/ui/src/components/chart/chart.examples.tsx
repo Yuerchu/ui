@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Button } from "../button/button";
 import { Card } from "../card/card";
 import { BarChart, DonutChart, LineChart, ScatterChart } from "./chart";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 // 示例数据都是固定的（不用随机数），服务端和浏览器一致
 const day = (d: number) => new Date(2026, 9, d);
@@ -121,13 +123,13 @@ export function InCard() {
 export function LoadingAndEmpty() {
   const [loading, setLoading] = useState(true);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+    <Stack gap={4}>
       <Button size="sm" variant="secondary" onPress={() => setLoading((v) => !v)}>
         {loading ? "加载完成" : "重新加载"}
       </Button>
       <LineChart heading="转化率" isLoading={loading} data={[] as { date: Date; rate: number }[]} x="date" series={[{ key: "rate", label: "转化率" }]} height={160} />
       <LineChart heading="退款" data={[] as { date: Date; refunds: number }[]} x="date" series={[{ key: "refunds", label: "退款" }]} emptyState="这段时间没有退款" height={160} />
-    </div>
+    </Stack>
   );
 }
 
@@ -339,7 +341,7 @@ export function Transitions() {
     { key: "app" as const, label: "应用" },
   ];
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", width: "100%" }}>
+    <Grid gap={4} style={{ width: "100%" }}>
       <div>
         <Button size="sm" variant="secondary" onPress={() => setWeek((w) => 1 - w)}>
           {week === 0 ? "看上周" : "看本周"}
@@ -347,7 +349,7 @@ export function Transitions() {
       </div>
       <BarChart heading={week === 0 ? "本周订单" : "上周订单"} data={data} x="day" series={series} />
       <LineChart heading={week === 0 ? "本周访问" : "上周访问"} data={data} x="day" series={series} showDots />
-    </div>
+    </Grid>
   );
 }
 

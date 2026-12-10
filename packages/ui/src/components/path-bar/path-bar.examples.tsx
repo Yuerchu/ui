@@ -5,6 +5,7 @@ import { useDragAndDrop } from "react-aria-components";
 import { GridList, GridListItem } from "../grid-list/grid-list";
 import type { PathSegment } from "./path-bar";
 import { PathBar } from "./path-bar";
+import { Grid } from "../grid/grid";
 
 const TREE: Record<string, string[]> = {
   root: ["hub", "survey"],
@@ -41,7 +42,7 @@ export function Basic() {
   const [current, setCurrent] = useState("plans");
   const [error, setError] = useState("");
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%", maxWidth: 560 }}>
+    <Grid gap={2} style={{ width: "100%", maxWidth: 560 }}>
       <PathBar
         segments={pathOf(current)}
         onNavigate={(id) => { setCurrent(id); setError(""); }}
@@ -61,7 +62,7 @@ export function Basic() {
         }}
       />
       <p role="status">{error || `当前位置：${NAMES[current]}`}</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -79,7 +80,7 @@ export function DropTarget() {
     getItems: (keys) => [...keys].map((key) => ({ "text/plain": FILES.find((f) => f.id === key)!.name })),
   });
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: 560 }}>
+    <Grid style={{ width: "100%", maxWidth: 560 }}>
       <PathBar
         aria-label="移动到"
         segments={pathOf("details")}
@@ -95,6 +96,6 @@ export function DropTarget() {
         {(file) => <GridListItem textValue={file.name}>{file.name}</GridListItem>}
       </GridList>
       <p role="status">{moved || "把文件拖到上面的某一级"}</p>
-    </div>
+    </Grid>
   );
 }

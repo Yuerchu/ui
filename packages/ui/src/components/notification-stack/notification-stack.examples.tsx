@@ -65,6 +65,26 @@ export function LoanRequests() {
   );
 }
 
+/** 传入 `collapsible` 后，多条待处理请求会默认叠成一组，只完整展示队首并露出后续边缘，避免遮挡正文。 */
+export function CollapsibleRequests() {
+  const [pending, setPending] = useState<Loan[] | null>(null);
+  return (
+    <div>
+      <Button onPress={() => setPending((current) => current ?? loans)}>打开叠放通知</Button>
+      <NotificationStack collapsible aria-label="叠放借用申请">
+        {pending?.map((loan) => (
+          <LoanCard key={loan.id} loan={loan}
+            onDecide={() => setPending((current) => (current ?? []).filter((item) => item.id !== loan.id))}
+            onDefer={() => setPending((current) => current === null ? null : [
+              ...current.filter((item) => item.id !== loan.id), ...current.filter((item) => item.id === loan.id),
+            ])}
+          />
+        )) ?? null}
+      </NotificationStack>
+    </div>
+  );
+}
+
 /** 值班交接提醒会保留到器材核对完成或管理员转去填写备注。导出清单的回执使用 Toast，关闭回执不会移除交接提醒。 */
 export function WithToast() {
   const [placement, setPlacement] = useState<"top" | "bottom-end">("top");

@@ -134,4 +134,30 @@ describe("EmojiPicker", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     expect(log).toHaveBeenCalledWith(failure);
   });
+
+  it("regionPolicy 默认过滤敏感旗帜表情，standard 保留全量", async () => {
+    const withFlags = (): EmojiData => ({
+      ...catalog("zh"),
+      emojis: [
+        ...catalog("zh").emojis,
+        { emoji: "🇨🇳", label: "旗: 中国", tags: ["CN"], category: 0, version: 0.6 },
+        { emoji: "🇭🇰", label: "旗: 中国香港特别行政区", tags: ["HK"], category: 0, version: 2 },
+        { emoji: "🇹🇼", label: "旗: 台湾", tags: ["TW"], category: 0, version: 2 },
+        { emoji: "🇽🇰", label: "旗: 科索沃", tags: ["XK"], category: 0, version: 2 },
+      ],
+    });
+    vi.mocked(loadEmojiCatalog).mockImplementation(async () => withFlags());
+
+    const view = render(<EmojiPicker onSelect={vi.fn()} recentEmojis={["😀", "🇹🇼"]} />);
+    await cell("旗: 中国");
+    expect(screen.getByRole("gridcell", { name: "旗: 中国香港特别行政区" })).toBeTruthy();
+    expect(screen.queryByRole("gridcell", { name: "旗: 台湾" })).toBeNull();
+    expect(screen.queryByRole("gridcell", { name: "旗: 科索沃" })).toBeNull();
+    expect(recent().getAllByRole("button").map((b) => b.textContent)).toEqual(["😀"]);
+
+    view.rerender(<EmojiPicker onSelect={vi.fn()} regionPolicy="standard" recentEmojis={["😀", "🇹🇼"]} />);
+    await cell("旗: 台湾");
+    expect(screen.getByRole("gridcell", { name: "旗: 科索沃" })).toBeTruthy();
+    expect(recent().getAllByRole("button").map((b) => b.textContent)).toEqual(["😀", "🇹🇼"]);
+  });
 });

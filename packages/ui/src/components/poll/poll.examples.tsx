@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PollOption } from "./poll";
 import { Poll } from "./poll";
+import { Grid } from "../grid/grid";
 
 // 相对时间按固定的“现在”算，文档每次打开都一样
 const NOW = "2026-11-12T10:00:00+08:00";
@@ -45,11 +46,11 @@ export function Multiple() {
     { id: "signal", label: "信号覆盖", votes: 260 },
   ]);
   return (
-    <div style={{ display: "grid", gap: "var(--space-4)", width: "min(100%, 32rem)" }}>
+    <Grid gap={4} style={{ width: "min(100%, 32rem)" }}>
       <Poll question="长线徒步出发前，你最看重路书里的哪两项信息？" selectionMode="multiple" maxSelections={2} options={options} votedIds={votedIds} onVote={vote} voters={512} now={NOW} />
       <Poll question="上一期：重装睡袋你更常用哪种温标？" isClosed voters={890}
         options={[{ id: "a", label: "-5℃ 羽绒", votes: 402 }, { id: "b", label: "0℃ 羽绒", votes: 231 }, { id: "c", label: "棉睡袋", votes: 257 }]} />
-    </div>
+    </Grid>
   );
 }
 

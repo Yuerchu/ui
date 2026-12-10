@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Button } from "../button/button";
-import type { NotificationItem } from "./notification-center";
+import type { NotificationItem, NotificationTab } from "./notification-center";
 import { NotificationCenter, NotificationList } from "./notification-center";
+import { Stack } from "../stack/stack";
 
 const NOW = new Date(Date.UTC(2026, 9, 28, 9, 0));
 const ago = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
@@ -25,7 +26,7 @@ export function Basic() {
   const next = useRef(INITIAL.length);
   const markRead = (ids: string[]) => setItems((all) => all.map((i) => (ids.includes(i.id) ? { ...i, isRead: true } : i)));
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 12 }}>
+    <Stack direction="horizontal" align="center">
       <NotificationCenter
         items={items}
         now={NOW}
@@ -46,7 +47,7 @@ export function Basic() {
         来一条新通知
       </Button>
       <span aria-live="polite">{opened ? `打开了第 ${opened} 条` : ""}</span>
-    </div>
+    </Stack>
   );
 }
 
@@ -60,5 +61,87 @@ export function List() {
     <div style={{ width: "min(100%, 28rem)" }}>
       <NotificationList items={items} now={NOW} onOpen={(id) => markRead([id])} onMarkRead={markRead} onRemove={(id) => setItems((all) => all.filter((i) => i.id !== id))} />
     </div>
+  );
+}
+
+interface InboxTask extends NotificationItem {
+  kind: "approval" | "question";
+  session: string;
+}
+
+const INBOX_INITIAL: InboxTask[] = [
+  {
+    id: "ap-1",
+    kind: "approval",
+    session: "会话 · 华东仓冷链巡检",
+    title: "执行生产库只读快照",
+    description: "预计耗时 12 秒，不锁表",
+    actions: [
+      { id: "deny", label: "拒绝", variant: "ghost" },
+      { id: "allow", label: "允许", variant: "primary" },
+    ],
+  },
+  {
+    id: "ap-2",
+    kind: "approval",
+    session: "会话 · 华东仓冷链巡检",
+    title: "重启温湿度采集代理",
+    time: ago(3),
+    actions: [
+      { id: "deny", label: "拒绝", variant: "ghost" },
+      { id: "allow", label: "允许", variant: "primary" },
+    ],
+  },
+  {
+    id: "q-1",
+    kind: "question",
+    session: "会话 · 网关证书轮换",
+    title: "是否同步更新备用域名证书？",
+    description: "backup-gateway.example.cn 将在 14 天后过期",
+    actions: [
+      { id: "skip", label: "暂不", variant: "ghost" },
+      { id: "sync", label: "一起更新", variant: "primary" },
+    ],
+  },
+];
+
+const INBOX_TABS: NotificationTab[] = [
+  { id: "all", label: "全部", filter: () => true },
+  { id: "approval", label: "审批", filter: (item) => (item as InboxTask).kind === "approval" },
+  { id: "question", label: "提问", filter: (item) => (item as InboxTask).kind === "question" },
+];
+
+/**
+ * 无已读待办收件箱：关闭未读状态（`readable={false}`），通过 `tabs` 自定义分类、`groupBy` 按会话分组、条目内提供可键盘聚焦的“允许 / 拒绝”操作，并支持 `isOpen` 受控展开与省略 `time`。
+ */
+export function ActionableInbox() {
+  const [items, setItems] = useState<InboxTask[]>(INBOX_INITIAL);
+  const [open, setOpen] = useState(false);
+  const [log, setLog] = useState("");
+  return (
+    <Stack direction="horizontal" align="center" wrap>
+      <NotificationCenter
+        heading="待处理事项"
+        items={items}
+        tabs={INBOX_TABS}
+        readable={false}
+        isOpen={open}
+        onOpenChange={setOpen}
+        groupBy={(item) => {
+          const task = item as InboxTask;
+          return { id: task.session, label: task.session };
+        }}
+        onAction={(itemId, actionId) => {
+          const hit = items.find((i) => i.id === itemId);
+          setItems((all) => all.filter((i) => i.id !== itemId));
+          setLog(hit ? `已对“${String(hit.title)}”执行 ${actionId}` : "");
+        }}
+        now={NOW}
+      />
+      <Button size="sm" variant="secondary" onPress={() => setOpen((v) => !v)}>
+        {open ? "收起待办" : "外部打开待办"}
+      </Button>
+      <span aria-live="polite">{log}</span>
+    </Stack>
   );
 }

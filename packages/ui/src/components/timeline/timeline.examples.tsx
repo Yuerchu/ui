@@ -5,6 +5,7 @@ import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
 import { Link } from "../link/link";
 import { Timeline } from "./timeline";
+import { Grid } from "../grid/grid";
 
 const at = (day: number, h: number, m: number) => new Date(Date.UTC(2026, 9, day, h - 8, m));
 
@@ -52,7 +53,7 @@ export function Ungrouped() {
 export function Loading() {
   const [isLoading, setLoading] = useState(true);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <Grid>
       <div>
         <Button variant="secondary" size="sm" onPress={() => setLoading((v) => !v)}>
           {isLoading ? "加载完成" : "重新加载"}
@@ -74,6 +75,6 @@ export function Loading() {
               ]
         }
       />
-    </div>
+    </Grid>
   );
 }

@@ -8,6 +8,7 @@ import { DataTable } from "../data-table/data-table";
 import type { DataTableColumn } from "../data-table/data-table";
 import { SearchField } from "../search-field/search-field";
 import { FilterBar, FilterDateRange, FilterMenu, matchesQuickFilter, useFilterParams } from "./filter-bar";
+import { Stack } from "../stack/stack";
 
 interface Deployment {
   id: string;
@@ -54,7 +55,7 @@ export function WithTable() {
   );
   const isFiltered = query !== "" || status.size > 0 || env.size > 0;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "100%" }}>
+    <Stack style={{ width: "100%" }}>
       <FilterBar
         aria-label="筛选部署记录"
         isFiltered={isFiltered}
@@ -78,7 +79,7 @@ export function WithTable() {
         maxHeight={360}
         renderEmptyState={() => <div className="ui-table__empty">没有符合条件的部署记录</div>}
       />
-    </div>
+    </Stack>
   );
 }
 
@@ -110,7 +111,7 @@ export function UrlSync() {
       (!filters.date || (r.date.compare(filters.date.start) >= 0 && r.date.compare(filters.date.end) <= 0)),
   );
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "100%" }}>
+    <Stack style={{ width: "100%" }}>
       <FilterBar aria-label="筛选部署记录" isFiltered={filters.q !== "" || filters.owner.length > 0 || !!filters.date} onClearAll={clear} resultLabel={`${rows.length} 条结果`}>
         <SearchField aria-label="搜索部署记录" placeholder="搜索项目、分支…" size="sm" value={filters.q} onChange={(q) => setFilters({ q })} />
         <FilterMenu label="负责人" options={options(OWNERS)} selectedKeys={filters.owner} onSelectionChange={(keys) => setFilters({ owner: [...keys].map(String) })} />
@@ -124,6 +125,6 @@ export function UrlSync() {
         maxHeight={300}
         renderEmptyState={() => <div className="ui-table__empty">没有符合条件的部署记录</div>}
       />
-    </div>
+    </Stack>
   );
 }

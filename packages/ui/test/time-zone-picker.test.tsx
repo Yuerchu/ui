@@ -4,6 +4,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimeZonePicker } from "../src/components/time-zone-picker/time-zone-picker";
+import { UIProvider } from "../src/lib/ui-provider";
 
 afterEach(cleanup);
 
@@ -48,5 +49,26 @@ describe("TimeZonePicker", () => {
     expect(first.textContent).toContain("当前时区");
     fireEvent.click(screen.getByRole("option", { name: /Kolkata/ }));
     expect(onChange).toHaveBeenCalledWith("Asia/Kolkata");
+  });
+
+  it("英文界面下 Asia/Taipei 按 regionPolicy 规范为 Taipei Standard Time", () => {
+    const zones = ["Asia/Shanghai", "Asia/Taipei"];
+    const view = render(
+      <UIProvider locale="en-US">
+        <TimeZonePicker timeZones={zones} at={AT} />
+      </UIProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Time zone/ }));
+    const cnTexts = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(cnTexts.some((t) => t?.includes("Taipei") && t.includes("Taipei Standard Time"))).toBe(true);
+    expect(cnTexts.some((t) => t?.includes("Taiwan Standard Time"))).toBe(false);
+
+    view.rerender(
+      <UIProvider locale="en-US">
+        <TimeZonePicker timeZones={zones} at={AT} regionPolicy="standard" />
+      </UIProvider>,
+    );
+    const stdTexts = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(stdTexts.some((t) => t?.includes("Taipei") && t.includes("Taiwan Standard Time"))).toBe(true);
   });
 });

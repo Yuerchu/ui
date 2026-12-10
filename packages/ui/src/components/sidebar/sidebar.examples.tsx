@@ -106,8 +106,8 @@ export function Inset() {
         embedded
         variant="inset"
         sidebar={
-          <Sidebar aria-label="教务侧边栏" header={<Link variant="standalone" href="/">教务管理平台</Link>}>
-            <NavList aria-label="教务导航" currentHref="/components/sidebar">
+          <Sidebar aria-label="教务内嵌侧边栏" header={<Link variant="standalone" href="/">教务管理平台</Link>}>
+            <NavList aria-label="教务内嵌导航" currentHref="/components/sidebar">
               <NavItem href="/components/sidebar">成绩审核</NavItem>
               <NavItem href="/components/table">考务安排</NavItem>
             </NavList>

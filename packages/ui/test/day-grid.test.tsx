@@ -3,7 +3,7 @@
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DayGrid } from "../src/components/day-grid/day-grid";
+import { CountGrid, DayGrid } from "../src/components/day-grid/day-grid";
 
 afterEach(cleanup);
 
@@ -40,5 +40,48 @@ describe("DayGrid", () => {
   it("未悬停或聚焦时底部显示总数", () => {
     render(<DayGrid aria-label="提交" data={DATA} end="2026-11-07" weeks={2} formatCount={(n) => `${n} 次提交`} />);
     expect(screen.getByText("最近 2 周共 14 次提交")).toBeTruthy();
+  });
+});
+
+describe("CountGrid", () => {
+  const rows = [
+    { id: "mon", label: "周一" },
+    { id: "tue", label: "周二" },
+    { id: "wed", label: "周三" },
+  ];
+  const cols = [
+    { id: "13", label: "13 时", shortLabel: "13" },
+    { id: "14", label: "14 时", shortLabel: "14" },
+    { id: "15", label: "15 时", shortLabel: "15" },
+  ];
+
+  it("任意行列计数网格：读出“周三 14 时，12 次”，支持二维方向键漫游与 Home/End", () => {
+    render(
+      <CountGrid
+        aria-label="调用热力图"
+        rows={rows}
+        columns={cols}
+        thresholds={[1, 4, 8, 12]}
+        value={(r, c) => (r === "wed" && c === "14" ? 12 : r === "mon" && c === "13" ? 2 : 0)}
+      />,
+    );
+    const target = screen.getByRole("gridcell", { name: "周三 14 时，12 次" });
+    expect(target.getAttribute("data-level")).toBe("4");
+
+    const first = screen.getByRole("gridcell", { name: "周一 13 时，2 次" });
+    expect(first.getAttribute("tabindex")).toBe("0");
+    act(() => first.focus());
+    expect(screen.getByText("周一 13 时，2 次")).toBeTruthy();
+
+    fireEvent.keyDown(first, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(target);
+    expect(screen.getByText("周三 14 时，12 次")).toBeTruthy();
+
+    fireEvent.keyDown(target, { key: "End" });
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("周三 15 时，0 次");
+    fireEvent.keyDown(document.activeElement!, { key: "Home" });
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("周三 13 时，0 次");
   });
 });

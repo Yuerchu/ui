@@ -1,6 +1,7 @@
 "use client";
 
 import { HoldButton } from "./hold-button";
+import { Stack } from "../stack/stack";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -20,7 +21,7 @@ export function Basic() {
  */
 export function Sizes() {
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+    <Stack direction="horizontal" align="center" wrap>
       <HoldButton size="sm" actionLabel="清空本地缓存" onConfirm={() => {}}>
         按住清空缓存
       </HoldButton>
@@ -30,6 +31,6 @@ export function Sizes() {
       <HoldButton size="lg" duration={2000} actionLabel="解散当前团队" onConfirm={() => {}}>
         按住解散团队
       </HoldButton>
-    </div>
+    </Stack>
   );
 }

@@ -19,8 +19,12 @@ import "./toggle-button.css";
  */
 
 export interface ToggleButtonProps {
-  /** 按钮显示文字；状态切换时名称保持稳定，并通过 aria-pressed 播报是否已选中。 */
-  children: string;
+  /** 按钮显示文字；状态切换时名称保持稳定，并通过 aria-pressed 播报是否已选中。省略时渲染为方形纯图标开关，此时必须提供 `aria-label` 或 `aria-labelledby`。 */
+  children?: string;
+  /** 纯图标开关的无障碍名称；有可见文字时默认直接使用 `children`。 */
+  "aria-label"?: string;
+  /** 关联外部可见标签元素的 ID，用于纯图标开关的无障碍命名。 */
+  "aria-labelledby"?: string;
   /** 当前选中状态（受控）。 */
   isSelected?: boolean;
   /**
@@ -59,6 +63,8 @@ export interface ToggleButtonProps {
 /** 复用 Button 的焦点与等待状态管理，结合 AnimatedNumber 呈现计数变化，并在保存失败时以 assertive 播报恢复提示。 */
 export function ToggleButton({
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   isSelected,
   defaultSelected = false,
   count,
@@ -111,6 +117,21 @@ export function ToggleButton({
     setOwnCount(nextCount);
     onChange?.(next, nextCount);
   };
+  const hasText = children !== undefined && children !== "";
+  const content =
+    hasText || displayed !== null ? (
+      <>
+        {hasText ? <span className="ui-toggle-button__label">{children}</span> : null}
+        {displayed !== null ? (
+          <>
+            <span className="ui-toggle-button__count" aria-hidden="true">
+              <AnimatedNumber value={displayed} />
+            </span>
+            <VisuallyHidden id={countId}>{t.count({ count: format.format(displayed) })}</VisuallyHidden>
+          </>
+        ) : null}
+      </>
+    ) : undefined;
   return (
     <Button
       ref={ref}
@@ -120,18 +141,13 @@ export function ToggleButton({
       isDisabled={isDisabled}
       isPending={optimistic !== null}
       aria-pressed={selected}
-      aria-label={children}
-      aria-describedby={displayed === null ? "" : countId}
+      aria-label={ariaLabel ?? (hasText ? children : undefined)}
+      aria-labelledby={ariaLabelledby}
+      aria-describedby={displayed === null ? undefined : countId}
       onPress={toggle}
       icon={icon}
     >
-      <span className="ui-toggle-button__label">{children}</span>
-      {displayed !== null ? (
-        <>
-          <span className="ui-toggle-button__count" aria-hidden="true"><AnimatedNumber value={displayed} /></span>
-          <VisuallyHidden id={countId}>{t.count({ count: format.format(displayed) })}</VisuallyHidden>
-        </>
-      ) : null}
+      {content}
     </Button>
   );
 }

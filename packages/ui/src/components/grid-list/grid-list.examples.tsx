@@ -11,6 +11,7 @@ import { Menu, MenuItem, MenuTrigger } from "../menu/menu";
 import { SelectionBar } from "../selection-bar/selection-bar";
 import { toast } from "../toast/toast";
 import { GridList, GridListItem } from "./grid-list";
+import { Grid as LayoutGrid } from "../grid/grid";
 
 const FILES = [
   { id: "a", name: "季度报告.pdf", meta: "2.4 MB · 昨天" },
@@ -85,14 +86,14 @@ const count = (selection: Selection, total: number) => (selection === "all" ? to
 export function Marquee() {
   const [selected, setSelected] = useState<Selection>(new Set());
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%" }}>
-      <div style={{ display: "grid", height: 260 }}>
+    <LayoutGrid gap={2} style={{ width: "100%" }}>
+      <LayoutGrid style={{ height: 260 }}>
         <GridList aria-label="照片" items={PHOTOS} selectionMode="multiple" allowsMarqueeSelection selectedKeys={selected} onSelectionChange={setSelected}>
           {(photo) => <GridListItem textValue={photo.name} description={photo.meta}>{photo.name}</GridListItem>}
         </GridList>
-      </div>
+      </LayoutGrid>
       <p>已选 {count(selected, PHOTOS.length)} 张</p>
-    </div>
+    </LayoutGrid>
   );
 }
 
@@ -102,16 +103,16 @@ export function Marquee() {
 export function MarqueeVirtual() {
   const [selected, setSelected] = useState<Selection>(new Set());
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%" }}>
+    <LayoutGrid gap={2} style={{ width: "100%" }}>
       <Virtualizer layout={ListLayout} layoutOptions={{ rowHeight: 44 }}>
-        <div style={{ display: "grid", height: 260 }}>
+        <LayoutGrid style={{ height: 260 }}>
           <GridList aria-label="构建记录" items={LOGS} selectionMode="multiple" allowsMarqueeSelection selectedKeys={selected} onSelectionChange={setSelected}>
             {(log) => <GridListItem>{log.name}</GridListItem>}
           </GridList>
-        </div>
+        </LayoutGrid>
       </Virtualizer>
       <p>已选 {count(selected, LOGS.length)} 条</p>
-    </div>
+    </LayoutGrid>
   );
 }
 
@@ -160,7 +161,7 @@ export function Swipe() {
 export function Loading() {
   const [isLoading, setLoading] = useState(true);
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)" }}>
+    <LayoutGrid>
       <div>
         <Button variant="secondary" size="sm" onPress={() => setLoading((v) => !v)}>
           {isLoading ? "加载完成" : "重新加载"}
@@ -173,7 +174,7 @@ export function Loading() {
           </GridListItem>
         )}
       </GridList>
-    </div>
+    </LayoutGrid>
   );
 }
 

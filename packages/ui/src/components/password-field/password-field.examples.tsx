@@ -74,6 +74,25 @@ export function SavedPassword() {
 }
 
 /**
+ * 密钥与访问令牌配置：传入 `autoComplete="secret"`，避免浏览器或密码管理器将其保存为站点登录密码或主动建议生成强密码。
+ */
+export function Secret() {
+  return (
+    <form onSubmit={(e) => e.preventDefault()}>
+      <PasswordField
+        label="对象存储访问密钥"
+        name="storage-secret"
+        autoComplete="secret"
+        placeholder="sk-live-..."
+        description="仅保存在当前工作区，不会触发浏览器密码保存提示。"
+        isRequired
+      />
+      <Button type="submit">保存密钥</Button>
+    </form>
+  );
+}
+
+/**
  * 禁用状态：切换按钮同步禁用。
  */
 export function Disabled() {

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, CopyIcon, MinusIcon, PlusIcon } from "../../lib/icons";
 import { Button } from "../button/button";
 import { ButtonGroup } from "./button-group";
+import { Grid } from "../grid/grid";
+import { Stack } from "../stack/stack";
 
 /**
  * 将一组关联的记录操作拼接为按钮栏，组内按钮默认带边框并各自占用一个 Tab 焦点位。
@@ -31,7 +33,7 @@ export function IconOnly() {
   const [page, setPage] = useState(3);
   const [zoom, setZoom] = useState(100);
   return (
-    <div style={{ display: "flex", flexDirection: "row", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+    <Stack direction="horizontal" gap={4} align="center" wrap>
       <ButtonGroup aria-label="翻页" size="sm">
         <Button icon={<ChevronLeftIcon />} aria-label="上一个" isDisabled={page <= 1} onPress={() => setPage((p) => p - 1)} />
         <Button icon={<ChevronRightIcon />} aria-label="下一个" isDisabled={page >= 9} onPress={() => setPage((p) => p + 1)} />
@@ -42,7 +44,7 @@ export function IconOnly() {
         <Button onPress={() => setZoom(100)}>{zoom}%</Button>
         <Button icon={<PlusIcon />} aria-label="放大" onPress={() => setZoom((z) => Math.min(200, z + 10))} />
       </ButtonGroup>
-    </div>
+    </Stack>
   );
 }
 
@@ -51,7 +53,7 @@ export function IconOnly() {
  */
 export function SizesAndDisabled() {
   return (
-    <div style={{ display: "grid", gap: 12, justifyItems: "start" }}>
+    <Grid justifyItems="start">
       <ButtonGroup aria-label="快捷编辑（小）" size="sm">
         <Button>撤销</Button>
         <Button>重做</Button>
@@ -71,6 +73,6 @@ export function SizesAndDisabled() {
         <Button>调整角色</Button>
         <Button>移出团队</Button>
       </ButtonGroup>
-    </div>
+    </Grid>
   );
 }

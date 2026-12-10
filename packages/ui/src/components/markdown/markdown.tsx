@@ -36,8 +36,10 @@ export interface MarkdownProps {
    * @default 3
    */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-  /** 自定义代码块渲染器（可用于接入服务端语法高亮）；未传入时默认使用 CodeBlock。 */
-  renderCode?: (code: string, language: string | undefined) => ReactNode;
+  /** 为渲染出的标题生成 `id` 属性；传入后可与 `TableOfContents` 配合实现页内目录定位。 */
+  getHeadingId?: (text: string, depth: number) => string | undefined;
+  /** 自定义代码块渲染器（可用于接入服务端语法高亮）；未传入时默认使用 CodeBlock。`ariaLabel` 为当前文档内去重后的默认区域名称。 */
+  renderCode?: (code: string, language: string | undefined, ariaLabel?: string) => ReactNode;
   /** 自定义引用角标渲染函数；传入后正文中的 `[1]`、`[2]` 等引用编号（链接与代码内除外）会交由其渲染。 */
   renderCitation?: (index: number) => ReactNode;
   /**
@@ -117,6 +119,35 @@ function isOpening(text: string, offset: number, marker: string) {
 
 type MdNode = { type: string; value?: string; children?: MdNode[]; data?: Record<string, unknown> };
 
+/** rehype 插件：同一篇文档里出现多个表格或同语言代码块时追加序号，保证每个 region 地标名称唯一（WCAG landmark-unique） */
+function rehypeUniqueLandmarks() {
+  return (tree: HastNode) => {
+    const tables: HastNode[] = [];
+    const codesByLang = new Map<string, HastNode[]>();
+    const walk = (node: HastNode) => {
+      if (node.tagName === "table") tables.push(node);
+      else if (node.tagName === "pre") {
+        const code = node.children?.find((c) => c.tagName === "code");
+        const classes = (code?.properties?.className as string[] | undefined) ?? [];
+        const lang = classes.find((c) => c.startsWith("language-"))?.slice("language-".length) ?? "";
+        const list = codesByLang.get(lang);
+        if (list) list.push(node);
+        else codesByLang.set(lang, [node]);
+      }
+      if (node.children) for (const child of node.children) walk(child);
+    };
+    walk(tree);
+    const mark = (nodes: HastNode[]) => {
+      if (nodes.length <= 1) return;
+      nodes.forEach((n, idx) => {
+        n.properties = { ...n.properties, dataLandmarkIndex: String(idx + 1) };
+      });
+    };
+    mark(tables);
+    for (const list of codesByLang.values()) mark(list);
+  };
+}
+
 /** remark 插件：普通文字里的 [n] 拆出来，变成 cite-ref 元素（链接文字、代码不处理） */
 function remarkCitations() {
   const walk = (node: MdNode) => {
@@ -139,11 +170,12 @@ function remarkCitations() {
 }
 
 /** 宽表格横向滚动：滚动区域要能用键盘聚焦（同 CodeBlock） */
-function Table({ children }: { children?: ReactNode }) {
+function Table({ children, index }: { children?: ReactNode; index?: string }) {
   const t = useStrings(markdownStrings);
   const { focusProps, isFocusVisible } = useFocusRing();
+  const label = index ? `${t.table} ${index}` : t.table;
   return (
-    <div {...focusProps} className="ui-markdown__table" role="region" aria-label={t.table} tabIndex={0} data-focus-visible={isFocusVisible || undefined}>
+    <div {...focusProps} className="ui-markdown__table" role="region" aria-label={label} tabIndex={0} data-focus-visible={isFocusVisible || undefined}>
       <table>{children}</table>
     </div>
   );
@@ -153,16 +185,18 @@ const isExternal = (href: string | undefined) => !!href && /^https?:\/\//i.test(
 
 function components(
   headingLevel: number,
+  getHeadingId: MarkdownProps["getHeadingId"],
   renderCode: MarkdownProps["renderCode"],
   renderCitation: MarkdownProps["renderCitation"],
   t: (typeof markdownStrings)["zh-CN"],
 ): Components {
   const heading =
     (depth: number) =>
-    ({ children }: { children?: ReactNode } & ExtraProps) => {
+    ({ children, node }: { children?: ReactNode } & ExtraProps) => {
       const Tag = `h${Math.min(6, headingLevel + depth - 1)}` as "h1";
+      const id = getHeadingId?.(textOf(node as HastNode | undefined), depth);
       return (
-        <Tag className="ui-markdown__heading" data-depth={depth}>
+        <Tag id={id} className="ui-markdown__heading" data-depth={depth}>
           {children}
         </Tag>
       );
@@ -180,14 +214,21 @@ function components(
       </Link>
     ),
     pre: ({ node }) => {
-      const code = (node as HastNode | undefined)?.children?.find((c) => c.tagName === "code");
+      const preNode = node as HastNode | undefined;
+      const code = preNode?.children?.find((c) => c.tagName === "code");
       const classes = (code?.properties?.className as string[] | undefined) ?? [];
       const language = classes.find((c) => c.startsWith("language-"))?.slice("language-".length);
+      const index = preNode?.properties?.dataLandmarkIndex as string | undefined;
+      const baseLabel = language ? t.codeIn({ language }) : t.code;
+      const ariaLabel = index ? `${baseLabel} ${index}` : baseLabel;
       // 结尾的换行是 Markdown 语法带进来的，代码本身没有
       const text = textOf(code).replace(/\n$/, "");
-      return renderCode ? <>{renderCode(text, language)}</> : <CodeBlock code={text} aria-label={language ? t.codeIn({ language }) : t.code} />;
+      return renderCode ? <>{renderCode(text, language, ariaLabel)}</> : <CodeBlock code={text} aria-label={ariaLabel} />;
     },
-    table: ({ children }) => <Table>{children}</Table>,
+    table: ({ children, node }) => {
+      const index = (node as HastNode | undefined)?.properties?.dataLandmarkIndex as string | undefined;
+      return <Table index={index}>{children}</Table>;
+    },
     // 任务列表的勾选框：只读的状态，不是能点的控件。图标给眼睛看，文字给读屏
     input: ({ checked, type }) =>
       type === "checkbox" ? (
@@ -211,6 +252,7 @@ export function Markdown({
   children,
   isStreaming = false,
   headingLevel = 3,
+  getHeadingId,
   renderCode,
   renderCitation,
   isLoading,
@@ -220,12 +262,13 @@ export function Markdown({
 }: MarkdownProps) {
   const t = useStrings(markdownStrings);
   const loadingLabel = loadingLabelProp === undefined ? t.loading : loadingLabelProp;
-  const map = useMemo(() => components(headingLevel, renderCode, renderCitation, t), [headingLevel, renderCode, renderCitation, t]);
+  const map = useMemo(() => components(headingLevel, getHeadingId, renderCode, renderCitation, t), [headingLevel, getHeadingId, renderCode, renderCitation, t]);
   const plugins = useMemo(() => (renderCitation ? [remarkGfm, remarkCitations] : [remarkGfm]), [renderCitation]);
+  const rehypePlugins = useMemo(() => [rehypeUniqueLandmarks], []);
   const text = isStreaming ? completePartialMarkdown(children) : children;
   const body = (
     <div className={className ? `ui-markdown ${className}` : "ui-markdown"} data-streaming={isStreaming || undefined}>
-      <ReactMarkdown remarkPlugins={plugins} components={map}>
+      <ReactMarkdown remarkPlugins={plugins} rehypePlugins={rehypePlugins} components={map}>
         {text}
       </ReactMarkdown>
     </div>

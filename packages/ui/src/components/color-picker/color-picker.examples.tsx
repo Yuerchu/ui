@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ColorPicker } from "./color-picker";
+import { Grid } from "../grid/grid";
 
 const presets = [
   { value: "#2563eb", label: "海蓝" },
@@ -15,10 +16,10 @@ const presets = [
 export function Basic() {
   const [value, setValue] = useState("#2563eb");
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "100%", maxWidth: 280 }}>
+    <Grid style={{ width: "100%", maxWidth: 280 }}>
       <ColorPicker label="文件夹颜色" value={value} onChange={setValue} presets={presets} />
       <output>当前值：{value}</output>
-    </div>
+    </Grid>
   );
 }
 

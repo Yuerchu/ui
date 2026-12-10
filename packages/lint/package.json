@@ -1,15 +1,43 @@
 {
   "name": "@yuerchu/lint",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "ESLint and Stylelint rules and consumer presets for Yuerchu UI",
   "license": "Apache-2.0",
   "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "exports": {
+    "./app": "./src/app.ts",
     "./eslint": "./src/eslint/index.ts",
     "./stylelint": "./src/stylelint/index.ts",
     "./meta": "./src/meta.ts"
   },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./app": {
+        "types": "./dist/app.d.ts",
+        "default": "./dist/app.js"
+      },
+      "./eslint": {
+        "types": "./dist/eslint/index.d.ts",
+        "default": "./dist/eslint/index.js"
+      },
+      "./stylelint": {
+        "types": "./dist/stylelint/index.d.ts",
+        "default": "./dist/stylelint/index.js"
+      },
+      "./meta": {
+        "types": "./dist/meta.d.ts",
+        "default": "./dist/meta.js"
+      }
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },

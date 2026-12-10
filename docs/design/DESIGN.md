@@ -1,43 +1,51 @@
 # 组件库设计规范
 
-> 更新：2026-11-04（目录和文档格式与仓库现状对齐）
+> 更新：2026-12-03
 
 ## 1. 定位
 
-- 为自有产品建立统一视觉规范与可复用基础层的组件库，核心基础组件、样式 token、设计规范与检查器以 Apache License 2.0 协议开源；业务区块（Blocks）、页面模板（Templates）与 AI 套件保留在内部，仅在文档站做视觉规范展示。
-- 所有组件按本规范统一设计与实现，保持一致的语义 token、无障碍语义与克制动效。
+- `@yuerchu/ui` 是基于 React Aria Components、纯 CSS 语义 token 与 React 19+ 的组件库。
+- 核心基础组件、样式 token、设计规范、检查器与公共工具以 Apache License 2.0 协议开源；业务区块（Blocks）、页面模板（Templates）与 AI 套件保留在内部，文档站提供在线预览。
 
 ## 2. 技术栈
 
 | 层 | 选择 | 说明 |
 |---|---|---|
-| 框架 | **Next.js（App Router）+ React 19+** | 不考虑 Vite 等其他框架 |
-| 交互与无障碍 | **react-aria-components** | 焦点、键盘、ARIA、弹层定位、国际化全部交给它 |
-| 样式 | **纯 CSS + CSS 变量 + data 属性** | 组件不依赖 Tailwind；项目代码可继续用 Tailwind |
-| 动画 | CSS transition / keyframes；内容替换、尺寸跟随内容、离开动画、共享高亮用 Motion（`motion`） | 数值统一来自 `lib/motion-tokens.ts`（见 §5.2、§5.5） |
-| 图标 | Keyline Icons（MIT） | 组件库内部只内置少量图标 |
-| 正文字体 | 思源黑体 Noto Sans SC（可变字体，OFL） | 临时方案，找到更合适的再换 |
-| 等宽字体 | Maple Mono（OFL） | |
-| 分发 | 自建 shadcn registry | `npx shadcn add` 文档站 `/r/<名称>.json`（公开基础组件免令牌，内部条目令牌鉴权） |
+| 框架 | **React 19+** | 不绑定特定应用框架；Next.js（App Router）使用 `NextUIProvider`，Vite / Tauri 等项目使用 `UIProvider` 传入路由函数 |
+| 交互与无障碍 | **react-aria-components** | 焦点、键盘、ARIA、弹层定位、国际化统一由它处理 |
+| 样式 | **纯 CSS + CSS 变量 + data 属性** | 组件不依赖 Tailwind；业务项目可自由搭配 Tailwind、CSS Modules 或原生 CSS |
+| 动画 | CSS transition / keyframes + Motion（`motion`） | 内容替换、尺寸跟随内容、离开动画、共享高亮使用 Motion；数值统一来自 `lib/motion-tokens.ts`（见 §5.2、§5.5） |
+| 图标 | 内置 SVG 图标（`lib/icons.tsx`） | 内部常用界面图标统一收拢在 `lib/icons.tsx`，不依赖外部图标包；业务代码可自行搭配 Keyline Icons（MIT）等图标库 |
+| 正文字体 | 思源黑体 Noto Sans SC（可变字体，OFL） | 通过 `@fontsource-variable/noto-sans-sc` 按需引入 |
+| 等宽字体 | Maple Mono（OFL） | 通过 `@fontsource/maple-mono` 按需引入 |
+| 分发 | 自建 shadcn registry | `npx shadcn add` 从文档站 `/r/<名称>.json` 安装（公开基础组件免令牌，内部条目令牌鉴权） |
 
 ## 3. 目录结构
 
-仓库里每个组件四个文件（`ui/struct-files` 强制）。registry 分给使用方的是 `.tsx` 和 `.css`；`.md` 和 `.examples.tsx` 只给文档站。
+仓库里每个组件包含四个核心文件（由 `ui/struct-files` 检查），有内置界面文案的组件另附 `<名称>.strings.ts`。registry 分发给使用方的是 `.tsx`、`.css` 和 `.strings.ts`；`.md` 和 `.examples.tsx` 供文档站与测试使用。
 
 ```
 packages/ui/src/
   components/<名称>/
     <名称>.tsx           # "use client"，组件 + props 类型 + TSDoc
     <名称>.css           # 样式，写在 @layer components 里
+    <名称>.strings.ts    # 可选，内置中英文文案表
     <名称>.md            # 何时使用 / 无障碍（何时不用 / 键盘 / 动效按需写）
     <名称>.examples.tsx  # 示例：每个导出就是一个示例
   styles/
     tokens.css           # 基础色板 + 语义 token + 形状 / 字号 / 间距 / 动效
-    base.css             # 焦点、选区、字体等全局规则
+    base.css             # 焦点、选区、字体、滚动条等全局规则
+    index.css            # 样式总入口（导入 base.css 与 tokens.css）
   lib/
-    fonts.ts
-    next-ui-provider.tsx # Next.js 适配（组件库里唯一导入 next 的文件）
-    ui-provider.tsx      # 语言 + 路由 + 提示区域
+    ui-provider.tsx      # 语言 + 路由 + Toast 区域
+    next-ui-provider.tsx # Next.js 路由适配（组件库里唯一导入 next 的文件）
+    fonts.ts             # 字体引入入口
+    icons.tsx            # 组件库内置界面图标
+    motion-tokens.ts     # 动效数值唯一来源（用于生成 tokens.css 动效段）
+    motion.ts            # useMotionTokens / currentMotionTokens
+    display-settings.ts  # 主题与动效运行时切换（useDisplaySettings）
+    display-settings-script.ts # 首屏绘制前恢复主题与动效的内联脚本
+    i18n.ts / format.ts / announce.ts / copy.ts / class-name.ts 等公共工具
 ```
 
 完整 workspace（`packages/lint`、`packages/docgen`、`apps/docs`）见 §12.2。
@@ -72,6 +80,7 @@ packages/ui/src/
 | `--border-hover` | neutral-400 | neutral-600 | `--border-strong` 悬停时的边框 |
 | `--border-control` | neutral-500 | neutral-500 | 输入框（含 TagField、OtpField、MentionField）、Select 触发器、勾选框、单选、开关关闭态的边框。边框就是这类控件的轮廓，需要 3:1（WCAG 1.4.11），`--border-strong` 不够 |
 | `--border-control-hover` | neutral-600 | neutral-400 | `--border-control` 悬停时的边框（亮色更深、暗色更浅，总比静止时显眼） |
+| `--scrollbar-thumb` | = `--border-hover` | = `--border-hover` | 全站细滚动条滑块颜色 |
 | `--text` | neutral-950 | neutral-50 | 正文 |
 | `--text-secondary` | neutral-550（oklch 52%） | neutral-400 | 次要文字。neutral-500 在 neutral-100 上只有 4.34、在 danger 浅底上只有 3.98，所以加了一级不在 Tailwind 色阶上的 550 |
 | `--text-muted` | neutral-400 | neutral-500 | **仅限**禁用态（对比度 2.59，WCAG 对禁用态豁免）。占位文字是要读的，用 `--text-secondary` |
@@ -84,11 +93,13 @@ packages/ui/src/
 | `--accent-strong` | blue-700 | blue-300 | 强调文字 |
 | `--accent-subtle` | blue-500 · 12% | blue-400 · 16% | 浅蓝底 |
 | `--accent-fg` | white | neutral-950 | 实心强调色块上的文字 |
+| `--accent-glint` | white | white | 强调色块上的白色高光（亮暗模式均为白色，如滑块末端刻度） |
 | `--accent-solid` / `-hover` | blue-600 / 700 | blue-400 / 300 | 带文字的实心强调色块，`data-control="accent"` 的开启态。白字在 blue-500 上只有 3.7，不够正文的 4.5 |
 | `--info-bg` / `--info-fg` | neutral-100 / neutral-600 | neutral-800 / neutral-300 | info 状态，**用中性灰** |
 | `--success-bg` / `--success-fg` | green-500 · 12% / green-800 | green-400 · 16% / green-300 | |
-| `--warning-bg` / `--warning-fg` | amber-500 · 12% / amber-700 | amber-400 · 16% / amber-300 | |
+| `--warning-bg` / `--warning-fg` | amber-500 · 12% / amber-800 | amber-400 · 16% / amber-300 | 亮色用 amber-800，确保叠在选中灰底上仍满足 4.5 |
 | `--danger` / `--danger-bg` / `--danger-fg` | red-600 / red-500 · 12% / red-700 | red-400 / red-400 · 16% / red-300 | |
+| `--overlay` | 黑 32% | 黑 60% | 对话框、抽屉背后的遮罩层 |
 
 半透明底色统一用 `color-mix(in srgb, <色> <比例>, transparent)`。
 
@@ -141,7 +152,7 @@ packages/ui/src/
 
 兄弟元素之间的间距用 flex / grid 的 `gap`，不用逐个元素加 margin。
 
-**页面区块**（官网、落地页这类长页面，见 `BLOCKS.md`）另有一组随视口缩放的值，block 的 CSS 只用这些：
+**页面区块**（官网、落地页等长页面）另有一组随视口缩放的间距与宽度变量：
 
 | token | 值 | 用途 |
 |---|---|---|
@@ -171,6 +182,7 @@ packages/ui/src/
 | `--text-small` | 13 / 20 | 400 | 次要信息、表格 |
 | `--text-small-medium` | 13 / 20 | 500 | sm 按钮、紧凑标签 |
 | `--text-caption` | 12 / 18 | 400 | 说明文字、徽章、时间 |
+| `--text-code` | 13 / 20 | 400 | 代码块（使用 `--font-mono`） |
 | `--text-emoji` | 22 / 30 | 400 | 单个表情字形；用系统 emoji 字体，不加载字体文件 |
 | `--text-label` | 11 / 16 | 500 | 全大写分组标签，加 6% 字距 |
 
@@ -188,8 +200,8 @@ packages/ui/src/
 --font-mono: "Maple Mono", "Noto Sans SC Variable", ui-monospace, monospace;
 ```
 
-- 字体通过 Fontsource 的 npm 包引入（`@fontsource-variable/noto-sans-sc`、`@fontsource/maple-mono`）。这两个包已经切好片，浏览器只下载页面用到的字；字体文件经由 Next.js 打包，从自己的域名加载。
-- 行内代码的字号用 `0.92em` 左右，和思源黑体的字面大小是否匹配见 §14。
+- 字体通过 Fontsource 的 npm 包引入（`@fontsource-variable/noto-sans-sc`、`@fontsource/maple-mono`）。这两个包已完成分片，浏览器只下载页面用到的字符子集，经由应用构建工具打包并从同源加载。
+- 行内代码的字号用 `0.92em` 左右，和思源黑体的字面大小是否匹配见 §13。
 - **等宽字体默认关闭连字**（`font-variant-ligatures: none`），避免 API Key、ID、哈希值被误读。代码块可以用 `data-ligatures` 开启。
 - 代码里的中文会回落到思源黑体，不保证和英文对齐。日志面板、终端这类必须严格对齐的组件，以后单独加载 Maple Mono CN（需要切片）。
 - **以后换字体只改 `--font-sans` 一行。** 曾考虑过 MiSans，但它的协议禁止修改字体（切片也算）和单独分发字体文件，所以暂不使用。
@@ -238,7 +250,7 @@ packages/ui/src/
 
 ### 5.1 两种模式
 
-| | 标准 | 减弱 |
+| 行为 | 标准 | 减弱 |
 |---|---|---|
 | 按下反馈 | 颜色变化 + 缩放到 `--press-scale`（0.97） | 只变颜色 |
 | 进场 / 退场 | 淡入 + 位移 / 缩放 | 只淡入淡出，或瞬间切换 |
@@ -264,11 +276,13 @@ packages/ui/src/
 | `--dur-considered` | 480ms | 宽高变化 |
 | `--dur-spin` | 800ms | 加载图标转一圈；减弱模式下放慢到 1600ms，但不停（表示进度，属于必要动效） |
 | `--dur-shimmer` | 1600ms | 骨架屏闪光；纯装饰，减弱模式下为 0（停止） |
+| `--dur-linger` | 1200ms | 数值变化差值提示（如 `+18`）的停留时长；减弱模式下保持不变 |
 | `--dur-marquee` | 40000ms | 标志墙这类横向滚动走一圈；纯装饰，减弱模式下为 0（不滚），并且必须能暂停（WCAG 2.2.2） |
 | `--dur-carousel` | 5000ms | 轮播自动翻页间隔；减弱模式下为 0（不自动翻页），手动控制仍可用 |
-| `--ease-standard` / `--ease-enter` / `--ease-exit` | 三次贝塞尔 | 已在屏幕上的变化 / 进场 / 退场 |
+| `--ease-standard` / `--ease-enter` / `--ease-exit` / `--ease-linear` | 三次贝塞尔 / linear | 已在屏幕上的变化 / 进场 / 退场 / 循环动画 |
 | `--ease-spring` + `--dur-spring` | 弹簧 visualDuration 0.35s、bounce 0（不回弹） | 位移、缩放以及随内容变化的尺寸。表示状态的控件或数值（开关、宽高、进度等）落位时不冲过头，因为冲过头会短暂显示出不真实的状态 |
 | `--press-scale` | 0.97 | 按下缩放 |
+| `--enter-distance` / `--enter-scale` | 4px / 0.98 | 弹层进场位移与起始缩放；减弱模式下为 0px / 1 |
 | `--swap-blur` / `--swap-distance` / `--swap-scale` | 4px / 4px / 0.6 | 同一位置的内容替换：新内容从模糊中升起或放大，旧内容反向离开 |
 
 规则：
@@ -363,6 +377,7 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 ### 6.5 滚动条
 
 - 全站只有一种滚动条：细（`scrollbar-width: thin`），滑块 `--scrollbar-thumb`，轨道透明。定义在 base.css，整页和所有 `overflow: auto / scroll` 的容器自动使用。
+- 根元素（`html`）和动态增删内容的纵向滚动容器（命令面板、固定表头或虚拟滚动表格、对话框、抽屉、侧边栏、纵向 `ScrollArea` 等）声明 `scrollbar-gutter: stable`，预留滚动条槽位以防止在经典滚动条平台上出现横向跳动；弹窗锁滚动不手写 `padding-right` 补丁。
 - 组件和文档站的 CSS 不写 `scrollbar-width`、`scrollbar-color`、`::-webkit-scrollbar`（`ui/css-scrollbar`）：既不改回浏览器默认，也不另起一套，也不隐藏（A11Y.md §2）。
 - 页面里需要一块固定高度的滚动区域时用 ScrollArea（可聚焦、有名称）；弹层、表格、代码块、侧边栏自带滚动。
 - 浏览器测试检查每个页面上所有可滚动元素（包括整页）都用的是这套滚动条。
@@ -383,12 +398,13 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 - 跨组件的层级只用这三个；组件内部的前后关系（例如标题吸附在内容上面）只用 -1、0、1、2（`ui/css-z-index-token`）。
 - React Aria 的 Popover、Menu、Tooltip 不设 z-index：它们挂在 body 最后，按出现顺序叠在对话框上面。
 - 不另做“比 popover 再往前一层”的浅底表面色：菜单盖在弹层上依靠挂载顺序和 `--z-overlay`，不靠再浅一档的底色。
+- **安全区与浮层偏移**：`tokens.css` 在 `:root` 上提供 `--ui-safe-top` / `-right` / `-bottom` / `-left`（默认读取 `env(safe-area-inset-*, 0px)`）以及 `--ui-toast-top` / `-bottom`、`--ui-notification-top` / `-bottom`。WebView 或桌面外壳需要覆盖安全区与浮层边距时，直接覆写这些根变量，不覆写组件类名。
 
 ### 6.8 托盘壳（Tray）
 
 用于仪表盘列表、设置分组、部署记录这类“多行列表嵌套在托盘容器内”的外壳。Card 是一张包含标题、说明和正文的扁平卡片，而托盘则是一个凹槽：面板紧贴外壳的左、右、底三边，只在顶部留出一条标题带。组件 API 保持具名导出（`Tray`、`TrayPanel`、`TrayRow` 等），不采用点号复合写法。
 
-做成组件时照这些写：
+组件实现遵循以下规则：
 
 - **三边贴齐、顶边露出。** 外壳用来承托内部面板，而不是在四周画一圈描边。标题带不另铺底色，底下也不加分隔线，顶上露出的那一条本身就是标题区域。
 - **底角不画。** 面板底角由壳的 `overflow` 裁到外壳圆角。
@@ -404,9 +420,9 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 |---|---|---|
 | `variant` | `primary` / `secondary` / `ghost` / `destructive` | 不用 `danger` |
 | `size` | `sm` / `md` / `lg` | 默认 `md` |
-| `tone` | `accent` / `info` / `success` / `warning` / `danger` | 徽章、提示条等状态类组件 |
+| `tone` | `neutral` / `accent` / `success` / `warning` / `danger` | 徽章、提示条等状态类组件（具体支持子集以组件 Props 为准；中性信息态用 `neutral`，对应 CSS 变量 `--info-bg` / `--info-fg`） |
 | `icon` / `iconRight` | `ReactNode` | 用法 `icon={<Bell />}`。只有图标没有文字时，必须提供 `aria-label` |
-| `isPending` | `boolean` | 沿用 React Aria 的命名（原计划叫 `loading`）。**保持可聚焦**、拦截点击、聚焦时读屏播报状态变化，由 React Aria 处理 |
+| `isPending` | `boolean` | 沿用 React Aria 的命名。**保持可聚焦**、拦截点击、聚焦时读屏播报状态变化，由 React Aria 处理 |
 | `ref` | | React 19 直接当 prop 传，不用 `forwardRef` |
 | `className` | `string` 或函数 | 接受 React Aria 的函数写法，用 `composeRenderProps` 和 `ui-*` 类名合并 |
 
@@ -416,17 +432,17 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 - **标题类 prop 不叫 `title`**：对话框标题叫 `heading`，分组标题叫 `header`。`title` 和会弹出浏览器原生提示的 HTML 属性同名，`ui/no-title-attr` 分不清组件会不会把它传到 DOM，一律拦下。
 - 沿用 React Aria 的组件结构，不另造一套，例如 `Select` 下面有 `Button`、`SelectValue`、`Popover`、`ListBox`。
 - 受控 / 非受控的命名沿用 React Aria：`value` / `defaultValue` / `onChange`，`isOpen` / `defaultOpen` / `onOpenChange`。
-- 布尔 props 沿用 React Aria 的 `isDisabled`、`isInvalid`（已确认）。和原生 HTML 的 `disabled` 写法不同，但整个库只认这一套。
+- 布尔 props 沿用 React Aria 的 `isDisabled`、`isInvalid`。和原生 HTML 的 `disabled` 写法不同，整个库统一采用这套命名。
 
-### 7.3 Next.js 集成
+### 7.3 框架集成
 
-- 所有组件文件开头写 `"use client"`。
+- 所有组件文件开头写 `"use client"`。在 Vite 等非 RSC 环境中，它只是一条无副作用的指令字符串，不影响构建。
 - 主题和动效切换：根布局在 Next.js 中使用 `next/script`（`beforeInteractive`），在 Vite 中则通过 `transformIndexHtml` 写入 `index.html`，执行 `lib/display-settings-script` 的 `displaySettingsScript()` 以在首次绘制前恢复用户选择；设置界面使用 `lib/display-settings` 的 `useDisplaySettings()`（切换主题时临时关闭所有过渡，使颜色同步变化）。
 - 根布局写 `<html lang="zh-CN">`，和 `UIProvider` 的语言一致：没有 `lang` 时读屏可能用英文语音读中文，字体回落到系统字体时可能选成日文字形。
 - 根布局里放入 `UIProvider` 以固定语言（默认 `zh-CN`，否则 React Aria 会读取浏览器语言，导致服务端渲染与客户端不一致，多选的“和”以及日期格式也会变成英文），并通过 `navigate`（及可选的 `useHref`）接入客户端路由，使组件里的 `href` 不会触发整页刷新。Next.js 项目使用 `lib/next-ui-provider` 的 `NextUIProvider`。
-- **不绑定框架**：组件和 lib 不导入 `next`（兼容 Next.js、Vite 与 Tauri），Next.js 的适配代码只放在 `lib/next-*` 中，并由 lint（`no-restricted-imports`）进行检查。`"use client"` 在其他打包器里只是一句无效字符串，按规范照写即可。
-- 图片直接用 `next/image`，组件库不做抽象。
-- 已知的坑：React Aria 的 Table 在服务端组件里渲染会显示出 0 列，所以 Table 必须放在客户端组件里。
+- **不绑定框架**：组件和公共 `lib` 不导入 `next`（兼容 Next.js、Vite 与 Tauri），Next.js 的适配代码只放在 `lib/next-*` 中，并由 lint（`no-restricted-imports`）进行检查。
+- 图片加载与优化由业务框架自行处理（如 Next.js 的 `next/image` 或原生 `<img>`），组件库不做额外封装。
+- 已知注意事项：在 Next.js RSC 中，React Aria 的 `Table` 需放在客户端组件里渲染，否则服务端无法完整收集列定义。
 
 ### 7.4 加载态：已知的先画，只给数据留位置
 
@@ -508,10 +524,10 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 
 ## 9. 图标
 
-- 组件库内部只内置用到的十来个图标（chevron、check、x、spinner…），SVG 直接写在组件文件里。
-- 组件不依赖 `@keyline-icons/react`；业务代码可以自由使用它。
-- 默认风格：stroke 圆角版，24 网格。需要强调时可以用 two-tone。
-- 图标尺寸由组件 CSS 控制：`width / height: var(--icon-size)`，颜色用 `currentColor`。
+- 组件库内置常用界面图标（chevron、check、x、spinner 等），统一放在 `packages/ui/src/lib/icons.tsx`，按需以具名组件引入，组件自身不直接手写零散 SVG。
+- 组件库不依赖 `@keyline-icons/react`；业务代码可以自由使用 Keyline Icons 或其他图标库。
+- 内置图标统一采用 stroke 圆角风格、24 网格，并默认附带 `aria-hidden="true"`。
+- 图标尺寸由组件 CSS 控制：`width / height: var(--icon-size)`，颜色继承 `currentColor`。
 
 ## 10. 组件文档与文案规范
 
@@ -557,14 +573,14 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 
 ## 11. AI 规则文档
 
-本仓库的规则写在根目录 `AGENTS.md`，不要在这里维护第二份。使用方项目装组件库时，把其中的“UI 规则”一节复制过去。
+主开发仓的 AI 协作规则维护在根目录 `AGENTS.md`，规范正文不重复维护第二份。使用方项目接入本组件库时，可将语义 token、React Aria 状态选择器、动效与无障碍约束整理进自己项目的 AI 规则文件。
 
 ## 12. 文档站与单一信息源
 
 ### 12.1 目标
 
-- **文档站自己用这套组件库搭建。** 文档站缺什么组件（侧边导航、目录、代码块、搜索面板），就在组件库里补什么，而不是另写一套。
-- **每条信息只在代码里写一次，其他地方全部生成。** 组件清单、说明、props 表、示例代码、token 表、registry 清单、给 AI 读的 `llms.txt`，全部由构建脚本从源码生成。
+- **文档站使用这套组件库自身搭建。** 侧边导航、目录、代码块、命令面板、表格、Markdown 正文以及主题/动效切换都直接使用组件库自身组件；后续缺少的通用能力继续补入组件库，不另写一套。
+- **每条信息只在源码里维护一次，其余自动生成。** 组件清单、说明、props 表、示例代码、token 表、公开设计文档页面、registry 清单，以及给 AI 读的 `llms.txt`（规划中），都由构建脚本直接从源码和设计文档生成。
 
 ### 12.2 仓库结构（pnpm workspace）
 
@@ -577,8 +593,8 @@ packages/ui/
     button.examples.tsx   # 示例：每个导出就是一个示例
   src/styles/tokens.css   # token 的信息源
 packages/lint/            # ESLint / Stylelint / 结构检查
-packages/docgen/          # 构建脚本：读源码 → 生成 JSON
-apps/docs/                # Next.js 文档站，直接 import @yuerchu/ui
+packages/docgen/          # 构建脚本：读源码 → 生成文档数据与 registry
+apps/docs/                # Next.js 文档站，直接 import @yuerchu/ui（仅主开发仓）
 ```
 
 ### 12.3 每类信息从哪里来
@@ -586,24 +602,25 @@ apps/docs/                # Next.js 文档站，直接 import @yuerchu/ui
 | 信息 | 来源 | 怎么提取 |
 |---|---|---|
 | 组件清单 | `components/` 下的目录 | 扫描目录 |
-| 组件一句话说明、分类、状态 | 组件文件开头带 `@packageDocumentation` 的 TSDoc（`@category`、`@status`） | `packages/docgen` 用 TypeScript 6 编译器 API 提取（原计划用 fumadocs-typescript，但它依赖 TS 7 beta 和 fumadocs-ui，改为自写） |
+| 组件一句话说明、分类、状态 | 组件文件开头带 `@packageDocumentation` 的 TSDoc（`@category`、`@status`） | `packages/docgen` 用 TypeScript 编译器 API 提取 |
 | props 名称、类型、是否必填、说明 | props 类型定义 + 每个字段的 TSDoc | 同上 |
-| props 默认值 | TSDoc 的 `@default` | 同上，并用测试防止和代码不一致（见 12.5） |
-| variant / size 的全部取值 | props 里的联合类型 | 同上；文档站据此自动渲染“全部变体”矩阵和调试面板 |
+| props 默认值 | TSDoc 的 `@default` | 同上，并用测试防止和代码不一致（见 §12.5） |
+| variant / size 的全部取值 | props 里的联合类型 | 同上；供示例覆盖检查使用（文档站自动渲染变体矩阵与调试面板在规划中） |
 | 用法示例 | `*.examples.tsx` | 文档站**渲染**示例组件，同时在构建时读取**同一个文件**的源码，用 Shiki 高亮后展示。展示的代码就是实际运行的代码 |
 | 何时用、键盘、动效 | `*.md` | 文档站直接渲染 |
+| 公开设计规范（设计规范、无障碍、提交检查） | `docs/design/{DESIGN,A11Y,CHECKS}.md` | 构建时提取目录与代码高亮，在文档站使用组件库的 `Markdown`、`CodeBlock` 和 `TableOfContents` 渲染 |
 | 依赖哪些其他组件 | 组件文件里的 import 语句 | 脚本解析 import |
 | token 名称、取值、注释 | `tokens.css` | 用 PostCSS 解析，区分亮色和暗色选择器；对比度在构建时自动计算 |
 
 ### 12.4 一份数据，多处输出
 
 ```
-          ┌→ 文档站页面（组件页、token 页、配色页、对比度表）
+          ┌→ 文档站页面（组件页、规范页、token 页、对比度表）
 源码 → docgen ─┴→ registry.json → /r/*.json（组件安装源，由 Worker 分级分发）
 ```
 
 - **文档站同时托管 registry。** `/r/*.json` 由 Cloudflare Worker 托管；公开基础组件免令牌访问，内部私有条目通过 Bearer token 鉴权。
-- Token、配色、对比度只在文档站 `/tokens` 看，由 `tokens.css` 生成，不另做静态 HTML 样板页。
+- Token、配色、对比度只在文档站 `/tokens` 查看，由 `tokens.css` 生成，不另做静态 HTML 样板页。
 
 ### 12.5 防止信息漂移（CI 检查）
 
@@ -611,34 +628,21 @@ apps/docs/                # Next.js 文档站，直接 import @yuerchu/ui
 - **每个公开的 prop 必须有 TSDoc 说明**，缺了就让 docgen 报错。
 - **默认值检查**：组件把 variant、size 写在 `data-*` 属性上，测试里不传 props 渲染组件，断言 `data-variant`、`data-size` 等于 TSDoc 里 `@default` 写的值。
 - **每个组件目录必须同时有** `.tsx`、`.css`、`.md`、`.examples.tsx` 四个文件。
-- **示例同时也是测试用例**：axe 无障碍扫描和截图对比，跑的就是这些示例。
+- **示例同时也是测试用例**：axe 无障碍扫描、布局与滚动条检查跑的就是这些示例；截图对比在规划中。
 
 ### 12.6 继承自 React Aria 的 props
 
 我们的 props 类型继承了 React Aria，直接展开会有上百个字段。处理方式：
 
 - **完整展示**：本组件自己定义的 props。
-- **折叠展示**：继承来的 props，只列名称，并链接到 React Aria 的文档。
-- 继承来但常用的 props（比如 `isDisabled`、`onPress`），可以在组件的 TSDoc 里用自定义标签点名，提升到主表格里显示。
+- **折叠展示**：继承来的 props，只列名称。
+- 继承来但常用的 props（比如 `isDisabled`、`onPress`），可以在组件的 TSDoc 里用 `@promote` 标签点名，提升到主表格里显示。
 
-### 12.7 文档站反过来需要的组件
+### 12.7 文档站与组件库共建
 
-批次 2 已经用自己的组件搭完文档站：Sidebar / NavList、TableOfContents、CodeBlock、CommandPalette、Tabs、Table、主题和动效切换。之后文档站缺什么，仍然在组件库里补，不另写一套。
+文档站已使用组件库自身的 `Sidebar` / `NavList`、`TableOfContents`、`CodeBlock`、`CommandPalette`、`Markdown`、`Table`、`SegmentedControl` 等组件搭建。后续文档站缺少的通用能力继续在组件库里补齐，不另写一套。
 
-## 13. 核心设计原则汇总
+## 13. 待决事项
 
-- **语义分层**：基础色板 → 语义 token → 可选组件层变量，组件内禁止字面色值与基础色板直引。
-- **角色克制**：Ink 承担主按钮与选中态，Accent（蓝色）只做强调，info 状态采用中性灰。
-- **结构与无障碍**：基于 React Aria Components 统一焦点、键盘与读屏语义，复合组件一律具名导出。
-- **动效双模式与中文排版**：支持系统减弱动效与同心圆角，中文正文不加负字距，表格数值等宽对齐。
-
-## 14. 演进记录
-
-- [x] 提交检查 → 见 `CHECKS.md`
-- [x] 文档站：Next.js App Router 静态导出直接渲染 docgen 生成的数据
-- [x] registry：docgen 从 import 自动生成依赖，文档站 `/r/<名称>.json` 分级托管；安装到使用方的 `components/yuerchu-ui/`，相对导入无需改写
-- [x] 图表配色：`--series-1` 到 `--series-4`
-- [x] `--surface-inset` 写进 `tokens.css` 并接入对比度校验（§4.2）
-- [x] 托盘壳组件（`Tray` / `TrayPanel`，§6.8）
-- [ ] 行内代码的字号、Maple Mono 和思源黑体的字面大小匹配
-- [ ] 正文字体的长期方案
+- [ ] 行内代码的字号以及 Maple Mono 与思源黑体的字面大小匹配
+- [ ] 正文字体的长期方案评估

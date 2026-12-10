@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "../button/button";
 import { Sparkline } from "./sparkline";
+import { Stack } from "../stack/stack";
 
 const dailyDispatches = [1820, 1904, 2210, 2045, 1630, 1210, 1302, 1966, 2130, 2388, 2251, 1720, 1288, 1350, 2041, 2290, 2480, 2402, 1880, 1402, 1466, 2203, 2412, 2630];
 
@@ -44,15 +45,17 @@ const corridors = [
  */
 export function InList() {
   return (
-    <ul style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "100%", maxWidth: 360, margin: 0, padding: 0, listStyle: "none" }}>
+    <Stack as="ul" style={{ width: "100%", maxWidth: 360 }}>
       {corridors.map((s) => (
-        <li key={s.name} style={{ display: "grid", gridTemplateColumns: "6em 1fr 4em", alignItems: "center", gap: "var(--space-3)" }}>
-          <span>{s.name}</span>
-          <Sparkline aria-label={`${s.name}近 7 日班次量`} data={s.data} height={24} />
-          <span style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{s.data.at(-1)}</span>
-        </li>
+        <Stack as="li" key={s.name} direction="horizontal" align="center" gap={3}>
+          <span style={{ width: "6em", flexShrink: 0 }}>{s.name}</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <Sparkline aria-label={`${s.name}近 7 日班次量`} data={s.data} height={24} />
+          </span>
+          <span style={{ width: "4em", flexShrink: 0, textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{s.data.at(-1)}</span>
+        </Stack>
       ))}
-    </ul>
+    </Stack>
   );
 }
 
@@ -62,13 +65,13 @@ export function InList() {
 export function Loading() {
   const [isLoading, setLoading] = useState(true);
   return (
-    <div style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "var(--space-3)" }} aria-busy={isLoading}>
+    <Stack direction="horizontal" align="center" aria-busy={isLoading}>
       <div style={{ width: 160 }}>
         <Sparkline aria-label="近 24 日华东干线日均发车量" data={isLoading ? [] : dailyDispatches} isLoading={isLoading} />
       </div>
       <Button variant="secondary" size="sm" onPress={() => setLoading((v) => !v)}>
         {isLoading ? "加载完成" : "重新加载"}
       </Button>
-    </div>
+    </Stack>
   );
 }

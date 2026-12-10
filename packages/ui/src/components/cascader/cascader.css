@@ -26,6 +26,8 @@
     gap: var(--space-1);
     width: 11rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
 
   .ui-cascader__column + .ui-cascader__column {
@@ -73,6 +75,8 @@
   .ui-cascader__results {
     max-height: 18rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
 
   /* 分栏里选中用底色表示（同一列只有一项），不画勾；箭头靠右 */

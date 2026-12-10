@@ -5,6 +5,7 @@ import { Button } from "../button/button";
 import type { MentionSegment } from "./mention-field";
 import { MentionField, mentionText } from "./mention-field";
 import type { MentionOption } from "./mention-field";
+import { Grid } from "../grid/grid";
 
 const DOCTORS = [
   { id: "u1", label: "张明远", description: "心内科" },
@@ -25,7 +26,7 @@ export function Comment() {
     setSent(`${mentionText(value)}（通知 ${ids.length} 人）`);
   };
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%", maxWidth: 480 }}>
+    <Grid gap={2} style={{ width: "100%", maxWidth: 480 }}>
       <MentionField label="会诊留言" placeholder="输入 @ 提及接诊医生" options={DOCTORS} onChange={setValue} onSubmit={send} />
       <div>
         <Button size="sm" variant="secondary" onPress={send}>
@@ -35,7 +36,7 @@ export function Comment() {
       <p aria-live="polite" style={{ margin: 0, color: "var(--text-secondary)", font: "var(--text-small)" }}>
         {sent ? `已发送：${sent}` : ""}
       </p>
-    </div>
+    </Grid>
   );
 }
 
@@ -66,7 +67,7 @@ export function MultipleTriggers() {
   const [searching, setSearching] = useState(false);
   const [value, setValue] = useState<MentionSegment[]>([]);
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%", maxWidth: 480 }}>
+    <Grid gap={2} style={{ width: "100%", maxWidth: 480 }}>
       <MentionField
         label="预约备注"
         placeholder="@ 提及医生，# 关联检查标签"
@@ -89,7 +90,7 @@ export function MultipleTriggers() {
         onChange={setValue}
       />
       <p style={{ margin: 0, color: "var(--text-secondary)", font: "var(--text-small)" }}>纯文本：{mentionText(value) || "（空）"}</p>
-    </div>
+    </Grid>
   );
 }
 
@@ -107,7 +108,7 @@ export function SlashCommands() {
   const [value, setValue] = useState<MentionSegment[]>([]);
   const [sent, setSent] = useState("");
   return (
-    <div style={{ display: "grid", gap: "var(--space-2)", width: "100%", maxWidth: 480 }}>
+    <Grid gap={2} style={{ width: "100%", maxWidth: 480 }}>
       <MentionField
         label="命令"
         placeholder="输入 / 选择命令"
@@ -118,6 +119,6 @@ export function SlashCommands() {
       <p aria-live="polite" style={{ margin: 0, color: "var(--text-secondary)", font: "var(--text-small)" }}>
         {sent ? `已提交：${sent}` : ""}
       </p>
-    </div>
+    </Grid>
   );
 }

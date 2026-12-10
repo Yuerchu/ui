@@ -234,4 +234,47 @@ describe("NotificationStack", () => {
     ui.rerender(app(false));
     expect(document.activeElement).toBe(trigger);
   });
+
+  it("collapsible 在多条通知时默认叠放，展开与折叠切换可访问性，延后队首时把焦点移给新的队首", () => {
+    const deck = (ids: string[], locale = "zh-CN") => (
+      <I18nProvider locale={locale}>
+        <NotificationStack collapsible>
+          {ids.map((id) => <Request key={id} id={id} />)}
+        </NotificationStack>
+      </I18nProvider>
+    );
+    const ui = render(deck(["甲", "乙", "丙"]));
+    expect(region().hasAttribute("data-collapsed")).toBe(true);
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(card("甲")).toBeTruthy();
+    const toggle = screen.getByRole("button", { name: "展开其余 2 条" });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+
+    // 折叠状态下延后队首（移到末尾）后，焦点应移到新的队首而不是留在被叠起的 inert 卡片上
+    const inspect = within(card("甲")).getByRole("button", { name: "查看" });
+    act(() => inspect.focus());
+    ui.rerender(deck(["乙", "丙", "甲"]));
+    expect(document.activeElement).toBe(card("乙"));
+
+    // 展开后全部卡片都可交互
+    fireEvent.click(toggle);
+    expect(region().hasAttribute("data-collapsed")).toBe(false);
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    const collapse = screen.getByRole("button", { name: "折叠通知" });
+    expect(collapse.getAttribute("aria-expanded")).toBe("true");
+
+    // 英文文案
+    ui.rerender(deck(["乙", "丙", "甲"], "en-US"));
+    expect(screen.getByRole("button", { name: "Collapse notifications" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse notifications" }));
+    expect(screen.getByRole("button", { name: "Show 2 more" })).toBeTruthy();
+
+    // 减少到 1 条时不显示折叠按钮，再次增加到 2 条时重新默认叠放
+    ui.rerender(deck(["乙"]));
+    expect(screen.queryByRole("button", { name: /展开|折叠/ })).toBeNull();
+    expect(region().hasAttribute("data-collapsed")).toBe(false);
+    ui.rerender(deck(["乙", "丁"]));
+    expect(region().hasAttribute("data-collapsed")).toBe(true);
+    expect(screen.getByRole("button", { name: "展开其余 1 条" })).toBeTruthy();
+  });
 });

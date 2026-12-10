@@ -3,6 +3,7 @@
 import { Button } from "../button/button";
 import type { OrderItem } from "./order-card";
 import { OrderCard, OrderDetail } from "./order-card";
+import { Grid } from "../grid/grid";
 
 // 示例缩略图使用内联 SVG 生成，不依赖外部图片资源
 const photo = (bg: string, fg: string) =>
@@ -19,12 +20,12 @@ const CARD: OrderItem = { name: "手写火漆祝福卡", image: photo("#dcfce7",
  */
 export function Cards() {
   return (
-    <div style={{ display: "grid", gap: "var(--space-3)", width: "min(100%, 40rem)" }}>
+    <Grid style={{ width: "min(100%, 40rem)" }}>
       <OrderCard orderNumber="20261112-0391" href="#o1" meta="陌上花房 · 静安店" status={{ label: "配送中", tone: "accent" }} items={[BOUQUET, CAKE, CARD]} total={438}
         actions={<><Button variant="secondary" size="sm">查看配送</Button><Button size="sm">确认收货</Button></>} />
       <OrderCard orderNumber="20261101-1207" href="#o2" meta="麦田手工烘焙" status={{ label: "已完成", tone: "success" }} items={[CAKE]} total={228}
         actions={<Button variant="secondary" size="sm">评价</Button>} />
-    </div>
+    </Grid>
   );
 }
 

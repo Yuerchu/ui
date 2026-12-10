@@ -11,25 +11,31 @@
     font: var(--text-caption);
   }
 
-  /* 放不下时横向滚动（周数多的时候） */
-  .ui-day-grid__months,
-  .ui-day-grid__body {
-    display: flex;
-    gap: var(--ui-day-grid-gap);
-  }
-
+  /* 放不下时横向滚动（周数多或列数多的时候）；表格内部用两列网格让行标签宽度与角落自动对齐 */
   .ui-day-grid__scroll {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
     max-width: 100%;
     overflow-x: auto;
   }
 
+  .ui-day-grid__table {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-1) var(--ui-day-grid-gap);
+    width: max-content;
+  }
+
+  .ui-day-grid__table[data-has-rows] {
+    grid-template-columns: auto 1fr;
+  }
+
+  .ui-day-grid__months {
+    display: flex;
+    gap: var(--ui-day-grid-gap);
+  }
+
   .ui-day-grid__corner,
   .ui-day-grid__weekdays {
-    flex: none;
-    width: var(--space-4);
+    min-width: var(--space-4);
   }
 
   .ui-day-grid__month {
@@ -44,6 +50,8 @@
     grid-auto-rows: var(--ui-day-grid-cell);
     align-items: center;
     gap: var(--ui-day-grid-gap);
+    padding-inline-end: var(--space-1);
+    white-space: nowrap;
   }
 
   .ui-day-grid__grid {

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { PanelLeftIcon } from "../src/lib/icons";
 import { ToggleButton } from "../src/components/toggle-button/toggle-button";
 import { lastAnnouncement, resetAnnouncements } from "./announcer";
 
@@ -114,5 +115,20 @@ describe("ToggleButton", () => {
     view.unmount();
     await act(async () => saving.finish(true));
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("纯图标开关：渲染为方形图标按钮（data-icon-only）并正确切换 aria-pressed", async () => {
+    const onChange = vi.fn();
+    render(<ToggleButton variant="ghost" size="sm" icon={<PanelLeftIcon />} aria-label="显示变更面板" onChange={onChange} />);
+    const btn = screen.getByRole("button", { name: "显示变更面板" });
+    expect(btn.hasAttribute("data-icon-only")).toBe(true);
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    expect(btn.getAttribute("data-variant")).toBe("ghost");
+    await act(async () => {
+      fireEvent.click(btn);
+    });
+    expect(btn.getAttribute("aria-pressed")).toBe("true");
+    expect(btn.getAttribute("data-variant")).toBe("primary");
+    expect(onChange).toHaveBeenCalledWith(true, null);
   });
 });

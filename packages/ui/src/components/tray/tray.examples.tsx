@@ -5,6 +5,7 @@ import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
 import { Switch } from "../switch/switch";
 import { Tray, TrayPanel } from "./tray";
+import { Stack } from "../stack/stack";
 
 const DEPLOYS = [
   { id: "d1", branch: "fix/hl7-parser", time: "2 分钟前", status: "成功" },
@@ -21,13 +22,13 @@ export function Deploys() {
       <Tray heading="部署记录" description="lis-report-web" actions={<Button size="sm" variant="ghost">查看全部</Button>}>
         <TrayPanel>
           {DEPLOYS.map((d) => (
-            <div key={d.id} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-2) var(--space-3)" }}>
+            <Stack key={d.id} direction="horizontal" gap={2} align="center" style={{ padding: "var(--space-2) var(--space-3)" }}>
               <span style={{ flex: 1, fontFamily: "var(--font-mono)" }}>{d.branch}</span>
               <span style={{ color: "var(--text-secondary)" }}>{d.time}</span>
               <Badge size="sm" tone={d.status === "成功" ? "success" : "danger"}>
                 {d.status}
               </Badge>
-            </div>
+            </Stack>
           ))}
         </TrayPanel>
       </Tray>
