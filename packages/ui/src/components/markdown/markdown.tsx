@@ -5,9 +5,9 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusRing, VisuallyHidden } from "react-aria";
 import type { Components, ExtraProps } from "react-markdown";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { useStrings } from "../../lib/i18n";
 import { CheckIcon } from "../../lib/icons";
+import { baseMarkdownRemarkPlugins } from "../../lib/markdown-plugins";
 import { CodeBlock } from "../code-block/code-block";
 import { Link } from "../link/link";
 import { Reveal } from "../reveal/reveal";
@@ -263,7 +263,10 @@ export function Markdown({
   const t = useStrings(markdownStrings);
   const loadingLabel = loadingLabelProp === undefined ? t.loading : loadingLabelProp;
   const map = useMemo(() => components(headingLevel, getHeadingId, renderCode, renderCitation, t), [headingLevel, getHeadingId, renderCode, renderCitation, t]);
-  const plugins = useMemo(() => (renderCitation ? [remarkGfm, remarkCitations] : [remarkGfm]), [renderCitation]);
+  const plugins = useMemo(
+    () => (renderCitation ? [...baseMarkdownRemarkPlugins, remarkCitations] : baseMarkdownRemarkPlugins),
+    [renderCitation],
+  );
   const rehypePlugins = useMemo(() => [rehypeUniqueLandmarks], []);
   const text = isStreaming ? completePartialMarkdown(children) : children;
   const body = (

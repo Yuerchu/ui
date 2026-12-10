@@ -68,10 +68,33 @@ describe("Markdown", () => {
     expect(screen.getByRole("region", { name: "css 代码 2" })).toBeTruthy();
   });
 
-  it("不渲染原始 HTML", () => {
-    render(<Markdown>{"<img src=x onerror=alert(1)> **粗**"}</Markdown>);
+  it("不渲染原始 HTML（含带属性的 br），但白名单支持纯 <br> 换行", () => {
+    render(
+      <Markdown>
+        {"<img src=x onerror=alert(1)> <br onclick=alert(1)> **粗**\n\n| 列 |\n| --- |\n| 2.5：`8,847,360`（4K）<br>2.0：`8,295,044`<br/>1.0：`100`<br />end |"}
+      </Markdown>,
+    );
     expect(document.querySelector(".ui-markdown img")).toBeNull();
+    // 只有白名单里的 3 个纯 <br> 渲染为真实 <br>，带属性的 <br onclick=...> 必须被转义为文本
+    const brs = document.querySelectorAll(".ui-markdown br");
+    expect(brs).toHaveLength(3);
+    expect(document.querySelector(".ui-markdown td")?.textContent).not.toContain("<br");
+    expect(document.querySelector(".ui-markdown")?.textContent).toContain("<br onclick=alert(1)>");
     expect(document.querySelector("strong")?.textContent).toBe("粗");
+  });
+
+  it("中文全角标点紧贴加粗、斜体与删除线时正常渲染，不露出星号或波浪号", () => {
+    const sample = [
+      "国内站定案**华北2（北京）**且 B1–B5 实测全通；",
+      "确认两者均为**「大类 + 子类」两级结构**：",
+      "说明*强调（中文括号）*继续，~~旧方案（已废弃）~~不再使用。",
+    ].join("\n\n");
+    render(<Markdown>{sample}</Markdown>);
+    const strongs = [...document.querySelectorAll(".ui-markdown strong")].map((el) => el.textContent);
+    expect(strongs).toEqual(["华北2（北京）", "「大类 + 子类」两级结构"]);
+    expect(document.querySelector(".ui-markdown em")?.textContent).toBe("强调（中文括号）");
+    expect(document.querySelector(".ui-markdown del")?.textContent).toBe("旧方案（已废弃）");
+    expect(document.querySelector(".ui-markdown")?.textContent).not.toMatch(/\*\*|~~/);
   });
 });
 
@@ -118,7 +141,7 @@ describe("completePartialMarkdown（流式）", () => {
     const answer = [
       "## 部署变慢的原因",
       "",
-      "从 **2 分 10 秒** 涨到 **3 分 40 秒**，`order-service` 的缓存失效，~~旧方案~~不再适用。",
+      "从 **2 分 10 秒** 涨到 **3 分 40 秒**，国内站定案**华北2（北京）**且 `order-service` 的缓存失效，~~旧方案（已废弃）~~不再适用。",
       "",
       "1. 详见 [文档](https://docs.github.com/actions) 和 `pnpm-lock.yaml`。",
       "2. **并行**运行测试",

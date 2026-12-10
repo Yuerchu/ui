@@ -23,6 +23,7 @@
     "./lib/announce": "./src/lib/announce.ts",
     "./lib/copy": "./src/lib/copy.ts",
     "./lib/format": "./src/lib/format.ts",
+    "./lib/markdown-plugins": "./src/lib/markdown-plugins.ts",
     "./lib/file-icons/lite": "./src/lib/file-icons/lite.ts"
   },
   "scripts": {
@@ -47,6 +48,8 @@
     "react-aria-components": "^1.22.1",
     "react-markdown": "10.1.0",
     "react-stately": "3.51.0",
+    "remark-cjk-friendly": "^2.3.4",
+    "remark-cjk-friendly-gfm-strikethrough": "^2.3.3",
     "remark-gfm": "4.0.1",
     "shiki": "^4.5.0"
   },

@@ -28,6 +28,7 @@ export const PUBLIC_ENTRY_LIBS = new Set([
   "lib-file-icons-lazy",
   "lib-file-icons-map-full",
   "lib-highlight",
+  "lib-markdown-plugins",
 ]);
 
 export type RegistryVisibility = "public" | "private";
