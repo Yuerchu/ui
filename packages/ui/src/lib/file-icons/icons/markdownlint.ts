@@ -1,3 +1,3 @@
-// material-icon-theme@5.40.0（MIT），见 map-full.ts 文件头。自动生成，不要手改。
+// material-icon-theme@5.41.0（MIT），见 map-full.ts 文件头。自动生成，不要手改。
 const svg = "<svg viewBox=\"0 0 16 16\"><path fill=\"#42a5f5\" d=\"M6 5 4 6.75 2 5H1v6h2V8l1 1 1-1v3h2V5zm4.73 3.975L10 8H8l2 3h2l3-6h-2z\"/></svg>";
 export default svg;

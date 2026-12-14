@@ -19,17 +19,22 @@ describe("@yuerchu/lint/app", () => {
     });
 
     const ok = await stylelint.lint({
-      code: ".m-panel { padding: var(--space-4) var(--safe-right); overflow-y: auto; scrollbar-gutter: stable; color: var(--text); }",
+      code: ".m-panel { position: relative; padding: var(--space-4) var(--safe-right); overflow-y: auto; color: var(--text); }",
       config,
     });
     expect(ok.results[0]?.warnings).toEqual([]);
 
     const bad = await stylelint.lint({
-      code: ".bad-panel { overflow-y: auto; color: var(--missing-token); }",
+      code: ".bad-panel { overflow-y: auto; color: var(--missing-token); } .m-clip { overflow: hidden; scrollbar-gutter: stable; }",
       config,
     });
     const ruleIds = (bad.results[0]?.warnings ?? []).map((w) => w.rule).sort();
-    expect(ruleIds).toEqual(["ui/css-class-naming", "ui/css-known-token", "ui/css-scrollbar-gutter"]);
+    expect(ruleIds).toEqual([
+      "ui/css-class-naming",
+      "ui/css-known-token",
+      "ui/css-scroll-containing-block",
+      "ui/css-scrollbar-gutter",
+    ]);
   });
 
   it("createAppStylelintConfig 未传 prefix 时不强制类名前缀", async () => {

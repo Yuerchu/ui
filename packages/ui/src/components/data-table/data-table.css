@@ -90,10 +90,10 @@
 
   /* ---------- 虚拟滚动：表格本身是滚动容器，高度由 virtualized.height 决定 ---------- */
   .ui-data-table .ui-data-table__virtual {
+    position: relative;
     display: block;
     overflow: auto;
     overscroll-behavior: contain;
-    scrollbar-gutter: stable;
     border-block-end: 1px solid var(--border);
   }
 

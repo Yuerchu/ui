@@ -1,6 +1,6 @@
 # @yuerchu/lint
 
-Yuerchu UI 的规范检查器（Stylelint + ESLint 插件与业务项目共享预设），用于在接入组件库的项目中自动拦住设计 token、交互状态、无障碍与 `scrollbar-gutter: stable` 防横跳违规。
+Yuerchu UI 的规范检查器（Stylelint + ESLint 插件与业务项目共享预设），用于在接入组件库的项目中自动拦住设计 token、交互状态、无障碍与滚动容器布局违规。
 
 ## 安装
 
@@ -8,7 +8,7 @@ Yuerchu UI 的规范检查器（Stylelint + ESLint 插件与业务项目共享�
 pnpm add -D @yuerchu/lint eslint stylelint
 ```
 
-## 1. 接入 Stylelint（CSS 规范 + 滚动条防横跳门禁）
+## 1. 接入 Stylelint（CSS 规范与滚动容器门禁）
 
 在项目根目录创建 `stylelint.config.js`：
 

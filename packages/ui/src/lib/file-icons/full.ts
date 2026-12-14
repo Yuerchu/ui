@@ -2,7 +2,7 @@
  * 完整版（Electron、Tauri 等桌面应用）：全部图标随页面一起打包，离线可用，体积约 1 MB。
  *
  * 自动生成，不要手改：pnpm file-icons（packages/docgen/src/file-icons.ts）。
- * 图标来自 material-icon-theme@5.40.0（https://github.com/material-extensions/vscode-material-icon-theme），许可证如下：
+ * 图标来自 material-icon-theme@5.41.0（https://github.com/material-extensions/vscode-material-icon-theme），许可证如下：
  *
  * The MIT License (MIT)
  * Copyright (c) 2025 Material Extensions
@@ -269,6 +269,8 @@ import i_folder_bluetooth from "./icons/folder-bluetooth";
 import i_folder_bluetooth_open from "./icons/folder-bluetooth-open";
 import i_folder_bower from "./icons/folder-bower";
 import i_folder_bower_open from "./icons/folder-bower-open";
+import i_folder_bruno from "./icons/folder-bruno";
+import i_folder_bruno_open from "./icons/folder-bruno-open";
 import i_folder_buildkite from "./icons/folder-buildkite";
 import i_folder_buildkite_open from "./icons/folder-buildkite-open";
 import i_folder_cart from "./icons/folder-cart";
@@ -688,6 +690,8 @@ import i_folder_svelte from "./icons/folder-svelte";
 import i_folder_svelte_open from "./icons/folder-svelte-open";
 import i_folder_svg from "./icons/folder-svg";
 import i_folder_svg_open from "./icons/folder-svg-open";
+import i_folder_swift from "./icons/folder-swift";
+import i_folder_swift_open from "./icons/folder-swift-open";
 import i_folder_syntax from "./icons/folder-syntax";
 import i_folder_syntax_open from "./icons/folder-syntax-open";
 import i_folder_target from "./icons/folder-target";
@@ -1032,6 +1036,7 @@ import i_rubocop_light from "./icons/rubocop_light";
 import i_ruby from "./icons/ruby";
 import i_ruff from "./icons/ruff";
 import i_rust from "./icons/rust";
+import i_safetensors from "./icons/safetensors";
 import i_salt from "./icons/salt";
 import i_san from "./icons/san";
 import i_sas from "./icons/sas";
@@ -1457,6 +1462,8 @@ export const fullFileIcons: FileIconSet = {
     "folder-bluetooth-open": i_folder_bluetooth_open,
     "folder-bower": i_folder_bower,
     "folder-bower-open": i_folder_bower_open,
+    "folder-bruno": i_folder_bruno,
+    "folder-bruno-open": i_folder_bruno_open,
     "folder-buildkite": i_folder_buildkite,
     "folder-buildkite-open": i_folder_buildkite_open,
     "folder-cart": i_folder_cart,
@@ -1876,6 +1883,8 @@ export const fullFileIcons: FileIconSet = {
     "folder-svelte-open": i_folder_svelte_open,
     "folder-svg": i_folder_svg,
     "folder-svg-open": i_folder_svg_open,
+    "folder-swift": i_folder_swift,
+    "folder-swift-open": i_folder_swift_open,
     "folder-syntax": i_folder_syntax,
     "folder-syntax-open": i_folder_syntax_open,
     "folder-target": i_folder_target,
@@ -2220,6 +2229,7 @@ export const fullFileIcons: FileIconSet = {
     "ruby": i_ruby,
     "ruff": i_ruff,
     "rust": i_rust,
+    "safetensors": i_safetensors,
     "salt": i_salt,
     "san": i_san,
     "sas": i_sas,

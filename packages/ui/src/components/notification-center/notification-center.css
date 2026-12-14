@@ -66,10 +66,10 @@
   }
 
   .ui-notification-center__list {
+    position: relative;
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
-    scrollbar-gutter: stable;
   }
 
   .ui-notification-center__group {

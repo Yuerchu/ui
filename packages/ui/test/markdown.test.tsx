@@ -96,6 +96,20 @@ describe("Markdown", () => {
     expect(document.querySelector(".ui-markdown del")?.textContent).toBe("旧方案（已废弃）");
     expect(document.querySelector(".ui-markdown")?.textContent).not.toMatch(/\*\*|~~/);
   });
+
+  it("单个波浪号（~15、~1 μs、0.16~0.37 ms）不误渲染为删除线，双波浪号正常渲染", () => {
+    render(
+      <Markdown>
+        {"可在进 `libmagic` 前加 ~15 行快路径，保持 ~1 μs，冷门落入 `libmagic`（0.16~0.37 ms），~~旧方案（已废弃）~~不再使用。"}
+      </Markdown>,
+    );
+    const dels = [...document.querySelectorAll(".ui-markdown del")].map((el) => el.textContent);
+    expect(dels).toEqual(["旧方案（已废弃）"]);
+    const text = document.querySelector(".ui-markdown")?.textContent ?? "";
+    expect(text).toContain("~15");
+    expect(text).toContain("~1 μs");
+    expect(text).toContain("0.16~0.37 ms");
+  });
 });
 
 describe("completePartialMarkdown（流式）", () => {

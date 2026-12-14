@@ -2,7 +2,7 @@
  * 按需加载（Web，覆盖全部类型）：只打包映射表，图标在第一次显示时才下载；下载完成前显示默认的文件 / 文件夹图标。
  *
  * 自动生成，不要手改：pnpm file-icons（packages/docgen/src/file-icons.ts）。
- * 图标来自 material-icon-theme@5.40.0（https://github.com/material-extensions/vscode-material-icon-theme），许可证如下：
+ * 图标来自 material-icon-theme@5.41.0（https://github.com/material-extensions/vscode-material-icon-theme），许可证如下：
  *
  * The MIT License (MIT)
  * Copyright (c) 2025 Material Extensions

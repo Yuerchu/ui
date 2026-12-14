@@ -14,18 +14,18 @@
   },
   "dependencies": {
     "culori": "^4.0.2",
-    "marked": "^18.1.2",
+    "marked": "^18.4.1",
     "motion": "14.9.1",
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.34",
     "typescript": "~6.0.3"
   },
   "devDependencies": {
     "@types/culori": "^4.0.1",
-    "@types/node": "^26.6.5",
+    "@types/node": "^26.6.12",
     "emojibase-data": "18.0.0",
-    "material-icon-theme": "5.40.0",
+    "material-icon-theme": "5.41.0",
     "pinyin-pro": "3.29.5",
     "svgo": "^4.1.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }

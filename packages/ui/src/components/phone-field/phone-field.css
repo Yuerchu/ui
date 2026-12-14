@@ -251,12 +251,12 @@
   }
 
   .ui-phone-field__listbox {
+    position: relative;
     flex: 1 1 auto;
     min-height: 0;
     max-height: 260px;
     padding: var(--space-1);
     overflow-y: auto;
-    scrollbar-gutter: stable;
     border: 1px solid transparent;
     border-radius: 0;
     background: transparent;

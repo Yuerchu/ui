@@ -23,13 +23,25 @@ export function remarkBr() {
 }
 
 /**
+ * GFM 删除线选项：关闭单波浪号 `~text~`，只认双波浪号 `~~删除线~~`，
+ * 避免中文技术文档中频繁出现的 `~15`、`~1 μs`、`0.16~0.37 ms` 被误划删除线。
+ * 注意 remark-gfm 与 remark-cjk-friendly-gfm-strikethrough 必须同时传入此选项（后者会覆盖前者的词法扩展）。
+ */
+export const markdownGfmOptions = { singleTilde: false } as const;
+
+/**
  * 标准 Markdown 基础 remark 插件组合（GFM + CJK 标点友好加粗/斜体/删除线 + 安全 `<br>` 换行）。
  * 纯 AST 逻辑、无 React 依赖，组件与下游 CLI/运行时可直接复用。
  */
-export const baseMarkdownRemarkPlugins = [
-  remarkGfm,
+export const baseMarkdownRemarkPlugins: [
+  [typeof remarkGfm, typeof markdownGfmOptions],
+  typeof remarkCjkFriendly,
+  [typeof remarkCjkFriendlyGfmStrikethrough, typeof markdownGfmOptions],
+  typeof remarkBr,
+] = [
+  [remarkGfm, markdownGfmOptions],
   remarkCjkFriendly,
-  remarkCjkFriendlyGfmStrikethrough,
+  [remarkCjkFriendlyGfmStrikethrough, markdownGfmOptions],
   remarkBr,
 ];
 

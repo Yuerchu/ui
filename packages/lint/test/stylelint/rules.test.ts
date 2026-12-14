@@ -227,15 +227,43 @@ suite("ui/css-scrollbar", {
 
 suite("ui/css-scrollbar-gutter", {
   valid: [
+    // 普通局部纵向滚动容器默认不强求 scrollbar-gutter: stable，避免经典滚动条平台右侧常驻空槽
+    layer(".ui-a { overflow-y: auto; }"),
+    layer(".ui-a { overflow: auto; }"),
+    // 确有整页或对称居中防横跳需求时允许显式按需声明
     layer(".ui-a { overflow-y: auto; scrollbar-gutter: stable; }"),
     layer(".ui-a { overflow-y: scroll; scrollbar-gutter: stable both-edges; }"),
-    layer(".ui-a { overflow: auto; scrollbar-gutter: stable; }"),
     layer(".ui-a { overflow: hidden auto; scrollbar-gutter: stable; }"),
-    layer(".ui-a { overflow-y: auto; scrollbar-gutter: var(--ui-sidebar-scrollbar-gutter, stable); }"),
-    // 纯横向滚动不需要预留纵向槽位
+    layer(".ui-a { overflow-y: auto; scrollbar-gutter: var(--ui-sidebar-scrollbar-gutter, auto); }"),
+    // 纯横向滚动与非滚动容器合法
     layer(".ui-a { overflow-x: auto; }"),
     layer(".ui-a { overflow: auto hidden; }"),
-    layer(".ui-a { overflow: auto; overflow-y: hidden; }"),
+    layer(".ui-a { overflow: hidden; }"),
+    // overflow: hidden 显式取消槽位是合法的
+    layer(".ui-a { overflow: hidden; scrollbar-gutter: auto; }"),
+  ],
+  invalid: [
+    // 禁用纵向滚动时与 scrollbar-gutter: stable 同用仍会白占右侧空白槽
+    layer(".ui-a { overflow: hidden; scrollbar-gutter: stable; }"),
+    layer(".ui-a { overflow: clip; scrollbar-gutter: stable; }"),
+    layer(".ui-a { overflow: visible; scrollbar-gutter: stable; }"),
+    layer(".ui-a { overflow-y: hidden; scrollbar-gutter: stable both-edges; }"),
+    layer(".ui-a { overflow: auto hidden; scrollbar-gutter: stable; }"),
+  ],
+});
+
+suite("ui/css-scroll-containing-block", {
+  valid: [
+    layer(".ui-a { position: relative; overflow-y: auto; }"),
+    layer(".ui-a { position: absolute; overflow: auto; }"),
+    layer(".ui-a { position: fixed; overflow-y: scroll; }"),
+    layer(".ui-a { position: sticky; overflow: hidden auto; }"),
+    layer(".ui-a { contain: layout; overflow-y: auto; }"),
+    // 同文件基类已建立定位包含块，修饰规则不重复声明
+    layer(".ui-a { position: relative; } .ui-a[data-open] { overflow-y: auto; }"),
+    // 纯横向滚动与非滚动容器不受此规则约束
+    layer(".ui-a { overflow-x: auto; }"),
+    layer(".ui-a { overflow: auto hidden; }"),
     layer(".ui-a { overflow: hidden; }"),
   ],
   invalid: [
@@ -243,7 +271,9 @@ suite("ui/css-scrollbar-gutter", {
     layer(".ui-a { overflow-y: scroll; }"),
     layer(".ui-a { overflow: auto; }"),
     layer(".ui-a { overflow: hidden auto; }"),
-    layer(".ui-a { overflow-y: auto; scrollbar-gutter: auto; }"),
+    layer(".ui-a { position: static; overflow-y: auto; }"),
+    // container-type: inline-size 不会建立 position: absolute 包含块
+    layer(".ui-a { container-type: inline-size; overflow-y: auto; }"),
   ],
 });
 

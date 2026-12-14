@@ -52,7 +52,8 @@
 | `ui/css-no-border-none` | 交互元素根节点上写 `border: none` / `border: 0` | `1px solid transparent`（高对比度模式下会显示出来） | §8 |
 | `ui/css-block-layout` | block 与模板的 CSS（`packages/ui/src/blocks/**`、`packages/ui/src/templates/**`）里选中组件类名（`.ui-*`，`.ui-block-*` 与 `.ui-template-*` 除外），或写非布局属性（颜色、字号、圆角、阴影、边框…） | 只写布局；外观改组件或 token | 区块布局约束 |
 | `ui/css-scrollbar` | `scrollbar-width`、`scrollbar-color`、`::-webkit-scrollbar`（组件和文档站的 CSS） | 什么都不写：base.css 统一给细滚动条 + `--scrollbar-thumb`；固定高度的滚动区域用 ScrollArea | §6.5 |
-| `ui/css-scrollbar-gutter` | 纵向滚动容器（`overflow-y: auto / scroll` 或 `overflow: auto / scroll`）不写 `scrollbar-gutter: stable` | 纵向滚动容器声明 `scrollbar-gutter: stable` 防经典滚动条横跳；确需紧贴内容时单行豁免并写明原因 | §6.5 |
+| `ui/css-scrollbar-gutter` | 在禁用纵向滚动（`overflow` / `overflow-y` 为 `hidden / clip / visible`）的容器上写 `scrollbar-gutter: stable` | 禁用纵向滚动时不留槽；`scrollbar-gutter: stable` 仅在整页文档流或确需对称留槽的滚动容器上按需使用，不强加于局部弹窗、弹层、列表与代码块 | §6.5 |
+| `ui/css-scroll-containing-block` | 纵向滚动容器未建立定位包含块（`position` 仍为 `static` 且无 `contain: layout`） | 纵向滚动容器声明 `position: relative`（或 `absolute` / `fixed` / `sticky` / `contain: layout`），防止 `position: absolute` / `VisuallyHidden` 后代逸出滚动区引发双重滚动条或误滚空白 | §6.5 |
 | `ui/css-known-token` | 引用不存在的 CSS 变量 | tokens.css 里的 token、`--ui-*`、同一文件里声明的，或规则允许的外部变量 | §4.1 |
 | `ui/css-container-width` | 声明了 `container-type: inline-size` 却不写宽度 | 同一条规则里写 `width` / `inline-size`（通常 `100%`） | §6.6 |
 | `ui/css-focus-ring` | 焦点环、输入框外发光手写颜色和宽度 | `outline: var(--focus-ring)`；外发光 `box-shadow: var(--focus-glow)` | §8 |

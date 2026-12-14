@@ -10,14 +10,20 @@
   }
 
   .ui-sidebar-layout__main {
+    position: relative;
     min-width: 0;
   }
 
   /* inset：宽屏时画布下沉，主区收成一张圆角卡片，侧栏贴在同一块下沉底上、不再画分隔线。
      窄屏仍是顶栏加抽屉，这些样式只写在断点之上。embedded 填外层高度，不成页时不锁 100dvh。 */
   @media (width >= 768px) {
+    html:has(.ui-sidebar-layout[data-variant="inset"]:not([data-drawer-below="lg"]):not([data-embedded])) {
+      scrollbar-gutter: auto;
+    }
+
     .ui-sidebar-layout[data-variant="inset"]:not([data-drawer-below="lg"]) {
       box-sizing: border-box;
+      grid-template-rows: minmax(0, 1fr);
       gap: var(--space-2);
       padding: var(--space-2);
       background: var(--surface-sunken);
@@ -26,6 +32,7 @@
     .ui-sidebar-layout[data-variant="inset"]:not([data-drawer-below="lg"]):not([data-embedded]) {
       height: 100dvh;
       min-height: 0;
+      overflow: clip;
       padding:
         max(var(--space-2), var(--ui-safe-top))
         max(var(--space-2), var(--ui-safe-right))
@@ -40,9 +47,10 @@
     }
 
     .ui-sidebar-layout[data-variant="inset"]:not([data-drawer-below="lg"]) > .ui-sidebar-layout__main {
+      position: relative;
       min-height: 0;
       overflow: auto;
-      scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, stable);
+      scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, auto);
       border-radius: var(--radius-panel);
       background: var(--surface);
       box-shadow: var(--shadow-resting);
@@ -50,8 +58,13 @@
   }
 
   @media (width >= 1024px) {
+    html:has(.ui-sidebar-layout[data-drawer-below="lg"][data-variant="inset"]:not([data-embedded])) {
+      scrollbar-gutter: auto;
+    }
+
     .ui-sidebar-layout[data-drawer-below="lg"][data-variant="inset"] {
       box-sizing: border-box;
+      grid-template-rows: minmax(0, 1fr);
       gap: var(--space-2);
       padding: var(--space-2);
       background: var(--surface-sunken);
@@ -60,6 +73,7 @@
     .ui-sidebar-layout[data-drawer-below="lg"][data-variant="inset"]:not([data-embedded]) {
       height: 100dvh;
       min-height: 0;
+      overflow: clip;
       padding:
         max(var(--space-2), var(--ui-safe-top))
         max(var(--space-2), var(--ui-safe-right))
@@ -74,9 +88,10 @@
     }
 
     .ui-sidebar-layout[data-drawer-below="lg"][data-variant="inset"] > .ui-sidebar-layout__main {
+      position: relative;
       min-height: 0;
       overflow: auto;
-      scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, stable);
+      scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, auto);
       border-radius: var(--radius-panel);
       background: var(--surface);
       box-shadow: var(--shadow-resting);
@@ -85,6 +100,7 @@
 
   /* embedded：填满外层容器，主体在里面滚动（不是整页） */
   .ui-sidebar-layout[data-embedded] {
+    grid-template-rows: minmax(0, 1fr);
     height: 100%;
     min-height: 0;
   }
@@ -94,8 +110,9 @@
   }
 
   .ui-sidebar-layout[data-embedded] > .ui-sidebar-layout__main {
+    position: relative;
     overflow: auto;
-    scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, stable);
+    scrollbar-gutter: var(--ui-sidebar-main-scrollbar-gutter, auto);
   }
 
   /* 非内嵌宽屏贴边布局：面板内容让出上下与左侧安全区，背景仍铺满边缘 */
@@ -206,12 +223,13 @@
   }
 
   .ui-sidebar__body {
+    position: relative;
     flex: 1;
     min-height: 0;
     padding: var(--space-2);
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-gutter: var(--ui-sidebar-scrollbar-gutter, stable);
+    scrollbar-gutter: var(--ui-sidebar-scrollbar-gutter, auto);
   }
 
   .ui-sidebar__footer {

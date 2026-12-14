@@ -377,7 +377,8 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
 ### 6.5 滚动条
 
 - 全站只有一种滚动条：细（`scrollbar-width: thin`），滑块 `--scrollbar-thumb`，轨道透明。定义在 base.css，整页和所有 `overflow: auto / scroll` 的容器自动使用。
-- 根元素（`html`）和动态增删内容的纵向滚动容器（命令面板、固定表头或虚拟滚动表格、对话框、抽屉、侧边栏、纵向 `ScrollArea` 等）声明 `scrollbar-gutter: stable`，预留滚动条槽位以防止在经典滚动条平台上出现横向跳动；弹窗锁滚动不手写 `padding-right` 补丁。
+- `scrollbar-gutter: stable` 仅按需用于整页文档流滚动（如文档站自身样式的 `html`）或明确需要对称留槽的居中滚动视口（`stable both-edges`），**不对组件内部的弹窗、抽屉、弹层、列表、表格、代码块等局部滚动容器统一预留槽位**：在 Windows 等经典滚动条平台上，未溢出容器常驻的 8–11px 右侧空槽会截断贴边底栏（如 `DialogFooter` 的 `--surface-inset` 槽底）与整行底色，并造成内容右缘视觉偏宽。同时禁止在禁用纵向滚动（`overflow` / `overflow-y` 为 `hidden` / `clip` / `visible`）的容器上声明 `scrollbar-gutter: stable`（`ui/css-scrollbar-gutter`，CSS Overflow 3 中 `hidden` 仍是滚动容器，会白白占出空白槽）。`base.css` 不对 `html` 全局写 `scrollbar-gutter: stable`，弹窗锁滚动由 React Aria 自动处理，不手写 `padding-right` 补丁。
+- 纵向滚动容器必须建立定位包含块（`position: relative` / `absolute` / `fixed` / `sticky` 或 `contain: layout`，`ui/css-scroll-containing-block`），内置 `VisuallyHidden` 隐藏输入控件的组件（`Switch`、`Checkbox`、`Radio` 等）同样在根元素声明 `position: relative`，防止 `position: absolute` 后代逸出滚动裁剪区、撑出双重全局滚动条或在聚焦时把外层容器误滚出大块空白。
 - 组件和文档站的 CSS 不写 `scrollbar-width`、`scrollbar-color`、`::-webkit-scrollbar`（`ui/css-scrollbar`）：既不改回浏览器默认，也不另起一套，也不隐藏（A11Y.md §2）。
 - 页面里需要一块固定高度的滚动区域时用 ScrollArea（可聚焦、有名称）；弹层、表格、代码块、侧边栏自带滚动。
 - 浏览器测试检查每个页面上所有可滚动元素（包括整页）都用的是这套滚动条。

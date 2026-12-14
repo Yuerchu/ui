@@ -118,9 +118,9 @@
 
   /* ---------- 固定表头（maxHeight）：容器纵向滚动，表头贴在顶部 ---------- */
   .ui-table__container[data-sticky-header] {
+    position: relative;
     overflow: auto;
     overscroll-behavior: contain;
-    scrollbar-gutter: stable;
   }
 
   .ui-table__container[data-sticky-header] .ui-table__column {

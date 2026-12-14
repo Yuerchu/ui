@@ -6,6 +6,8 @@ pre-commit:
   jobs:
     - name: eslint
       glob: "*.{ts,tsx,js}"
+      # 自动生成的 1,100+ 图标常量文件在 Windows cmd 下会超出 8191 字符命令行上限；CI 全量 eslint 仍会检查
+      exclude: "packages/ui/src/lib/file-icons/icons/**"
       run: pnpm exec eslint --max-warnings=0 --no-warn-ignored {staged_files}
     - name: stylelint
       glob: "*.css"

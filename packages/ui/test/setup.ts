@@ -39,3 +39,20 @@ if (!Element.prototype.scrollTo) {
 // 没有 UIProvider 时 React Aria 读浏览器语言（jsdom 是 en-US）。测试按文档站的中文界面写，浏览器语言设成中文；英文界面另有测试（i18n.test.tsx）
 Object.defineProperty(navigator, "language", { value: "zh-CN", configurable: true });
 Object.defineProperty(navigator, "languages", { value: ["zh-CN"], configurable: true });
+
+// shiki@4.6+ 的 oniguruma wasm 解压使用 new Blob([bytes]).stream()；jsdom 的 Blob 未实现 stream()，按标准接口补齐
+if (typeof Blob !== "undefined" && typeof Blob.prototype.stream !== "function") {
+  Blob.prototype.stream = function stream() {
+    return new ReadableStream<Uint8Array<ArrayBuffer>>({
+      start: async (controller) => {
+        try {
+          const buffer = await this.arrayBuffer();
+          controller.enqueue(new Uint8Array(buffer));
+          controller.close();
+        } catch (err) {
+          controller.error(err);
+        }
+      },
+    });
+  };
+}
