@@ -48,6 +48,22 @@ export function Ungrouped() {
 }
 
 /**
+ * 仅精确到日期的里程碑记录：设置 `dateOnly: true` 后不展示假时分，按天分组时自动收起左侧时刻列。
+ */
+export function DateOnly() {
+  return (
+    <Timeline
+      aria-label="版本里程碑"
+      timeZone="Asia/Shanghai"
+      items={[
+        { id: "2", time: at(28, 12, 0), dateOnly: true, title: "v0.10.0 发布", description: "新增交互组件演示与正文组件族", tone: "success" },
+        { id: "1", time: at(25, 12, 0), dateOnly: true, title: "v0.9.0 发布", description: "代码高亮迁至 CLI 预渲染" },
+      ]}
+    />
+  );
+}
+
+/**
  * 加载状态切换示例，尚无数据时展示与真实条目结构对齐的占位骨架。
  */
 export function Loading() {
