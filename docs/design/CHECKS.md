@@ -85,6 +85,7 @@
 | `ui/no-hardcoded-locale` | `toLocaleString` / `Intl.*` 写死 `"zh-CN"` | React Aria 的 formatter，或 `lib/format` | §8 |
 | `ui/no-hardcoded-text` | 组件、lib 里写死的中文（字符串、JSX 文字；抛出的错误和控制台除外） | 同目录 `<名称>.strings.ts` + `lib/i18n` 的 `useStrings` | §8 |
 | `ui/no-direct-clipboard` | `navigator.clipboard` | `lib/copy` 的 `useCopy` / `copyText` | §8 |
+| `ui/ime-composing-guard` | 仅判断 `isComposing` 而不判断 `keyCode === 229` | `lib/ime` 的 `isImeComposing(e)`，或同时判断 `keyCode === 229` | §8 |
 | `ui/no-await-in-optional-call` | `f?.(await x())` | 先 `const ok = await x()`，再 `f?.(ok)` | — |
 | `ui/no-zoom-lock` | viewport 里的 `maximum-scale`、`user-scalable=no`；Next.js `viewport` 导出里的 `maximumScale`、`userScalable: false`（也查文档站） | 只写 `width=device-width, initial-scale=1`；触屏输入框用 16px | §8 |
 
@@ -110,9 +111,10 @@
 `@yuerchu/lint` 通过 `@yuerchu/lint/app` 导出面向业务项目的共享预设工厂 `createAppStylelintConfig` 与 `createAppEslintConfig`，推荐安装了 Yuerchu UI 的项目额外安装 `@yuerchu/lint`，并把 ESLint 与 Stylelint 接入 `pre-commit`（`lefthook` 或 `husky` + `lint-staged`）：
 
 - **CSS 规范（`createAppStylelintConfig` / `appCssRules`）**：默认开启业务侧全部 `ui/css-*` 规则（包含 `ui/css-scrollbar-gutter`、语义 token、圆角/间距/字号/动效 token、焦点环、禁用态悬停等），支持按项目传入 `prefix`、`tokenFiles` 与 `external` 变量白名单，并自动忽略 `yuerchu-ui` 同步目录。
-- **TSX 规范（`createAppEslintConfig` / `appRules`）**：包含以下 10 条 ESLint 规则：
+- **TSX 规范（`createAppEslintConfig` / `appRules`）**：包含以下 11 条 ESLint 规则：
 
 - 表单字段必须提供标签或无障碍名称（`ui/field-label`）。
+- 输入法组合态判断必须同时检查 `keyCode === 229` 或使用 `isImeComposing`（`ui/ime-composing-guard`）。
 - 纯图标按钮必须写 `aria-label`（`ui/icon-button-label`）。
 - 禁止 `title` 属性与 SVG `<title>`（`ui/no-title-attr`）。
 - 禁止 `autoComplete="off"`（`ui/no-autocomplete-off`），禁止在输入框中拦截粘贴（`ui/no-block-paste`）。

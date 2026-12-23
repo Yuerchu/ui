@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useMemo, useRef, useState } from "react";
 import type { Key } from "react-aria-components";
 import { announce } from "../../lib/announce";
+import { isImeComposing } from "../../lib/ime";
 import { ChevronDownIcon, ChevronUpIcon } from "../../lib/icons";
 import { Button } from "../button/button";
 import { CopyButton } from "../copy-button/copy-button";
@@ -202,7 +203,7 @@ export function JsonViewer({ value, defaultExpandDepth = 1, "aria-label": ariaLa
             else setCursor(0);
           }}
           onKeyDown={(e) => {
-            if (e.key !== "Enter" || !matches.length) return e.continuePropagation();
+            if (isImeComposing(e) || e.key !== "Enter" || !matches.length) return e.continuePropagation();
             e.preventDefault();
             const i = matches.indexOf(current!);
             goTo((i + (e.shiftKey ? matches.length - 1 : 1)) % matches.length);

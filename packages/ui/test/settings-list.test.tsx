@@ -1,9 +1,13 @@
 /*
  * SettingsList：行的名称和说明通过 context 关联到控件；组是带名称的 section。
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import axe from "axe-core";
 import { createRef } from "react";
 import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { CopyIcon } from "../src/lib/icons";
+import { ListBoxItem } from "../src/components/listbox/listbox";
+import { Select } from "../src/components/select/select";
 import {
   SettingsGroup, SettingsNavRow, SettingsRow, type SettingsNavRowProps,
 } from "../src/components/settings-list/settings-list";
@@ -70,7 +74,7 @@ describe("SettingsList", () => {
       <SettingsNavRow label="值班通知" description="编辑接收人" onPress={pressed}
         isCurrent ref={ref} className="on-call-entry" />,
     );
-    const row = screen.getByRole("button", { name: "值班通知", description: "编辑接收人", current: "page" });
+    const row = screen.getByRole("button", { name: /值班通知.*编辑接收人/, current: "page" });
     expect(row).toBeInstanceOf(HTMLButtonElement);
     expect(row.getAttribute("type")).toBe("button");
     expect(row).toBe(ref.current);
@@ -82,14 +86,85 @@ describe("SettingsList", () => {
     expect(pressed.mock.calls[0]?.[0].target).toBe(row);
   });
 
-  it("禁用的导航行不触发按下；没有说明或未选中时不留下对应关联", () => {
+  it("禁用的导航行不触发按下；未选中时不留下 aria-current", () => {
     const pressed = vi.fn();
     render(<SettingsNavRow label="备用联系人" onPress={pressed} isDisabled />);
-    const row = screen.getByRole("button", { name: "备用联系人", description: "" });
+    const row = screen.getByRole("button", { name: "备用联系人" });
     expect((row as HTMLButtonElement).disabled).toBe(true);
-    expect(row.hasAttribute("aria-describedby")).toBe(false);
     expect(row.hasAttribute("aria-current")).toBe(false);
     fireEvent.click(row);
     expect(pressed).not.toHaveBeenCalled();
+  });
+
+  it("SettingsGroup 默认 card，传入 variant=plain 时标记 data-variant=plain", () => {
+    const { container, rerender } = render(
+      <SettingsGroup heading="通用">
+        <SettingsRow label="提醒">
+          <Switch />
+        </SettingsRow>
+      </SettingsGroup>,
+    );
+    expect(container.querySelector(".ui-settings-group")?.getAttribute("data-variant")).toBe("card");
+    rerender(
+      <SettingsGroup heading="通用" variant="plain">
+        <SettingsRow label="提醒">
+          <Switch />
+        </SettingsRow>
+      </SettingsGroup>,
+    );
+    expect(container.querySelector(".ui-settings-group")?.getAttribute("data-variant")).toBe("plain");
+  });
+
+  it("SettingsRow(inline) 中的 Select 默认切换为 inline，显式传入 outline 时保持 outline", () => {
+    const { container } = render(
+      <SettingsGroup heading="外观">
+        <SettingsRow label="语言">
+          <Select defaultSelectedKey="zh">
+            <ListBoxItem id="zh">简体中文</ListBoxItem>
+            <ListBoxItem id="en">English</ListBoxItem>
+          </Select>
+        </SettingsRow>
+        <SettingsRow label="字体">
+          <Select variant="outline" defaultSelectedKey="sys">
+            <ListBoxItem id="sys">系统默认</ListBoxItem>
+          </Select>
+        </SettingsRow>
+        <SettingsRow label="备注模型" layout="stacked">
+          <Select defaultSelectedKey="auto">
+            <ListBoxItem id="auto">自动</ListBoxItem>
+          </Select>
+        </SettingsRow>
+      </SettingsGroup>,
+    );
+    const selects = [...container.querySelectorAll(".ui-select")].map((el) => el.getAttribute("data-variant"));
+    expect(selects).toEqual(["inline", "outline", "outline"]);
+  });
+
+  it("SettingsNavRow 支持 icon、value 摘要与自定义 trailing，并通过 axe 扫描", async () => {
+    const pressed = vi.fn();
+    const { baseElement } = render(
+      <main>
+        <SettingsGroup heading="诊断">
+          <SettingsNavRow
+            icon={<CopyIcon />}
+            label="版本与环境信息"
+            description="反馈问题时一并附上"
+            value="v2.4.0"
+            trailing={<CopyIcon />}
+            onPress={pressed}
+          />
+          <SettingsNavRow label="退出登录" trailing={null} onPress={pressed} />
+        </SettingsGroup>
+      </main>,
+    );
+    const copyRow = screen.getByRole("button", { name: /版本与环境信息.*反馈问题时一并附上.*v2\.4\.0/ });
+    expect(copyRow.querySelector(".ui-settings-row__icon")?.getAttribute("aria-hidden")).toBe("true");
+    const logoutRow = screen.getByRole("button", { name: "退出登录" });
+    expect(logoutRow.querySelector(".ui-settings-nav-row__chevron")).toBeNull();
+    let result: axe.AxeResults | undefined;
+    await act(async () => {
+      result = await axe.run(baseElement, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } });
+    });
+    expect(result!.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 });

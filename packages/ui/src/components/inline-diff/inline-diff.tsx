@@ -7,6 +7,7 @@ import { mergeProps, useFocusRing, useFocusWithin, useHover, useKeyboard } from 
 import { Button as AriaButton, Toolbar } from "react-aria-components";
 import { announce } from "../../lib/announce";
 import { useStrings } from "../../lib/i18n";
+import { isImeComposing } from "../../lib/ime";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, RegenerateIcon, XIcon } from "../../lib/icons";
 import { splitWords } from "../../lib/words";
 import { Button } from "../button/button";
@@ -294,7 +295,7 @@ function Change({ label, hintId, removed, added, onFocus, onDecide, changeRef }:
   const { focusWithinProps } = useFocusWithin({ onFocusWithinChange: setFocusWithin });
   const { keyboardProps } = useKeyboard({
     onKeyDown: (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing) return e.continuePropagation();
+      if (e.altKey || e.ctrlKey || e.metaKey || isImeComposing(e)) return e.continuePropagation();
       const key = e.key.toLowerCase();
       if (key === "y" || key === "enter") {
         e.preventDefault();

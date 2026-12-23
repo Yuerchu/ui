@@ -3,9 +3,11 @@
  * 断点用 matchMedia，查询串必须和 sidebar.css 一致。
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "../src/components/button/button";
-import { NavItem, NavList } from "../src/components/nav-list/nav-list";
+import { Dialog } from "../src/components/dialog/dialog";
+import { NavGroup, NavItem, NavList } from "../src/components/nav-list/nav-list";
 import { Sidebar, SidebarLayout } from "../src/components/sidebar/sidebar";
 
 afterEach(cleanup);
@@ -206,5 +208,90 @@ describe("Sidebar 抽屉", () => {
     act(() => media!.set(false));
     expect(pushState).not.toHaveBeenCalled();
     expect(go).not.toHaveBeenCalled();
+  });
+
+  it("窄屏开关抽屉与跨断点切换时只挂载一次 children，且保留非受控导航分组与跨抽屉对话框状态", () => {
+    media = installMatchMedia(true);
+    let mounts = 0;
+    let unmounts = 0;
+
+    function StatefulNav({ onCloseDrawer }: { onCloseDrawer: () => void }) {
+      const [dialogOpen, setDialogOpen] = useState(false);
+      useEffect(() => {
+        mounts += 1;
+        return () => {
+          unmounts += 1;
+        };
+      }, []);
+      return (
+        <>
+          <NavList aria-label="项目导航">
+            <NavGroup label="研发项目" defaultExpanded={false}>
+              <NavItem href="/proj">子项</NavItem>
+            </NavGroup>
+          </NavList>
+          <Button
+            onPress={() => {
+              onCloseDrawer();
+              setDialogOpen(true);
+            }}
+          >
+            打开跨抽屉弹窗
+          </Button>
+          <Dialog isOpen={dialogOpen} onOpenChange={setDialogOpen} heading="跨抽屉弹窗">
+            <p>弹窗内容</p>
+          </Dialog>
+        </>
+      );
+    }
+
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <Sidebar isCollapsible isDrawerOpen={open} onDrawerOpenChange={setOpen}>
+          <StatefulNav onCloseDrawer={() => setOpen(false)} />
+        </Sidebar>
+      );
+    }
+
+    const { unmount } = render(<Harness />);
+    expect(mounts).toBe(1);
+    expect(unmounts).toBe(0);
+
+    // 打开窄屏抽屉：复用了已挂载实例，不重复挂载
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "打开导航" })));
+    expect(screen.getByRole("dialog", { name: "侧边栏" })).toBeTruthy();
+    expect(mounts).toBe(1);
+    expect(unmounts).toBe(0);
+
+    // 在抽屉内展开非受控 NavGroup
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "研发项目" })));
+    expect(screen.getByRole("link", { name: "子项" })).toBeTruthy();
+
+    // 触发“关抽屉 + 开子对话框”：抽屉关闭但子对话框和 children 仍存活
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "打开跨抽屉弹窗" })));
+    expect(screen.queryByRole("dialog", { name: "侧边栏" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "跨抽屉弹窗" })).toBeTruthy();
+    expect(mounts).toBe(1);
+    expect(unmounts).toBe(0);
+
+    // 关掉子对话框后重开抽屉，再切到宽屏，再切收起/展开：非受控展开态始终保留
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "关闭" })));
+    expect(screen.queryByRole("dialog", { name: "跨抽屉弹窗" })).toBeNull();
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "打开导航" })));
+    expect(screen.getByRole("link", { name: "子项" })).toBeTruthy();
+
+    act(() => media!.set(false));
+    expect(screen.queryByRole("dialog", { name: "侧边栏" })).toBeNull();
+    expect(screen.getByRole("link", { name: "子项" })).toBeTruthy();
+
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "收起侧边栏" })));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "展开侧边栏" })));
+    expect(screen.getByRole("link", { name: "子项" })).toBeTruthy();
+    expect(mounts).toBe(1);
+    expect(unmounts).toBe(0);
+
+    unmount();
+    expect(unmounts).toBe(1);
   });
 });

@@ -1,6 +1,7 @@
 @layer components {
   /* 按自己的宽度排版（容器查询，DESIGN §6.6） */
   .ui-site-footer {
+    --ui-site-footer-max-width: var(--content-wide);
     container-type: inline-size;
     width: 100%;
     border-top: 1px solid var(--border);
@@ -8,12 +9,20 @@
     font: var(--text-small);
   }
 
+  .ui-site-footer[data-width="default"] {
+    --ui-site-footer-max-width: var(--content-default);
+  }
+
+  .ui-site-footer[data-width="shell"] {
+    --ui-site-footer-max-width: var(--content-shell);
+  }
+
   .ui-site-footer__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-10);
     box-sizing: border-box;
-    max-width: var(--content-wide);
+    max-width: var(--ui-site-footer-max-width);
     margin-inline: auto;
     padding: var(--section-sm) var(--page-gutter) var(--space-8);
   }

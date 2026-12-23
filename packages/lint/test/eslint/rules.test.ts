@@ -22,6 +22,25 @@ tester.run("no-direct-clipboard", rules["no-direct-clipboard"], {
   ],
 });
 
+tester.run("ime-composing-guard", rules["ime-composing-guard"], {
+  valid: [
+    `if (isImeComposing(e)) return;`,
+    `if (e.nativeEvent.isComposing || e.keyCode === 229) return;`,
+    `if (Boolean(native.isComposing) || native.keyCode === 229) return;`,
+    `if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) submit();`,
+    `if (!(e.nativeEvent?.isComposing || e.nativeEvent?.keyCode === 229)) submit();`,
+    `new KeyboardEvent("keydown", { key: "Enter", isComposing: true });`,
+  ],
+  invalid: [
+    ...bad([`if (e.nativeEvent.isComposing) return;`]),
+    ...bad([`if (e.isComposing) return;`]),
+    ...bad([`if (e.key === "Enter" && !e.nativeEvent.isComposing) submit();`]),
+    ...bad([`if (e.altKey || e.nativeEvent.isComposing) return;`]),
+    ...bad([`if (e.nativeEvent.isComposing && e.keyCode === 229) return;`]),
+    ...bad([`if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 13) submit();`]),
+  ],
+});
+
 tester.run("no-await-in-optional-call", rules["no-await-in-optional-call"], {
   valid: [
     `const ok = await copy(value); onCopy?.(ok);`,
@@ -329,5 +348,18 @@ tester.run("no-inline-layout", rules["no-inline-layout"], {
     `<div style={{ display: "flex", gap: "var(--space-2)" }} />`,
     `<div style={{ display: "grid", gap: 12 }} />`,
     `<ul style={{ display: "inline-flex", alignItems: "center" }} />`,
+  ]),
+});
+
+tester.run("no-tabs-in-settings", rules["no-tabs-in-settings"], {
+  valid: [
+    `<SettingsGroup heading="通用"><SettingsRow label="外观"><Select><ListBoxItem id="system">跟随系统</ListBoxItem></Select></SettingsRow></SettingsGroup>`,
+    `<Tabs><TabList aria-label="设置分区"><Tab id="general">通用</Tab></TabList><TabPanel id="general"><SettingsGroup heading="外观"><SettingsRow label="深色"><Switch /></SettingsRow></SettingsGroup></TabPanel></Tabs>`,
+    `<Card heading="视图"><SegmentedControl aria-label="视图"><Segment id="list">列表</Segment></SegmentedControl></Card>`,
+  ],
+  invalid: bad([
+    `<SettingsGroup heading="通用"><SettingsRow label="外观"><SegmentedControl><Segment id="light">浅色</Segment></SegmentedControl></SettingsRow></SettingsGroup>`,
+    `<SettingsRow label="搜索源"><SegmentedControl size="sm"><Segment id="a">A</Segment></SegmentedControl></SettingsRow>`,
+    `<SettingsGroup heading="高级"><Tabs><TabPanel id="a">内容</TabPanel></Tabs></SettingsGroup>`,
   ]),
 });

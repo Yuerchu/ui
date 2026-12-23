@@ -161,6 +161,7 @@ packages/ui/src/
 | `--content-prose` | 680px | 正文、常见问题这类长文字的最大宽度（一行约 40 个汉字） |
 | `--content-default` | 1120px | 大多数区块的内容宽度 |
 | `--content-wide` | 1280px | 功能网格、定价对比这类更宽的区块 |
+| `--content-shell` | 1440px | 三栏文档站、知识库这类同时容纳导航、正文与目录的整页容器 |
 
 ### 4.7 字号
 
@@ -518,6 +519,7 @@ CSS transition / keyframes 能做的（颜色、按下、弹层进退场、循�
   - 触屏上可输入的元素字号不小于 16px（`@media (pointer: coarse)` 里换成 `font: var(--text-body-lg)`），否则 iOS 聚焦时会放大页面（§4.7；浏览器测试 `touch-input.spec.ts` 检查全站）。
 - 每个组件的文档里必须写明支持的键盘操作。
 - **复制**：用 `lib/copy` 的 `useCopy`（按钮显示已复制 / 复制失败，并播报）或 `copyText`。不直接调用 `navigator.clipboard`（`ui/no-direct-clipboard`）：非 HTTPS 页面里它不存在，被拒绝时也会失败。
+- **输入法组合态**：键盘提交或快捷键处理用 `lib/ime` 的 `isImeComposing(e)`，不要只判断 `isComposing`（`ui/ime-composing-guard`）：macOS Safari 按 Enter 确认原字母上屏时会先派发 `compositionend` 再派发 `keydown`，此时 `isComposing` 已为 `false` 但 `keyCode` 仍为 `229`。
 - **格式化跟随语言**：有固定写法的数值使用 `lib/format` 的 `useFormat()` 统一处理，包括时长、token 数、文件大小、百分比（取整后是 0 时写“<1%”）、金额（窄符号）、单位、相对时间和列举；普通数字、日期和排序则使用 React Aria 的 `useNumberFormatter`、`useDateFormatter` 或 `useCollator`，它们都会读取 UIProvider 的语言设置。不要在组件里写死 `"zh-CN"`（`ui/no-hardcoded-locale`），也不要手拼 `"$" + toFixed()` 或 `${n}%`。
 - **界面文字跟随语言**：组件自己显示或播报的文字（例如“关闭”“已复制”“加载中”以及读屏名称的默认值）写在同目录的 `<名称>.strings.ts` 中，并用 `lib/i18n` 的 `defineStrings` 同时提供中英文两份（英文的键和参数由类型检查保证与中文一致），组件内通过 `useStrings` 获取。语言跟随 UIProvider 的 `locale`：`zh-*` 用中文，其余用英文。带数量或名字的句子要写成函数而不要直接拼接字符串（因为中英文的语序和单复数规则不同）。使用方可能需要覆盖的文字要做成 prop，默认值从文案表取值，并在 `@default` 中写明中文和英文。组件里不能写死中文（`ui/no-hardcoded-text`；抛出的错误和控制台信息除外）。
 - **长文本换行**：base.css 在根上设了 `overflow-wrap: break-word`，长网址、长英文单词在宽度固定的容器（对话框、Toast、表单）里会换行，不会撑出横向滚动。它不影响元素的最小宽度计算，所以在 flex 子项里还要给文字容器写 `min-width: 0`；按内容决定宽度的容器（`fit-content`）不受它影响。

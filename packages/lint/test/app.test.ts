@@ -60,6 +60,8 @@ describe("@yuerchu/lint/app", () => {
     expect(cfg.ignores).toContain("**/yuerchu-ui/**");
     expect(cfg.plugins.ui).toBeDefined();
     expect(cfg.rules["ui/field-label"]).toBe(appRules["ui/field-label"]);
+    expect(cfg.rules["ui/ime-composing-guard"]).toBe("error");
+    expect(cfg.rules["ui/no-tabs-in-settings"]).toBe("warn");
     expect(cfg.rules["ui/no-title-attr"]).toBe("off");
   });
 });

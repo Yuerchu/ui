@@ -17,6 +17,7 @@
     "./lib/next-ui-provider": "./src/lib/next-ui-provider.tsx",
     "./lib/ui-provider": "./src/lib/ui-provider.tsx",
     "./lib/highlight": "./src/lib/highlight.ts",
+    "./lib/ime": "./src/lib/ime.ts",
     "./lib/composition-filter": "./src/lib/composition-filter.ts",
     "./lib/display-settings": "./src/lib/display-settings.ts",
     "./lib/display-settings-script": "./src/lib/display-settings-script.ts",

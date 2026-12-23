@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useFocusRing } from "react-aria";
 import { Button as AriaButton } from "react-aria-components";
 import { useStrings } from "../../lib/i18n";
+import { isImeComposing } from "../../lib/ime";
 import { announce } from "../../lib/announce";
 import { Badge } from "../badge/badge";
 import { Button } from "../button/button";
@@ -406,6 +407,7 @@ export function AnnotatedDocument({
               value={draftText}
               onChange={setDraftText}
               onKeyDown={(e) => {
+                if (isImeComposing(e)) return;
                 if (e.key === "Escape") {
                   e.preventDefault();
                   closeDraft();
@@ -475,6 +477,7 @@ export function AnnotatedDocument({
                       value={editText}
                       onChange={setEditText}
                       onKeyDown={(e) => {
+                        if (isImeComposing(e)) return;
                         if (e.key === "Escape") {
                           e.preventDefault();
                           setEditingId(null);

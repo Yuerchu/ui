@@ -5,6 +5,7 @@ import { useContext, useState } from "react";
 import { ComboBox as AriaComboBox, ComboBoxStateContext } from "react-aria-components";
 import { withUiClass } from "../../lib/class-name";
 import { useStrings } from "../../lib/i18n";
+import { isImeComposing } from "../../lib/ime";
 import { ClockIcon, SearchIcon } from "../../lib/icons";
 import { ListBox, ListBoxItem, ListBoxSection } from "../listbox/listbox";
 import { Popover } from "../popover/popover";
@@ -181,7 +182,7 @@ function SubmitOnEnter({ ref, placeholder, onEnter }: { ref?: Ref<HTMLInputEleme
       placeholder={placeholder}
       enterKeyHint="search"
       onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
-        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+        if (e.key !== "Enter" || isImeComposing(e)) return;
         if (state?.isOpen && state.selectionManager.focusedKey != null) return;
         onEnter();
         state?.close();

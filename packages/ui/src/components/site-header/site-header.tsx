@@ -22,6 +22,8 @@ import "./site-header.css";
  */
 
 export interface SiteHeaderProps {
+  /** 品牌标识左侧的辅助插槽（例如文档站窄屏的统一菜单开关按钮，放在标题左边）。 */
+  start?: ReactNode;
   /** 左侧品牌标识，通常为指向首页的链接（`<Link href="/">…</Link>`）。 */
   brand: ReactNode;
   /** 导航内容，包含 `SiteNavLink` 与 `SiteNavGroup`；宽屏时横向排列，窄屏时收进抽屉。 */
@@ -39,10 +41,25 @@ export interface SiteHeaderProps {
    */
   menuLabel?: string;
   /**
+   * 顶栏导航在多窄的容器宽度以下收起：`md` 为 768px，`lg` 为 1024px（便于与三栏文档布局同步切换）。
+   * @default "md"
+   */
+  collapseBelow?: "md" | "lg";
+  /**
+   * 窄屏时是否渲染顶栏自带的右侧菜单按钮与抽屉；外层布局（如 `DocsTemplate`）自行提供统一菜单抽屉时可设为 `false`。
+   * @default true
+   */
+  showMenuButton?: boolean;
+  /**
    * 向下滚动时将顶栏收起至视口上方，向上滚动时重新显示；处于页面顶部、焦点位于顶栏内或有下拉面板展开时不收起。
    * @default false
    */
   hideOnScroll?: boolean;
+  /**
+   * 顶栏内容区的最大宽度，可与页面主体（如三栏文档或博客阅读容器）对齐。
+   * @default "wide"
+   */
+  maxWidth?: "default" | "wide" | "shell";
   /** 根元素上的类名。 */
   className?: string;
 }
@@ -59,12 +76,16 @@ const OpenGroupContext = createContext<{ open: string | null; setOpen: (id: stri
  * 页面顶部全局导航栏。页面滚动后显示背景与底部边线；容器宽度足够时导航居中横向排列，窄于 768px 时收进右侧抽屉并在操作区末尾显示菜单按钮。开启 `hideOnScroll` 后，向下滚动会隐藏顶栏，向上滚动或键盘焦点移入顶栏时重新显示。
  */
 export function SiteHeader({
+  start,
   brand,
   children,
   actions,
   "aria-label": ariaLabelProp,
   menuLabel: menuLabelProp,
+  collapseBelow = "md",
+  showMenuButton = true,
   hideOnScroll = false,
+  maxWidth = "wide",
   className,
 }: SiteHeaderProps) {
   const t = useStrings(siteHeaderStrings);
@@ -107,9 +128,17 @@ export function SiteHeader({
   }, [hideOnScroll]);
 
   return (
-    <header ref={ref} className={className ? `ui-site-header ${className}` : "ui-site-header"}>
+    <header
+      ref={ref}
+      className={className ? `ui-site-header ${className}` : "ui-site-header"}
+      data-width={maxWidth !== "wide" ? maxWidth : undefined}
+      data-collapse-below={collapseBelow !== "md" ? collapseBelow : undefined}
+    >
       <div className="ui-site-header__inner">
-        <div className="ui-site-header__brand">{brand}</div>
+        <div className="ui-site-header__brand">
+          {start}
+          {brand}
+        </div>
         <nav className="ui-site-header__nav" aria-label={ariaLabel}>
           <OpenGroupContext value={{ open: openGroup, setOpen: setOpenGroup }}>
             <ul className="ui-site-nav">
@@ -119,25 +148,29 @@ export function SiteHeader({
         </nav>
         <div className="ui-site-header__actions">
           {actions}
-          <Button
-            className="ui-site-header__menu"
-            variant="ghost"
-            icon={<IconMorph icon="menu" isActive={drawerOpen} />}
-            aria-label={menuLabel}
-            aria-expanded={drawerOpen}
-            onPress={() => setDrawerOpen(true)}
-          />
+          {showMenuButton ? (
+            <Button
+              className="ui-site-header__menu"
+              variant="ghost"
+              icon={<IconMorph icon="menu" isActive={drawerOpen} />}
+              aria-label={menuLabel}
+              aria-expanded={drawerOpen}
+              onPress={() => setDrawerOpen(true)}
+            />
+          ) : null}
         </div>
       </div>
-      <Drawer heading={menuLabel} side="right" size="sm" isOpen={drawerOpen} onOpenChange={setDrawerOpen}>
-        <nav aria-label={ariaLabel}>
-          <PlaceContext value={{ place: "drawer", close: () => setDrawerOpen(false) }}>
-            <ul className="ui-site-nav" data-place="drawer">
-              {children}
-            </ul>
-          </PlaceContext>
-        </nav>
-      </Drawer>
+      {showMenuButton ? (
+        <Drawer heading={menuLabel} side="right" size="sm" isOpen={drawerOpen} onOpenChange={setDrawerOpen}>
+          <nav aria-label={ariaLabel}>
+            <PlaceContext value={{ place: "drawer", close: () => setDrawerOpen(false) }}>
+              <ul className="ui-site-nav" data-place="drawer">
+                {children}
+              </ul>
+            </PlaceContext>
+          </nav>
+        </Drawer>
+      ) : null}
     </header>
   );
 }

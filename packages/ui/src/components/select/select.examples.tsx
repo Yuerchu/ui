@@ -136,3 +136,25 @@ export function Clearable() {
     </Select>
   );
 }
+
+/**
+ * 行内无框形态（`variant="inline"`）与窄屏底部面板（`mobile="sheet"`），适用于紧凑工具栏或移动端设置列表。
+ */
+export function InlineAndMobileSheet() {
+  return (
+    <>
+      <Select variant="inline" aria-label="音频采样率" defaultSelectedKey="48k">
+        <ListBoxItem id="44k">44.1 kHz</ListBoxItem>
+        <ListBoxItem id="48k">48 kHz</ListBoxItem>
+        <ListBoxItem id="96k">96 kHz</ListBoxItem>
+      </Select>
+      <Select label="网络下载速率限制" variant="outline" mobile="sheet" defaultSelectedKey="unlimited">
+        <ListBoxItem id="unlimited">无限制</ListBoxItem>
+        <ListBoxItem id="128k">128kbps</ListBoxItem>
+        <ListBoxItem id="256k">256kbps</ListBoxItem>
+        <ListBoxItem id="1m">1Mbps</ListBoxItem>
+        <ListBoxItem id="5m">5Mbps</ListBoxItem>
+      </Select>
+    </>
+  );
+}

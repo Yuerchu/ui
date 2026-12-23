@@ -113,3 +113,54 @@ describe("Select 清除", () => {
     expect(screen.queryByRole("button", { name: "清除" })).toBeNull();
   });
 });
+
+describe("Select 变体与移动端底部面板", () => {
+  it("默认 variant 为 outline，显式传入 inline 时标记 data-variant=inline", () => {
+    const { container, rerender } = render(<Zones />);
+    expect(container.querySelector(".ui-select")?.getAttribute("data-variant")).toBe("outline");
+    expect(container.querySelector(".ui-select")?.getAttribute("data-mobile")).toBe("popover");
+
+    rerender(
+      <Select label="采样率" variant="inline" mobile="sheet" defaultSelectedKey="48k">
+        <ListBoxItem id="44k">44.1 kHz</ListBoxItem>
+        <ListBoxItem id="48k">48 kHz</ListBoxItem>
+      </Select>,
+    );
+    expect(container.querySelector(".ui-select")?.getAttribute("data-variant")).toBe("inline");
+    expect(container.querySelector(".ui-select")?.getAttribute("data-mobile")).toBe("sheet");
+  });
+
+  it("mobile=sheet 在窄屏下以底部模态面板打开，支持选择与取消关闭", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query === "(max-width: 639px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    try {
+      let selected: unknown;
+      render(
+        <Select label="下载速率" mobile="sheet" defaultSelectedKey="unlimited" onSelectionChange={(k) => (selected = k)}>
+          <ListBoxItem id="unlimited">无限制</ListBoxItem>
+          <ListBoxItem id="1m">1Mbps</ListBoxItem>
+        </Select>,
+      );
+      const btn = screen.getByRole("button", { name: /下载速率/ });
+      fireEvent.keyDown(btn, { key: "ArrowDown" });
+      fireEvent.keyUp(btn, { key: "ArrowDown" });
+      const sheetDialog = screen.getByRole("dialog", { name: "下载速率" });
+      expect(sheetDialog).toBeTruthy();
+      expect(within(sheetDialog).getByRole("button", { name: "取消" })).toBeTruthy();
+      fireEvent.click(within(sheetDialog).getByRole("option", { name: "1Mbps" }));
+      expect(selected).toBe("1m");
+      expect(screen.queryByRole("dialog")).toBeNull();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+});

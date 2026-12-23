@@ -86,3 +86,17 @@ export function DisabledAndReadOnly() {
     </>
   );
 }
+
+/**
+ * 窄屏底部编辑面板（`mobile="sheet"`）：桌面端直接内联输入，小于 640px 的窄屏转为摘要按钮，点击后弹出底部编辑面板。
+ */
+export function MobileSheet() {
+  return (
+    <TextField
+      label="收件人昵称"
+      description="用于包裹面单与短信通知称呼。"
+      defaultValue="周明远"
+      mobile="sheet"
+    />
+  );
+}

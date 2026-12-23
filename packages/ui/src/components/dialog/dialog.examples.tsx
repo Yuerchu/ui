@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowUpRightIcon, DownloadIcon } from "../../lib/icons";
 import { Button } from "../button/button";
 import { Form } from "../form/form";
+import { TextArea } from "../text-area/text-area";
 import { TextField } from "../text-field/text-field";
 import { AlertDialog, Dialog, DialogFooter, DialogTrigger, useConfirm } from "./dialog";
 import { Stack } from "../stack/stack";
@@ -38,15 +39,29 @@ export function Basic() {
 }
 
 /**
- * 内容很长：只有中间滚动，标题、右上角的关闭按钮和底部按钮一直可见。
+ * 内容很长：只有中间正文区滚动，标题、右上角关闭按钮和底部按钮都在滚动区之外始终可见。
  */
 export function LongContent() {
   return (
     <DialogTrigger>
       <Button variant="secondary">编辑通知设置</Button>
-      <Dialog heading="通知设置" description="选择每类事件通过哪些方式通知你。">
+      <Dialog
+        heading="通知设置"
+        description="选择每类事件通过哪些方式通知你。"
+        footer={({ close }) => (
+          <>
+            <Button variant="secondary" onPress={close}>
+              取消
+            </Button>
+            <Button type="submit" form="notify-settings-form">
+              保存
+            </Button>
+          </>
+        )}
+      >
         {({ close }) => (
           <Form
+            id="notify-settings-form"
             onSubmit={(e) => {
               e.preventDefault();
               close();
@@ -57,12 +72,6 @@ export function LongContent() {
                 <TextField key={name} label={name} name={name} defaultValue="邮件、站内信" />
               ),
             )}
-            <DialogFooter>
-              <Button variant="secondary" onPress={close}>
-                取消
-              </Button>
-              <Button type="submit">保存</Button>
-            </DialogFooter>
           </Form>
         )}
       </Dialog>
@@ -238,5 +247,53 @@ export function FlushWithHeaderActions() {
         </pre>
       </Dialog>
     </DialogTrigger>
+  );
+}
+
+/**
+ * 移动端自适应形态：`mobile="page"` 在桌面端居中弹出、在窄屏（小于 640px）切换为全屏独立页面表单；`mobile="sheet"` 在窄屏切换为底部面板。
+ */
+export function MobileAdaptive() {
+  return (
+    <>
+      <DialogTrigger>
+        <Button variant="secondary">编辑课程资料（窄屏整页）</Button>
+        <Dialog heading="编辑课程资料" description="桌面端居中弹出，移动端铺满视口呈现独立表单页。" mobile="page">
+          {({ close }) => (
+            <Form
+              onSubmit={(e) => {
+                e.preventDefault();
+                close();
+              }}
+            >
+              <TextField label="课程名称" name="courseName" defaultValue="现代排印基础" isRequired />
+              <TextArea label="课程简介" name="summary" rows={4} defaultValue="从字体结构、版面网格到响应式阅读节奏的系统实践。" />
+              <DialogFooter>
+                <Button variant="secondary" onPress={close}>
+                  取消
+                </Button>
+                <Button type="submit">保存</Button>
+              </DialogFooter>
+            </Form>
+          )}
+        </Dialog>
+      </DialogTrigger>
+      <DialogTrigger>
+        <Button variant="secondary">快捷分享设置（窄屏底栏）</Button>
+        <Dialog heading="分享权限" description="调整当前相册的访问范围。" mobile="sheet" size="sm">
+          {({ close }) => (
+            <>
+              <TextField label="访问口令" defaultValue="autumn-2026" />
+              <DialogFooter>
+                <Button variant="secondary" onPress={close}>
+                  取消
+                </Button>
+                <Button onPress={close}>应用</Button>
+              </DialogFooter>
+            </>
+          )}
+        </Dialog>
+      </DialogTrigger>
+    </>
   );
 }

@@ -36,6 +36,11 @@ export interface SiteFooterProps {
   /** 底栏最右侧的辅助设置插槽，适合放置主题或语言切换控件。 */
   settings?: ReactNode;
   /**
+   * 页脚内容区的最大宽度，可与页面主体及顶栏对齐。
+   * @default "wide"
+   */
+  maxWidth?: "default" | "wide" | "shell";
+  /**
    * 页脚导航区域的无障碍名称。
    * @default "页脚"（英文界面 "Footer"）
    */
@@ -47,12 +52,25 @@ export interface SiteFooterProps {
 /**
  * 站点页脚组件，通过容器查询在宽窄尺寸下自动切换单行多列与两列排布，并将各列小标题通过 `aria-labelledby` 关联到对应链接列表。
  */
-export function SiteFooter({ brand, tagline, columns, copyright, legal = [], settings, "aria-label": ariaLabelProp, className }: SiteFooterProps) {
+export function SiteFooter({
+  brand,
+  tagline,
+  columns,
+  copyright,
+  legal = [],
+  settings,
+  maxWidth = "wide",
+  "aria-label": ariaLabelProp,
+  className,
+}: SiteFooterProps) {
   const t = useStrings(siteFooterStrings);
   const ariaLabel = ariaLabelProp === undefined ? t.label : ariaLabelProp;
   const id = useId();
   return (
-    <footer className={className ? `ui-site-footer ${className}` : "ui-site-footer"}>
+    <footer
+      className={className ? `ui-site-footer ${className}` : "ui-site-footer"}
+      data-width={maxWidth !== "wide" ? maxWidth : undefined}
+    >
       <div className="ui-site-footer__inner">
         {brand || tagline ? (
           <div className="ui-site-footer__brand">

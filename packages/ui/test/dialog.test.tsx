@@ -95,6 +95,40 @@ describe("Dialog", () => {
     press(actionBtn);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("支持 mobile=page 与 mobile=sheet，默认 mobile=dialog", () => {
+    const { rerender } = render(
+      <DialogTrigger defaultOpen>
+        <Button>打开</Button>
+        <Dialog heading="默认弹窗">内容</Dialog>
+      </DialogTrigger>,
+    );
+    expect(document.querySelector(".ui-dialog")?.getAttribute("data-mobile")).toBe("dialog");
+    expect(document.querySelector(".ui-dialog-overlay")?.getAttribute("data-mobile")).toBe("dialog");
+
+    rerender(
+      <DialogTrigger defaultOpen>
+        <Button>打开</Button>
+        <Dialog heading="编辑表单" mobile="page">
+          内容
+        </Dialog>
+      </DialogTrigger>,
+    );
+    expect(document.querySelector(".ui-dialog")?.getAttribute("data-mobile")).toBe("page");
+    expect(document.querySelector(".ui-dialog__icon-back")).toBeTruthy();
+
+    rerender(
+      <DialogTrigger defaultOpen>
+        <Button>打开</Button>
+        <Dialog heading="快捷操作" mobile="sheet" footer={<Button>完成</Button>}>
+          内容
+        </Dialog>
+      </DialogTrigger>,
+    );
+    expect(document.querySelector(".ui-dialog")?.getAttribute("data-mobile")).toBe("sheet");
+    expect(document.querySelector(".ui-dialog__content > .ui-dialog__footer")).toBeTruthy();
+    expect(document.querySelector(".ui-dialog__body .ui-dialog__footer")).toBeNull();
+  });
 });
 
 describe("AlertDialog", () => {

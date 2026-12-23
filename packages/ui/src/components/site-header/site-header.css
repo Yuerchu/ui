@@ -2,6 +2,7 @@
   /* 吸在页面顶部；页面滚动后（data-scrolled）加上背景和下边线 */
   /* 按自己的宽度（不是视口）决定导航是否收进抽屉：放进 block 预览、窄的容器里也对（DESIGN §6.6） */
   .ui-site-header {
+    --ui-site-header-max-width: var(--content-wide);
     container-type: inline-size;
     width: 100%;
     position: sticky;
@@ -13,6 +14,14 @@
       background-color var(--dur-fast) var(--ease-standard),
       border-color var(--dur-fast) var(--ease-standard),
       translate var(--dur-standard) var(--ease-standard);
+  }
+
+  .ui-site-header[data-width="default"] {
+    --ui-site-header-max-width: var(--content-default);
+  }
+
+  .ui-site-header[data-width="shell"] {
+    --ui-site-header-max-width: var(--content-shell);
   }
 
   .ui-site-header[data-scrolled] {
@@ -30,7 +39,7 @@
     align-items: center;
     gap: var(--space-6);
     box-sizing: border-box;
-    max-width: var(--content-wide);
+    max-width: var(--ui-site-header-max-width);
     height: 64px;
     margin-inline: auto;
     padding-inline: var(--page-gutter);
@@ -40,6 +49,7 @@
     display: flex;
     flex: none;
     align-items: center;
+    gap: var(--space-2);
   }
 
   .ui-site-header__nav {
@@ -126,7 +136,7 @@
   .ui-site-nav__item[data-layout="mega"] > .ui-site-nav__panel {
     inset-block-start: calc(100% - var(--space-2));
     inset-inline: 0;
-    width: calc(min(100%, var(--content-wide)) - 2 * var(--page-gutter));
+    width: calc(min(100%, var(--ui-site-header-max-width)) - 2 * var(--page-gutter));
     margin-inline: auto;
     padding: var(--space-4);
   }
@@ -208,6 +218,16 @@
     }
 
     .ui-site-header__menu {
+      display: inline-flex;
+    }
+  }
+
+  @container (width < 1024px) {
+    .ui-site-header[data-collapse-below="lg"] .ui-site-header__nav {
+      display: none;
+    }
+
+    .ui-site-header[data-collapse-below="lg"] .ui-site-header__menu {
       display: inline-flex;
     }
   }
